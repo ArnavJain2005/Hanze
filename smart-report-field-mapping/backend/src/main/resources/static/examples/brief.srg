@@ -1,0 +1,6 @@
+# Investment brief
+${modelName} · ${period}
+## Value over the full period
+{{> npv}}
+## Annual net cash flow
+{{> cash}}

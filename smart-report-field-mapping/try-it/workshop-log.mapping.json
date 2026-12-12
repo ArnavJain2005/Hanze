@@ -1,0 +1,5 @@
+{
+  "schema": "srg-map/1", "title": "Workshop operating measures", "collection": "$[]/checks[]",
+  "owner": "^/team", "name": "", "period": "/bucket", "dimension": "/what",
+  "measures": [{"field": "/reading", "label": "Recorded", "unit": "", "unitField": "/uom", "scale": "asStored"}]
+}

@@ -1,0 +1,8 @@
+[
+  {"team": "West workshop", "checks": [
+    {"bucket": "2028-06", "what": "Repairs", "reading": 42, "uom": "jobs"},
+    {"bucket": "2028-06", "what": "Reused parts", "reading": 68, "uom": "%"},
+    {"bucket": "2028-07", "what": "Repairs", "reading": 45, "uom": "jobs"},
+    {"bucket": "2028-07", "what": "Reused parts", "reading": 72, "uom": "%"}
+  ]}
+]

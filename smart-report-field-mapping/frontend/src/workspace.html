@@ -1,0 +1,59 @@
+<header><div class="mast"><span class="brandmark" aria-hidden="true">≋</span><b>Ecosphere</b><span class="divider"></span>Smart Report Generator</div></header>
+<main>
+<nav aria-label="Report progress"><ol>
+<li [attr.aria-current]="step===1?'step':null">Your file</li>
+<li [attr.aria-current]="step===2?'step':null">Report setup</li>
+<li [attr.aria-current]="step===3?'step':null">Your report</li>
+</ol></nav>
+@if(error){<p class="error" role="alert">{{error}}</p>}
+@if(step===1 && !groups.length){
+<h1>Start with your data file</h1><p class="lede">Pick the file that holds the numbers you want to show.</p>
+<section class="drop"><span class="file-symbol" aria-hidden="true">&#123; &#125;</span><h2>Data file</h2>
+<label class="picker primary">Choose a JSON file<input [disabled]="!!busy" type="file" accept=".json,application/json" aria-label="Upload model JSON" (change)="uploadModel($event)"></label></section>
+<details><summary>Trying it for the first time?</summary><p>Open the <b>try-it</b> folder in your download. Start with <b>community-solar.json</b>. On the next screen, choose <b>Make my report now</b>.</p></details>
+}
+@if(step===1 && groups.length){
+<h1>Check how the file is read</h1><p class="lede">The app has already filled this in from your file. Change it only if a name below does not match your data.</p>
+<div class="model"><strong>{{model?.name}}</strong><label class="picker">Choose another file<input [disabled]="!!busy" type="file" aria-label="Change model JSON" accept=".json" (change)="uploadModel($event)"></label></div>
+<srg-mapper [groups]="groups" [filename]="model?.name || ''" [initial]="mapping" [busy]="!!busy" (confirm)="confirmFields($event)"></srg-mapper>
+@if(mapping && info){<button class="textbtn" [disabled]="!!busy" (click)="step=2">Back to the report</button>}}
+@if(step===2 && info){
+<h1>Set up your report</h1><p class="lede">Open a saved design, or pick the sections you want. You can change this later.</p>
+<fieldset [disabled]="!!busy"><legend class="sr">Report settings</legend>
+<div class="model"><div><small>Your file</small><strong>{{info.name}}</strong></div><label class="picker secondary">Change file<input type="file" accept=".json" aria-label="Change model JSON" (change)="uploadModel($event)"></label></div>
+@if(planNotes.length){<p class="hint readline">{{planNotes.join(' ')}}</p>}
+@if(info.profile==='mapped'){<details class="reading"><summary>How we read this file</summary><p class="hint">The app chose these columns for you. The report is ready to make. Change them only if a label in the report does not match your data.</p><button class="textbtn" [disabled]="!!busy" (click)="changeReading()">Change how this file is read</button></details>}
+<section class="card"><h2>Report design</h2><p class="hint">A saved design is a small file that ends in <b>.srg</b>. It holds the title and the sections.</p>
+<div class="actions"><button class="primary" [disabled]="!!busy" (click)="autoMake()">Make my report now</button>
+<label class="picker secondary">{{template && !editing ? 'Replace design file':'Open a saved design'}}<input type="file" accept=".srg,.txt,text/plain" aria-label="Upload report template" (change)="uploadTemplate($event)"></label>
+@if(!editing){<button (click)="buildLayout()">{{template ? 'Start a new design':'Pick the sections'}}</button>}</div>
+<p class="hint"><b>Make my report now</b> uses every figure and every participant in your file. To choose less, use <b>Pick the sections</b>.</p>
+@if(template && !editing){<p class="filename">{{template.name}}</p>
+@if(!sourceMode){@if(uploadedLayout){<button (click)="editVisual()">Change the design on screen</button>}<button (click)="editSource()">Edit the design text</button>}@else{
+<label>Design text<textarea [value]="sourceText" (input)="sourceText=$any($event.target).value" rows="9"></textarea></label>
+<button (click)="saveSource()">Save the edited design</button>}}
+@if(editing){
+<div class="builder">
+@if(goals.length>1){<label>What should the report do?<select aria-label="What should the report help readers do?" [value]="goal" (change)="setGoal($any($event.target).value)">
+@if(goal==='custom'){<option value="custom">Keep the sections I saved</option>}@for(g of goals;track g.id){<option [selected]="goal===g.id" [value]="g.id">{{g.text}}</option>}</select></label><p class="hint">This only picks the starting sections. You can change them below.</p>}
+<label for="title">Report title</label><input id="title" maxlength="160" [value]="title" (input)="title=$any($event.target).value">
+@if(!title.trim() || !layoutValid && order.length){<p class="hint">Type a title. Do not use brackets or braces.</p>}
+<label>Short introduction (optional)<input maxlength="200" [value]="intro" (input)="intro=$any($event.target).value"></label>
+@if(order.includes('metrics') && info.measures.length){<details><summary>Figures to show · {{chosenMetrics.size}} chosen <span>· all are from your file</span></summary>
+@for(m of info.measures;track m.key){<label class="actor"><input type="checkbox" [checked]="chosenMetrics.has(m.key)" (change)="chooseMetric(m.key)"> {{m.label}}</label>}</details>}
+<h3>Sections, in this order</h3>
+@for(key of order;track key;let i=$index){<div class="row"><strong>{{names[key]}}</strong><div class="arrows">
+<button (click)="move(i,-1)" [disabled]="i===0" [attr.aria-label]="'Move '+names[key]+' up'">↑</button>
+<button (click)="move(i,1)" [disabled]="i===order.length-1" [attr.aria-label]="'Move '+names[key]+' down'">↓</button>
+<button (click)="order.splice(i,1)" [attr.aria-label]="'Remove '+names[key]">×</button></div></div>}
+@if(available.length){<select aria-label="Add a section" (change)="order.push($any($event.target).value);$any($event.target).value=''"><option value="">Add a section…</option>@for(key of available;track key){<option [value]="key">{{names[key]}}</option>}</select>}
+<button class="textbtn" [disabled]="!layoutValid" (click)="saveLayout()">Save this design</button></div>}
+</section>
+<details><summary>Who is included, and number style <span>{{selected.size}} of {{info.actors.length}} · all are from your file</span></summary>
+@for(a of info.actors;track a.id){<label class="actor"><input type="checkbox" [checked]="selected.has(a.id)" (change)="toggle(a.id)"> {{a.name}}</label>}
+@if(!selected.size){<p class="hint">Select at least one participant.</p>}
+<label for="fmt">Number style</label><select id="fmt" [value]="locale" (change)="setLocale($any($event.target).value)"><option value="en-GB">1,234.56</option><option value="de-DE">1.234,56</option></select></details>
+@if(editing || template){<div class="foot"><button class="primary" [disabled]="!ready || !!busy" (click)="make()">Make the report →</button></div>}</fieldset>}
+@if(step===3 && frame){<div class="reporthead"><div><h1>Your report</h1><p class="lede">Click a number to see where it came from.</p></div><div class="actions"><button (click)="edit()" [disabled]="!!busy">Change the design</button><button class="primary" (click)="save()" [disabled]="!!busy">Save the PDF</button></div></div>
+<iframe title="Generated HTML report" sandbox="" [src]="frame"></iframe>}
+<p role="status" aria-live="polite">{{busy}}</p></main>

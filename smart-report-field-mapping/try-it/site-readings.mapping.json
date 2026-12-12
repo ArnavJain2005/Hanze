@@ -1,0 +1,5 @@
+{
+  "schema": "srg-map/1", "title": "Quarterly site availability", "collection": "$/meters{key}",
+  "owner": "@key", "name": "", "period": "^/windows", "dimension": "",
+  "measures": [{"field": "/observed", "label": "Availability", "unit": "%", "unitField": "", "scale": "fraction"}]
+}

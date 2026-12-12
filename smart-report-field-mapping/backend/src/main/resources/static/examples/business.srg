@@ -1,0 +1,16 @@
+# VPP business case
+${modelName}
+${period} · ${currency}
+## Actors in this report
+{{> actors}}
+## Net present value
+{{> npv}}
+{{> cash}}
+## Cumulative net present value
+{{> trend}}
+## Value exchanges
+{{> exchanges}}
+## Assumptions
+{{> assumptions}}
+## Financials by actor
+{{> financials}}

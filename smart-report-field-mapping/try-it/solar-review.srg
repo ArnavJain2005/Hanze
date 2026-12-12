@@ -1,0 +1,5 @@
+# Community solar report
+${modelName} · ${period}
+How do the cooperative’s net value and energy delivered change over the three years?
+## Reported metrics
+{{> metrics}}

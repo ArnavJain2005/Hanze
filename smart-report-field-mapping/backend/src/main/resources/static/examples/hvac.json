@@ -1,0 +1,3542 @@
+{
+  "id": "0d95811c-3f08-4392-929f-b0892761c7ea",
+  "contractPeriodAmount": 1,
+  "contractPeriodUnit": "year",
+  "name": "HVAC steady state v3 q",
+  "description": null,
+  "containsModelElement": [
+    {
+      "id": "984401d7-179d-5d81-9b57-3e5a9eb566a7",
+      "withFormula": [],
+      "name": "MONEY",
+      "description": null,
+      "unitOfMeasurementType": 1,
+      "unitOfMeasurement": "Euro (EUR)",
+      "ofValuePort": [
+        {
+          "id": "3f7e2e06-d657-41a4-a1f9-51820befc9e0",
+          "withFormula": [
+            {
+              "id": "03a3fb75-73e1-4d76-aad7-bb03733736ba",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "bf16732a-58fd-40ed-ab7d-91ff9e90fcc5",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "4000000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "706af1ae-9b28-449b-bce2-2d51eb1e6068",
+              "withFormula": [],
+              "name": "ECONOMIC_VALUE",
+              "description": null,
+              "value": "400000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [
+            {
+              "id": "a47d0bce-bdf0-417d-adc2-99e4aa99044f",
+              "withFormula": [
+                {
+                  "id": "ad134627-d9ba-415e-ad09-206ce7e16a73",
+                  "withFormula": [],
+                  "name": "CARDINALITY",
+                  "description": null,
+                  "value": "1",
+                  "type": 0,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "ba317e40-b592-4e82-a731-c8e32af3a713",
+                  "withFormula": [],
+                  "name": "OCCURRENCES",
+                  "description": null,
+                  "value": "4000000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "f23c20ab-171c-4262-b8e9-f147d2a0de21",
+                  "withFormula": [],
+                  "name": "ECONOMIC_VALUE",
+                  "description": null,
+                  "value": "400000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                }
+              ],
+              "name": "",
+              "description": null,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransfer"
+            },
+            {
+              "id": "47768eee-6a81-4dd3-b317-b3a133985166",
+              "withFormula": [
+                {
+                  "id": "3eeaa1b8-40e0-4fb9-8375-34069fd98cae",
+                  "withFormula": [],
+                  "name": "CARDINALITY",
+                  "description": null,
+                  "value": "1",
+                  "type": 0,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "209ba416-902c-4df6-9d34-b966fd9c0893",
+                  "withFormula": [],
+                  "name": "OCCURRENCES",
+                  "description": null,
+                  "value": "4000000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "0523e5f8-1289-4308-8208-9caac8a6063a",
+                  "withFormula": [],
+                  "name": "ECONOMIC_VALUE",
+                  "description": null,
+                  "value": "400000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                }
+              ],
+              "name": "",
+              "description": null,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransfer"
+            }
+          ],
+          "ofSourceValueTransfer": [],
+          "role": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "2d557c60-dc4d-4ae8-8c1a-42408f71a6c7",
+          "withFormula": [
+            {
+              "id": "562032bd-414c-4f9d-b4a5-7435c01ce8e8",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "100000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "09a4d235-8b65-406e-9914-9e761ea03c4a",
+              "withFormula": [],
+              "name": "ECONOMIC_VALUE",
+              "description": null,
+              "value": "700000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [
+            {
+              "id": "be802236-ded4-4644-88aa-8426ab6ecf47",
+              "withFormula": [
+                {
+                  "id": "aaa90fb3-93e8-4365-8801-0349e9f5a07a",
+                  "withFormula": [],
+                  "name": "CARDINALITY",
+                  "description": null,
+                  "value": "1",
+                  "type": 0,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "a94477bf-a628-4ab7-83c6-965481ffecc4",
+                  "withFormula": [],
+                  "name": "OCCURRENCES",
+                  "description": null,
+                  "value": "100000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "6c98e1de-e9c3-4c52-8420-b7f8031b8f1f",
+                  "withFormula": [],
+                  "name": "ECONOMIC_VALUE",
+                  "description": null,
+                  "value": "700000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                }
+              ],
+              "name": "",
+              "description": null,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransfer"
+            },
+            {
+              "id": "8f98441e-ddc2-408d-93b8-ab54a7c78676",
+              "withFormula": [
+                {
+                  "id": "ac14e54b-978d-4109-8f17-a3cdb247434d",
+                  "withFormula": [],
+                  "name": "CARDINALITY",
+                  "description": null,
+                  "value": "1",
+                  "type": 0,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "052c8f6a-7729-4787-9779-420ff921c884",
+                  "withFormula": [],
+                  "name": "OCCURRENCES",
+                  "description": null,
+                  "value": "100000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "10e261dc-73a3-4f73-9a0b-34c80074fdcf",
+                  "withFormula": [],
+                  "name": "ECONOMIC_VALUE",
+                  "description": null,
+                  "value": "700000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                }
+              ],
+              "name": "",
+              "description": null,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransfer"
+            }
+          ],
+          "ofSourceValueTransfer": [],
+          "role": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "0803d1a0-9217-4d2e-bb07-f5b2bca07170",
+          "withFormula": [
+            {
+              "id": "64228a6c-954e-4259-a431-a82f37de36bd",
+              "withFormula": [],
+              "name": "VALUATION",
+              "description": null,
+              "value": "900000",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "868c5098-2fa9-4623-a9a3-d5315228e7c5",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "1",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "abd59929-4b07-4946-ad0a-0372893df017",
+              "withFormula": [],
+              "name": "ECONOMIC_VALUE",
+              "description": null,
+              "value": "900000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [
+            {
+              "id": "1db542b0-d9d8-45a2-aa0a-860778aace2c",
+              "withFormula": [
+                {
+                  "id": "ebff6bec-578c-4c23-9a59-05be4e9f6466",
+                  "withFormula": [],
+                  "name": "CARDINALITY",
+                  "description": null,
+                  "value": "1",
+                  "type": 0,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "24c40c05-5d40-427a-bc1c-09709235872b",
+                  "withFormula": [],
+                  "name": "OCCURRENCES",
+                  "description": null,
+                  "value": "1",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "53c0d23e-8060-4421-82be-4dc53881f9d8",
+                  "withFormula": [],
+                  "name": "ECONOMIC_VALUE",
+                  "description": null,
+                  "value": "900000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                }
+              ],
+              "name": "",
+              "description": null,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransfer"
+            }
+          ],
+          "ofSourceValueTransfer": [
+            {
+              "id": "b707faf1-5560-4ab1-b8a4-9b4e4e0d05cf",
+              "withFormula": [
+                {
+                  "id": "15ff8eb7-c7af-4541-aff7-426e141ff2b2",
+                  "withFormula": [],
+                  "name": "CARDINALITY",
+                  "description": null,
+                  "value": "1",
+                  "type": 0,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "1475b0b9-06b8-4dde-8b0a-b3a32d760862",
+                  "withFormula": [],
+                  "name": "OCCURRENCES",
+                  "description": null,
+                  "value": "1",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "d08a0a2d-b267-4681-a1fb-085f5d3e6069",
+                  "withFormula": [],
+                  "name": "ECONOMIC_VALUE",
+                  "description": null,
+                  "value": "900000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                }
+              ],
+              "name": "",
+              "description": null,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransfer"
+            }
+          ],
+          "role": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "ebeae4e0-a212-4a38-842b-f3977a7048e6",
+          "withFormula": [
+            {
+              "id": "6badf341-0fc3-4bc2-a325-43e48b852dbe",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "2e0a9311-8d89-4618-afca-667d88fbfbe1",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "4000000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "392ea313-65fe-43f9-b176-254ae424885d",
+              "withFormula": [],
+              "name": "ECONOMIC_VALUE",
+              "description": null,
+              "value": "6000000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [
+            {
+              "id": "42211bef-ed1b-43a4-9715-9dac10b7d5cf",
+              "withFormula": [
+                {
+                  "id": "3122ed13-c4a3-42d0-94e9-cad6e9b74a78",
+                  "withFormula": [],
+                  "name": "CARDINALITY",
+                  "description": null,
+                  "value": "1",
+                  "type": 0,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "161f3646-5206-40a3-9590-34ca6fae7f52",
+                  "withFormula": [],
+                  "name": "OCCURRENCES",
+                  "description": null,
+                  "value": "4000000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "fbdc3b26-aa5f-4810-95cf-f9fa0f705068",
+                  "withFormula": [],
+                  "name": "ECONOMIC_VALUE",
+                  "description": null,
+                  "value": "6000000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                }
+              ],
+              "name": "",
+              "description": null,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransfer"
+            }
+          ],
+          "ofSourceValueTransfer": [
+            {
+              "id": "94f97a54-2c98-4562-aaf9-68edf8be286a",
+              "withFormula": [
+                {
+                  "id": "5d14eca2-a8a9-490a-a3bf-a1aaf842c1f0",
+                  "withFormula": [],
+                  "name": "CARDINALITY",
+                  "description": null,
+                  "value": "1",
+                  "type": 0,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "5a4542b1-a439-49df-9eb9-4cb4d948e4a2",
+                  "withFormula": [],
+                  "name": "OCCURRENCES",
+                  "description": null,
+                  "value": "4000000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "f13301ba-7615-4bab-9ce5-1b30de790c9d",
+                  "withFormula": [],
+                  "name": "ECONOMIC_VALUE",
+                  "description": null,
+                  "value": "6000000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                }
+              ],
+              "name": "",
+              "description": null,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransfer"
+            }
+          ],
+          "role": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "b89d7312-7b09-4d70-9c0f-030e95dcb5a9",
+          "withFormula": [
+            {
+              "id": "a23e2b7e-4f82-4a85-890c-1f39b94d54ce",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "100000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "4731452e-0c16-4095-84c9-5ad761c0a632",
+              "withFormula": [],
+              "name": "ECONOMIC_VALUE",
+              "description": null,
+              "value": "700000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [],
+          "ofSourceValueTransfer": [
+            "be802236-ded4-4644-88aa-8426ab6ecf47"
+          ],
+          "role": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "86b73242-ee23-49ba-9410-0ac09d9af449",
+          "withFormula": [
+            {
+              "id": "7dbf6f0c-2692-4fc5-86e2-f8a581607504",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "8a89c2a3-347e-4a77-baa9-407bb20dd7f8",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "4000000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "4c566e38-b840-435d-bbf1-1f8e7b80c0ba",
+              "withFormula": [],
+              "name": "ECONOMIC_VALUE",
+              "description": null,
+              "value": "400000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [],
+          "ofSourceValueTransfer": [
+            "a47d0bce-bdf0-417d-adc2-99e4aa99044f"
+          ],
+          "role": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "e66eef64-b705-4cad-95a7-6a707fa3e8e2",
+          "withFormula": [
+            {
+              "id": "cad13e91-ba67-431c-809b-ee6868891b5b",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "75c725af-7ed1-4bf4-a33e-a0a41908bbeb",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "4000000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "c17a6497-624d-4e1e-90b2-1e0b91772d8e",
+              "withFormula": [],
+              "name": "ECONOMIC_VALUE",
+              "description": null,
+              "value": "6000000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [],
+          "ofSourceValueTransfer": [
+            "42211bef-ed1b-43a4-9715-9dac10b7d5cf"
+          ],
+          "role": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "308844af-f8b5-4c9f-aa8b-69ac9a88175d",
+          "withFormula": [
+            {
+              "id": "ddcdd2f0-7915-4aa0-ab20-2467c1952369",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "1",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "3f62dda5-52cb-48be-90cc-c26351aca8e8",
+              "withFormula": [],
+              "name": "ECONOMIC_VALUE",
+              "description": null,
+              "value": "900000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [],
+          "ofSourceValueTransfer": [
+            "1db542b0-d9d8-45a2-aa0a-860778aace2c"
+          ],
+          "role": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "21fdee9d-3fb3-40d7-bd54-7464898276b9",
+          "withFormula": [
+            {
+              "id": "bae6f691-049d-483c-9dff-5943c94dbcd6",
+              "withFormula": [],
+              "name": "VALUATION",
+              "description": null,
+              "value": "1.50",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "cbe3c527-be97-4e49-bcf3-d9ad8d887381",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "3c472cfe-2fa5-4963-b9ae-f0e975111e83",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "4000000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "670b976c-739b-4433-a149-5371345b6fd6",
+              "withFormula": [],
+              "name": "ECONOMIC_VALUE",
+              "description": null,
+              "value": "6000000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [
+            "94f97a54-2c98-4562-aaf9-68edf8be286a"
+          ],
+          "ofSourceValueTransfer": [],
+          "role": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "298517e7-cc45-4687-95e9-691fa7b4e868",
+          "withFormula": [
+            {
+              "id": "8b8d649c-1ebb-417c-b90a-770f195697aa",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "46fe83bd-a386-4dc4-8748-5a73571fe869",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "350000000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "54ceedf9-59e8-477b-81af-69dc6e42af01",
+              "withFormula": [],
+              "name": "ECONOMIC_VALUE",
+              "description": null,
+              "value": "129500000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [],
+          "ofSourceValueTransfer": [
+            {
+              "id": "85b1fe3d-f004-4462-901b-8e8c6c4f1ea6",
+              "withFormula": [
+                {
+                  "id": "08793a86-d4d4-4d05-861a-ada229f3be8c",
+                  "withFormula": [],
+                  "name": "CARDINALITY",
+                  "description": null,
+                  "value": "1",
+                  "type": 0,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "0f4e17e7-fb75-4e7c-b061-9a0efdc832ae",
+                  "withFormula": [],
+                  "name": "OCCURRENCES",
+                  "description": null,
+                  "value": "350000000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "46308d3a-b78b-4436-ab06-28777f510714",
+                  "withFormula": [],
+                  "name": "ECONOMIC_VALUE",
+                  "description": null,
+                  "value": "129500000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                }
+              ],
+              "name": "",
+              "description": null,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransfer"
+            }
+          ],
+          "role": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "e166101d-6ea2-44df-9a5d-4ce91255fade",
+          "withFormula": [
+            {
+              "id": "cfc98ef1-c657-4ee5-a536-acb0039b18ca",
+              "withFormula": [],
+              "name": "VALUATION",
+              "description": null,
+              "value": "0.10",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "d6cb985c-4845-46b5-981b-e5402dc46af5",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "497cbe30-67b4-42b8-b24a-15ae952b1603",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "4000000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "67bf08ee-5cd7-4440-820b-77c470a643e3",
+              "withFormula": [],
+              "name": "ECONOMIC_VALUE",
+              "description": null,
+              "value": "400000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [],
+          "ofSourceValueTransfer": [
+            "47768eee-6a81-4dd3-b317-b3a133985166"
+          ],
+          "role": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "8d697f27-d8a5-4a25-a28c-974d16aaa360",
+          "withFormula": [
+            {
+              "id": "699e1983-910c-44c6-be85-f84e2b912531",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "cf77bdd3-dcb8-452a-87d0-9332d5ab1c42",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "1",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "de33955d-c531-4ffb-be2f-93f04b794423",
+              "withFormula": [],
+              "name": "ECONOMIC_VALUE",
+              "description": null,
+              "value": "900000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [
+            "b707faf1-5560-4ab1-b8a4-9b4e4e0d05cf"
+          ],
+          "ofSourceValueTransfer": [],
+          "role": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "e15412f7-7bf6-49dd-aaf0-8ec4206f8687",
+          "withFormula": [
+            {
+              "id": "fabe92b1-d786-40db-b9dd-2663c8eba3da",
+              "withFormula": [],
+              "name": "VALUATION",
+              "description": null,
+              "value": "0.37",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "918519fa-37cb-4d98-843c-46f04ffbc28b",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "17cd2128-3327-477c-81dd-abe7eb0b7cbd",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "350000000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "50182263-526e-4533-84ca-440d3913f2d7",
+              "withFormula": [],
+              "name": "ECONOMIC_VALUE",
+              "description": null,
+              "value": "129500000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [
+            "85b1fe3d-f004-4462-901b-8e8c6c4f1ea6"
+          ],
+          "ofSourceValueTransfer": [],
+          "role": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "77e63572-2fe5-462c-a6db-286c5a54bfaf",
+          "withFormula": [
+            {
+              "id": "77555bc1-3c26-4b2e-89f5-d335b1010597",
+              "withFormula": [],
+              "name": "VALUATION",
+              "description": null,
+              "value": "7",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "22696b75-728f-449c-a0a3-deb507f0a563",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "100000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "3db2aa61-06e3-43ae-831c-317023c8e986",
+              "withFormula": [],
+              "name": "ECONOMIC_VALUE",
+              "description": null,
+              "value": "700000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [],
+          "ofSourceValueTransfer": [
+            "8f98441e-ddc2-408d-93b8-ab54a7c78676"
+          ],
+          "role": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        }
+      ],
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueObject"
+    },
+    {
+      "id": "36a991a7-063c-4af7-8c84-59041e76b518",
+      "withFormula": [],
+      "name": "Connection maintenance",
+      "description": null,
+      "unitOfMeasurementType": 0,
+      "unitOfMeasurement": null,
+      "ofValuePort": [
+        {
+          "id": "a69a37a6-09cb-4206-9058-bc62df289321",
+          "withFormula": [
+            {
+              "id": "8872ba85-9769-42de-8cce-08fbe3505e72",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "ace1074c-f0c4-45ff-aa90-adf25c84d316",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "100000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [
+            {
+              "id": "c4ee8a22-d3c9-47b6-88ec-b8b217d73ec7",
+              "withFormula": [
+                {
+                  "id": "5a0e5783-ddbb-4715-bd0b-0f3296c5cbc4",
+                  "withFormula": [],
+                  "name": "CARDINALITY",
+                  "description": null,
+                  "value": "1",
+                  "type": 0,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "d095a38f-28db-4b1a-876b-15e3de2cb4ca",
+                  "withFormula": [],
+                  "name": "OCCURRENCES",
+                  "description": null,
+                  "value": "100000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                }
+              ],
+              "name": "",
+              "description": null,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransfer"
+            },
+            {
+              "id": "dde24430-fa44-4f88-92d0-3b3996c67273",
+              "withFormula": [
+                {
+                  "id": "45ba1e73-3405-4ee0-8fbf-5c3ae1b1cf9f",
+                  "withFormula": [],
+                  "name": "CARDINALITY",
+                  "description": null,
+                  "value": "1",
+                  "type": 0,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "eda1ca43-0f0f-46f5-afd2-f50a209cbe34",
+                  "withFormula": [],
+                  "name": "OCCURRENCES",
+                  "description": null,
+                  "value": "100000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                }
+              ],
+              "name": "",
+              "description": null,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransfer"
+            }
+          ],
+          "ofSourceValueTransfer": [],
+          "role": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "51fb4012-3da1-4bdd-bdc0-1ac20426cb2d",
+          "withFormula": [
+            {
+              "id": "7318ec3f-916f-4dc9-84a1-84875fe1c260",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "c515ea24-022a-4a92-83f9-b974db9b1708",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "100000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [],
+          "ofSourceValueTransfer": [
+            "c4ee8a22-d3c9-47b6-88ec-b8b217d73ec7"
+          ],
+          "role": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "9788b9c6-cf9b-4713-9f13-da6db17f96f5",
+          "withFormula": [
+            {
+              "id": "a4fef17f-7879-4e10-99fb-10a83faf5b52",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "98fedb00-e49f-4018-a8b8-95c6a0bb3f58",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "100000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [],
+          "ofSourceValueTransfer": [
+            "dde24430-fa44-4f88-92d0-3b3996c67273"
+          ],
+          "role": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        }
+      ],
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueObject"
+    },
+    {
+      "id": "7f5474da-65f6-42a5-a06a-0f9a34dedd37",
+      "withFormula": [],
+      "name": "1kWh energy demand reduction",
+      "description": null,
+      "unitOfMeasurementType": 0,
+      "unitOfMeasurement": null,
+      "ofValuePort": [
+        {
+          "id": "dd399be7-7ace-4e0d-b732-a1eafe9947a8",
+          "withFormula": [
+            {
+              "id": "4fa7e99a-0a8b-4cb4-8de5-be43a1157973",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "3fae35c2-4447-47a6-b3f5-59c1ac9016d5",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "4000000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [
+            {
+              "id": "a4c93e4d-5a91-49bb-98ee-b77ba345a239",
+              "withFormula": [
+                {
+                  "id": "29a9ff27-2c8e-4101-9861-32c7f86e22d3",
+                  "withFormula": [],
+                  "name": "CARDINALITY",
+                  "description": null,
+                  "value": "1",
+                  "type": 0,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "c88fc019-0e23-481e-b4ac-08694a0a59de",
+                  "withFormula": [],
+                  "name": "OCCURRENCES",
+                  "description": null,
+                  "value": "4000000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                }
+              ],
+              "name": "",
+              "description": null,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransfer"
+            }
+          ],
+          "ofSourceValueTransfer": [
+            {
+              "id": "9a3c23f4-6868-4566-be0b-31c5667bbe09",
+              "withFormula": [
+                {
+                  "id": "685964bf-164e-4bec-aa5a-c412c0b6da2b",
+                  "withFormula": [],
+                  "name": "CARDINALITY",
+                  "description": null,
+                  "value": "1",
+                  "type": 0,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "d72723d2-96b5-4100-89a5-6eccefbe04d0",
+                  "withFormula": [],
+                  "name": "OCCURRENCES",
+                  "description": null,
+                  "value": "4000000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                }
+              ],
+              "name": "",
+              "description": null,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransfer"
+            }
+          ],
+          "role": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "6ec461bc-390a-4a85-9995-8d260aeabcba",
+          "withFormula": [
+            {
+              "id": "f000cd22-0e84-4e1b-9ab4-079fe0925ddd",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "c17c0fe7-f731-42bc-8f09-1c4bcc4215fa",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "4000000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [],
+          "ofSourceValueTransfer": [
+            "a4c93e4d-5a91-49bb-98ee-b77ba345a239"
+          ],
+          "role": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "25d818e7-a2f1-4978-b71c-5c2141077790",
+          "withFormula": [
+            {
+              "id": "13de7a19-2de2-4505-8aec-116da5a5a4fe",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "49974f25-f391-4893-a3e0-dbce399768c5",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "4000000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [
+            "9a3c23f4-6868-4566-be0b-31c5667bbe09"
+          ],
+          "ofSourceValueTransfer": [],
+          "role": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        }
+      ],
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueObject"
+    },
+    {
+      "id": "fe7fe57d-825f-41cf-a1d8-d81daeb4eb13",
+      "withFormula": [],
+      "name": "1 kWh Reduced energy demand",
+      "description": null,
+      "unitOfMeasurementType": 0,
+      "unitOfMeasurement": null,
+      "ofValuePort": [
+        {
+          "id": "4d85ad75-39e3-4137-974e-2f5d3aed9327",
+          "withFormula": [
+            {
+              "id": "38d840f8-6479-4b97-9d77-da7919f0d8eb",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "02f76fb4-7b7a-4835-89b5-37057e1716a2",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "4000000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [
+            {
+              "id": "c59d60d9-8052-49f6-b9be-9a15af1da978",
+              "withFormula": [
+                {
+                  "id": "50e79695-4e39-4867-b265-cc54d4870783",
+                  "withFormula": [],
+                  "name": "CARDINALITY",
+                  "description": null,
+                  "value": "1",
+                  "type": 0,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "0759eaa6-d2c8-48b4-b98b-ef07c2543125",
+                  "withFormula": [],
+                  "name": "OCCURRENCES",
+                  "description": null,
+                  "value": "4000000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                }
+              ],
+              "name": "",
+              "description": null,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransfer"
+            }
+          ],
+          "ofSourceValueTransfer": [
+            {
+              "id": "6d7f4be7-dbed-4c4b-9e9e-0a6d48dd0d89",
+              "withFormula": [
+                {
+                  "id": "7c332359-9db1-4139-93a8-d443a199a2ad",
+                  "withFormula": [],
+                  "name": "CARDINALITY",
+                  "description": null,
+                  "value": "1",
+                  "type": 0,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "05bf225e-d684-4b98-829c-47cefbb15441",
+                  "withFormula": [],
+                  "name": "OCCURRENCES",
+                  "description": null,
+                  "value": "4000000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                }
+              ],
+              "name": "",
+              "description": null,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransfer"
+            }
+          ],
+          "role": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "e7016344-423d-4e18-8b1c-ea183646bbc7",
+          "withFormula": [
+            {
+              "id": "9e7d75ba-ec42-473f-accf-4d5485da4d42",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "dc9f015b-d58c-4503-b9f0-bca1a7842f10",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "4000000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [
+            "6d7f4be7-dbed-4c4b-9e9e-0a6d48dd0d89"
+          ],
+          "ofSourceValueTransfer": [],
+          "role": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "1805f499-4c48-4b77-b029-67fa7b0807ec",
+          "withFormula": [
+            {
+              "id": "742e7f58-25ad-4ca2-bdca-6de4650ddf80",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "65776fd8-935c-433c-bdec-6a1b9c415113",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "4000000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [],
+          "ofSourceValueTransfer": [
+            "c59d60d9-8052-49f6-b9be-9a15af1da978"
+          ],
+          "role": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        }
+      ],
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueObject"
+    },
+    {
+      "id": "e8d24ebe-e761-40d1-a554-0a336176dc26",
+      "withFormula": [],
+      "name": "100MW demand reduction capacity",
+      "description": null,
+      "unitOfMeasurementType": 0,
+      "unitOfMeasurement": null,
+      "ofValuePort": [
+        {
+          "id": "6296be5b-7770-4ab9-b3f6-ed47f330fba3",
+          "withFormula": [
+            {
+              "id": "17bea743-7fec-4314-8068-d4313f85e9a3",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "3250cd96-16d5-411a-b330-6b1933255793",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "1",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [
+            {
+              "id": "74a14505-74f0-433f-b5e9-184b5bcc37b6",
+              "withFormula": [
+                {
+                  "id": "7347f9b3-e5ce-4cef-85aa-bf73274cf79b",
+                  "withFormula": [],
+                  "name": "CARDINALITY",
+                  "description": null,
+                  "value": "1",
+                  "type": 0,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "840b1877-3e50-4229-a9ad-2c5f75c72c92",
+                  "withFormula": [],
+                  "name": "OCCURRENCES",
+                  "description": null,
+                  "value": "1",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                }
+              ],
+              "name": "",
+              "description": null,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransfer"
+            }
+          ],
+          "ofSourceValueTransfer": [
+            {
+              "id": "f27ee3b1-d0e6-46d8-ad12-ef27b1d94ba6",
+              "withFormula": [
+                {
+                  "id": "7ff5707e-5a78-4e68-aaa6-09460873d353",
+                  "withFormula": [],
+                  "name": "CARDINALITY",
+                  "description": null,
+                  "value": "1",
+                  "type": 0,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "7abc94de-e633-4105-bfe4-86f65074a0a4",
+                  "withFormula": [],
+                  "name": "OCCURRENCES",
+                  "description": null,
+                  "value": "1",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                }
+              ],
+              "name": "",
+              "description": null,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransfer"
+            }
+          ],
+          "role": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "abc39e49-25b4-4727-aeee-092170c42611",
+          "withFormula": [
+            {
+              "id": "1b0edc7c-7039-4862-93e1-ce553b941d0a",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "da51239d-7240-43be-a9cb-a49d9a507226",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "1",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [],
+          "ofSourceValueTransfer": [
+            "74a14505-74f0-433f-b5e9-184b5bcc37b6"
+          ],
+          "role": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "fe341246-35a4-4ed0-a53c-1dd5bd366880",
+          "withFormula": [
+            {
+              "id": "1eac8b89-5378-4e5f-afc0-ea9a4a5b114f",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "6a4deaaf-1e1f-4f2a-9d26-91e4a73f174f",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "1",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [
+            "f27ee3b1-d0e6-46d8-ad12-ef27b1d94ba6"
+          ],
+          "ofSourceValueTransfer": [],
+          "role": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        }
+      ],
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueObject"
+    },
+    {
+      "id": "f9af095f-164e-42d8-ac83-e7044da8ac02",
+      "withFormula": [],
+      "name": "1 kWh",
+      "description": null,
+      "unitOfMeasurementType": 0,
+      "unitOfMeasurement": null,
+      "ofValuePort": [
+        {
+          "id": "2164d871-6ad0-4307-aa08-c9b3e1639f18",
+          "withFormula": [
+            {
+              "id": "e9ce914a-34af-46dc-bdd1-201c66be96b8",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "b67b7cb2-42e9-4eb0-8846-175758672d1c",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "350000000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [],
+          "ofSourceValueTransfer": [
+            {
+              "id": "7957c01a-bd34-4064-b0ce-cfc840d66e3d",
+              "withFormula": [
+                {
+                  "id": "6f15ab44-7c21-42fd-a6ba-3cbe9bcfb71f",
+                  "withFormula": [],
+                  "name": "CARDINALITY",
+                  "description": null,
+                  "value": "1",
+                  "type": 0,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                },
+                {
+                  "id": "3851b8bf-02d6-4df3-a953-1295852949b4",
+                  "withFormula": [],
+                  "name": "OCCURRENCES",
+                  "description": null,
+                  "value": "350000000",
+                  "type": 1,
+                  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+                }
+              ],
+              "name": "",
+              "description": null,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransfer"
+            }
+          ],
+          "role": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        },
+        {
+          "id": "80de1656-6a7b-4ab9-9a2f-2010ce7e879f",
+          "withFormula": [
+            {
+              "id": "9ba759b3-74c3-40c0-8079-7f7d70d391e6",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "f15b0dbd-a766-4b65-a5a1-652eb94661df",
+              "withFormula": [],
+              "name": "OCCURRENCES",
+              "description": null,
+              "value": "350000000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": null,
+          "description": null,
+          "ofDestinationValueTransfer": [
+            "7957c01a-bd34-4064-b0ce-cfc840d66e3d"
+          ],
+          "ofSourceValueTransfer": [],
+          "role": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValuePort"
+        }
+      ],
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueObject"
+    },
+    {
+      "id": "877820aa-6966-4da5-9d6c-c20f89de0927",
+      "withFormula": [
+        {
+          "id": "8659cb7d-910b-4e1d-921e-b2b7741b4830",
+          "withFormula": [],
+          "name": "INVESTMENT",
+          "description": null,
+          "value": "0",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "7120b6b4-781e-4ca8-9ebd-778cb620b91f",
+          "withFormula": [],
+          "name": "EXPENSES",
+          "description": null,
+          "value": "0",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "7a3c9129-8d11-4e4f-9a1d-dae05e76e55c",
+          "withFormula": [],
+          "name": "INTEREST",
+          "description": null,
+          "value": "0",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "c9bbe231-a07a-40d9-b402-68189d1e54c1",
+          "withFormula": [],
+          "name": "TOTAL_REVENUE",
+          "description": null,
+          "value": "1300000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "8e090f1e-9298-440a-a78b-5a435a23cf1b",
+          "withFormula": [],
+          "name": "TOTAL_EXPENSES",
+          "description": null,
+          "value": "13700000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "026af490-115f-48ee-83c9-b28f7a15d122",
+          "withFormula": [],
+          "name": "NET_VALUE",
+          "description": null,
+          "value": "-12400000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "Virtual power plant (VPP) telco",
+      "description": null,
+      "containsMarketSegment": [],
+      "containsActor": [],
+      "performsValueActivity": [
+        {
+          "id": "91107fa7-29aa-4b17-925a-31341cc2d665",
+          "withFormula": [
+            {
+              "id": "ce306b53-6e02-4405-9637-015d8de31d47",
+              "withFormula": [],
+              "name": "INVESTMENT",
+              "description": null,
+              "value": "0",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "9fcea77e-8db2-4c60-9a3b-2a682ae7d7a5",
+              "withFormula": [],
+              "name": "EXPENSES",
+              "description": null,
+              "value": "7000000",
+              "type": 0,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "6ec789d2-89d9-42df-8650-85b3ef42da5b",
+              "withFormula": [],
+              "name": "TOTAL_REVENUE",
+              "description": null,
+              "value": "1300000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "af094602-bdbd-46ad-a77e-fe818730311b",
+              "withFormula": [],
+              "name": "TOTAL_EXPENSES",
+              "description": null,
+              "value": "13700000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            },
+            {
+              "id": "668a545a-75ff-47bf-9040-09ceff36eb61",
+              "withFormula": [],
+              "name": "NET_VALUE",
+              "description": null,
+              "value": "-12400000",
+              "type": 1,
+              "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+            }
+          ],
+          "name": "HVAC demand regulation",
+          "description": null,
+          "containsMarketSegment": [],
+          "containsActor": [],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueActivity"
+        }
+      ],
+      "inMarketSegment": [],
+      "isContainedByContainer": null,
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.Actor"
+    },
+    {
+      "id": "9b23c3bf-9059-4ec7-954a-bccaf8434b49",
+      "withFormula": [
+        {
+          "id": "d70b5ba9-d47c-4e22-9324-d37596a68e77",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "4000000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": null,
+      "description": null,
+      "assignedToContainer": "877820aa-6966-4da5-9d6c-c20f89de0927",
+      "withDependencyConnectionPoint": {
+        "id": "277568ad-3a4d-401b-a1b0-29258b15e427",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "consistsOfValueOffering": [
+        {
+          "id": "4760698c-7eb2-4ae6-9814-2d1144fe4980",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "3f7e2e06-d657-41a4-a1f9-51820befc9e0"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        },
+        {
+          "id": "4df0198f-57b7-43c3-8ca4-54986b00a284",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "dd399be7-7ace-4e0d-b732-a1eafe9947a8"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        }
+      ],
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.ValueInterface"
+    },
+    "4760698c-7eb2-4ae6-9814-2d1144fe4980",
+    "3f7e2e06-d657-41a4-a1f9-51820befc9e0",
+    "03a3fb75-73e1-4d76-aad7-bb03733736ba",
+    "4df0198f-57b7-43c3-8ca4-54986b00a284",
+    "dd399be7-7ace-4e0d-b732-a1eafe9947a8",
+    "4fa7e99a-0a8b-4cb4-8de5-be43a1157973",
+    "277568ad-3a4d-401b-a1b0-29258b15e427",
+    {
+      "id": "df48d094-603f-4c5c-826c-32eb29a98d26",
+      "withFormula": [
+        {
+          "id": "80081ddf-d9b8-4a58-b768-f9e902e8f9ce",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "100000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": null,
+      "description": null,
+      "assignedToContainer": "877820aa-6966-4da5-9d6c-c20f89de0927",
+      "withDependencyConnectionPoint": {
+        "id": "5a415a00-17ad-4174-a670-e596594ba609",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "consistsOfValueOffering": [
+        {
+          "id": "5cf93b8f-ef23-41c9-949c-6a192771d437",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "a69a37a6-09cb-4206-9058-bc62df289321"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        },
+        {
+          "id": "1ab8ce78-7d7a-40c6-b8a0-66c522e1ecec",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "2d557c60-dc4d-4ae8-8c1a-42408f71a6c7"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        }
+      ],
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.ValueInterface"
+    },
+    "5cf93b8f-ef23-41c9-949c-6a192771d437",
+    "a69a37a6-09cb-4206-9058-bc62df289321",
+    "8872ba85-9769-42de-8cce-08fbe3505e72",
+    "1ab8ce78-7d7a-40c6-b8a0-66c522e1ecec",
+    "2d557c60-dc4d-4ae8-8c1a-42408f71a6c7",
+    "5a415a00-17ad-4174-a670-e596594ba609",
+    {
+      "id": "919a406f-48f5-41b4-a797-60703997acfb",
+      "withFormula": [
+        {
+          "id": "f0650a2d-3ee0-40bc-8cd1-53c83f35a143",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "1",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": null,
+      "description": null,
+      "assignedToContainer": "877820aa-6966-4da5-9d6c-c20f89de0927",
+      "withDependencyConnectionPoint": {
+        "id": "348c9ee8-0b33-4e21-b118-f52015d2a3d8",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "consistsOfValueOffering": [
+        {
+          "id": "11da65fe-841f-48ca-ae56-ea90f17ae4ec",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "0803d1a0-9217-4d2e-bb07-f5b2bca07170"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        },
+        {
+          "id": "7bc43991-ac50-44c2-876e-d1d1b82bd41a",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "6296be5b-7770-4ab9-b3f6-ed47f330fba3"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        }
+      ],
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.ValueInterface"
+    },
+    "11da65fe-841f-48ca-ae56-ea90f17ae4ec",
+    "0803d1a0-9217-4d2e-bb07-f5b2bca07170",
+    "64228a6c-954e-4259-a431-a82f37de36bd",
+    "7bc43991-ac50-44c2-876e-d1d1b82bd41a",
+    "6296be5b-7770-4ab9-b3f6-ed47f330fba3",
+    "17bea743-7fec-4314-8068-d4313f85e9a3",
+    "348c9ee8-0b33-4e21-b118-f52015d2a3d8",
+    {
+      "id": "5715dedf-086d-4a9f-86c1-30c69c273173",
+      "withFormula": [
+        {
+          "id": "5e8a2c77-9a95-438f-8664-6e1f4ae0f8cb",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "4000000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": null,
+      "description": null,
+      "assignedToContainer": "877820aa-6966-4da5-9d6c-c20f89de0927",
+      "withDependencyConnectionPoint": {
+        "id": "e5ebcf37-ed10-4f8f-937d-7c1ab634e1eb",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "consistsOfValueOffering": [
+        {
+          "id": "6b684176-f1e0-4998-80da-4569ee1de89b",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "4d85ad75-39e3-4137-974e-2f5d3aed9327"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        },
+        {
+          "id": "c8f978c7-5409-4e48-a88b-8a694a305df1",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "ebeae4e0-a212-4a38-842b-f3977a7048e6"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        }
+      ],
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.ValueInterface"
+    },
+    "6b684176-f1e0-4998-80da-4569ee1de89b",
+    "4d85ad75-39e3-4137-974e-2f5d3aed9327",
+    "38d840f8-6479-4b97-9d77-da7919f0d8eb",
+    "c8f978c7-5409-4e48-a88b-8a694a305df1",
+    "ebeae4e0-a212-4a38-842b-f3977a7048e6",
+    "6badf341-0fc3-4bc2-a325-43e48b852dbe",
+    "e5ebcf37-ed10-4f8f-937d-7c1ab634e1eb",
+    "8659cb7d-910b-4e1d-921e-b2b7741b4830",
+    "7120b6b4-781e-4ca8-9ebd-778cb620b91f",
+    "7a3c9129-8d11-4e4f-9a1d-dae05e76e55c",
+    "91107fa7-29aa-4b17-925a-31341cc2d665",
+    {
+      "id": "8e886509-beed-4e7a-9bd4-3cc872ff604f",
+      "withFormula": [
+        {
+          "id": "aa587946-a89d-4399-bcc6-bd17b2b46e5f",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "100000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": null,
+      "description": null,
+      "assignedToContainer": "91107fa7-29aa-4b17-925a-31341cc2d665",
+      "withDependencyConnectionPoint": {
+        "id": "184b2a23-2ef3-4467-95b1-a6522141a028",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "consistsOfValueOffering": [
+        {
+          "id": "371ed395-0ee7-4758-bfb8-693cb827461a",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "51fb4012-3da1-4bdd-bdc0-1ac20426cb2d"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        },
+        {
+          "id": "cf3b6a74-91e6-4fca-ace7-da54cf3e92e4",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "b89d7312-7b09-4d70-9c0f-030e95dcb5a9"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        }
+      ],
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.ValueInterface"
+    },
+    "371ed395-0ee7-4758-bfb8-693cb827461a",
+    "51fb4012-3da1-4bdd-bdc0-1ac20426cb2d",
+    "7318ec3f-916f-4dc9-84a1-84875fe1c260",
+    "cf3b6a74-91e6-4fca-ace7-da54cf3e92e4",
+    "b89d7312-7b09-4d70-9c0f-030e95dcb5a9",
+    "184b2a23-2ef3-4467-95b1-a6522141a028",
+    {
+      "id": "ad55487c-b881-4753-a806-2ff2ff2b74b4",
+      "withFormula": [
+        {
+          "id": "531d3d93-55f0-449c-b0ff-17db40bb8bfb",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "4000000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": null,
+      "description": null,
+      "assignedToContainer": "91107fa7-29aa-4b17-925a-31341cc2d665",
+      "withDependencyConnectionPoint": {
+        "id": "0ed9b4c4-46dd-4698-a369-7dae5c8d8491",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "consistsOfValueOffering": [
+        {
+          "id": "6a8c1abf-2886-4239-8ca0-39d43d651e05",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "86b73242-ee23-49ba-9410-0ac09d9af449"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        },
+        {
+          "id": "8619252c-5378-4c97-8e7d-b1d136f44687",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "6ec461bc-390a-4a85-9995-8d260aeabcba"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        }
+      ],
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.ValueInterface"
+    },
+    "6a8c1abf-2886-4239-8ca0-39d43d651e05",
+    "86b73242-ee23-49ba-9410-0ac09d9af449",
+    "7dbf6f0c-2692-4fc5-86e2-f8a581607504",
+    "8619252c-5378-4c97-8e7d-b1d136f44687",
+    "6ec461bc-390a-4a85-9995-8d260aeabcba",
+    "f000cd22-0e84-4e1b-9ab4-079fe0925ddd",
+    "0ed9b4c4-46dd-4698-a369-7dae5c8d8491",
+    {
+      "id": "cf549ca7-824f-4515-aa41-664453d20bbe",
+      "withFormula": [
+        {
+          "id": "da509f63-048e-4b75-9b92-470e000dba9f",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "4000000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": null,
+      "description": null,
+      "assignedToContainer": "91107fa7-29aa-4b17-925a-31341cc2d665",
+      "withDependencyConnectionPoint": {
+        "id": "83c45c98-a6a0-4cd6-99e9-bc4563f2d567",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "consistsOfValueOffering": [
+        {
+          "id": "071b0bd4-ccef-471f-b1ca-9234296464b0",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "e7016344-423d-4e18-8b1c-ea183646bbc7"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        },
+        {
+          "id": "7d254ba1-bd00-4a24-bfc6-4efbb8397774",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "e66eef64-b705-4cad-95a7-6a707fa3e8e2"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        }
+      ],
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.ValueInterface"
+    },
+    "071b0bd4-ccef-471f-b1ca-9234296464b0",
+    "e7016344-423d-4e18-8b1c-ea183646bbc7",
+    "9e7d75ba-ec42-473f-accf-4d5485da4d42",
+    "7d254ba1-bd00-4a24-bfc6-4efbb8397774",
+    "e66eef64-b705-4cad-95a7-6a707fa3e8e2",
+    "cad13e91-ba67-431c-809b-ee6868891b5b",
+    "83c45c98-a6a0-4cd6-99e9-bc4563f2d567",
+    {
+      "id": "59472409-28fb-4599-8d19-71aca8d79298",
+      "withFormula": [
+        {
+          "id": "39d3d455-bd40-45b7-88ca-6385a068085f",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "1",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": null,
+      "description": null,
+      "assignedToContainer": "91107fa7-29aa-4b17-925a-31341cc2d665",
+      "withDependencyConnectionPoint": {
+        "id": "1b8dfbb5-be2b-44dc-b32b-9a58a5a43861",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "consistsOfValueOffering": [
+        {
+          "id": "e969d7d9-f26e-463a-ac40-59d66c830f3c",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "308844af-f8b5-4c9f-aa8b-69ac9a88175d"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        },
+        {
+          "id": "9b6e47d4-0a79-4f51-8234-6fe2f5244999",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "abc39e49-25b4-4727-aeee-092170c42611"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        }
+      ],
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.ValueInterface"
+    },
+    "e969d7d9-f26e-463a-ac40-59d66c830f3c",
+    "308844af-f8b5-4c9f-aa8b-69ac9a88175d",
+    "9b6e47d4-0a79-4f51-8234-6fe2f5244999",
+    "abc39e49-25b4-4727-aeee-092170c42611",
+    "1b0edc7c-7039-4862-93e1-ce553b941d0a",
+    "1b8dfbb5-be2b-44dc-b32b-9a58a5a43861",
+    {
+      "id": "c6f38546-d3a5-4380-a321-475f9fb1c413",
+      "withFormula": [],
+      "name": "OCCURRENCES",
+      "description": null,
+      "value": "100000",
+      "type": 0,
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+    },
+    {
+      "id": "95dec92a-894c-412b-9e41-30d3dac06cab",
+      "withFormula": [
+        "c6f38546-d3a5-4380-a321-475f9fb1c413",
+        {
+          "id": "f462588e-6634-46a8-98cd-3b8c29b349e2",
+          "withFormula": [],
+          "name": "TOTAL_OCCURRENCES",
+          "description": null,
+          "value": "100000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "Need maintenance 100K times",
+      "description": null,
+      "assignedToContainer": "91107fa7-29aa-4b17-925a-31341cc2d665",
+      "withDependencyConnectionPoint": {
+        "id": "00131b73-6c4f-4753-9ca4-6d095ac8a1e9",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "unitOfMeasurementType": 0,
+      "unitOfMeasurement": null,
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.CustomerNeed"
+    },
+    "00131b73-6c4f-4753-9ca4-6d095ac8a1e9",
+    {
+      "id": "e2de4b9f-e176-48a6-be75-932a3699bc1b",
+      "withFormula": [
+        {
+          "id": "e141fed8-6277-4543-bb19-7918714fc196",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "1",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "Boundary Element",
+      "description": null,
+      "assignedToContainer": "91107fa7-29aa-4b17-925a-31341cc2d665",
+      "withDependencyConnectionPoint": {
+        "id": "1d024611-3c55-4d30-9883-1e9922c08d63",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.BoundaryElement"
+    },
+    "1d024611-3c55-4d30-9883-1e9922c08d63",
+    "ce306b53-6e02-4405-9637-015d8de31d47",
+    "9fcea77e-8db2-4c60-9a3b-2a682ae7d7a5",
+    {
+      "id": "b64ab317-16cc-4a89-bd7d-c617398c9843",
+      "withFormula": [
+        {
+          "id": "1b10e0cb-957b-410b-ba90-ae5cd0b61aee",
+          "withFormula": [],
+          "name": "SIZE",
+          "description": null,
+          "value": "100000",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "75793997-17e9-40c2-9df3-3d50a03187de",
+          "withFormula": [],
+          "name": "INVESTMENT",
+          "description": null,
+          "value": "0",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "264a7ded-b8d6-476c-8a33-061f5f1db113",
+          "withFormula": [],
+          "name": "EXPENSES",
+          "description": null,
+          "value": "0",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "bbd113ca-af5e-44c8-b8ec-f71bd648e18c",
+          "withFormula": [],
+          "name": "INTEREST",
+          "description": null,
+          "value": "0",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "0b894139-23b0-4ae2-a408-9a8eee96c0a4",
+          "withFormula": [],
+          "name": "TOTAL_REVENUE",
+          "description": null,
+          "value": "6000000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "0caea308-0b92-44c1-b510-b0e742eb7191",
+          "withFormula": [],
+          "name": "TOTAL_EXPENSES",
+          "description": null,
+          "value": "129500000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "3cbc4ba9-81a3-405c-bbee-2d094e025529",
+          "withFormula": [],
+          "name": "NET_VALUE",
+          "description": null,
+          "value": "-123500000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "8136c863-6549-4923-b43e-eff6160d0eef",
+          "withFormula": [],
+          "name": "NET_VALUE_PER_MEMBER",
+          "description": null,
+          "value": "-1235",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "100 000\nHome owners",
+      "description": null,
+      "containsMarketSegment": [],
+      "containsActor": [],
+      "performsValueActivity": [],
+      "isContainedByContainer": null,
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.MarketSegment"
+    },
+    {
+      "id": "94e90352-610f-4f54-960e-79993ee11ae4",
+      "withFormula": [
+        {
+          "id": "c1b392ac-e6f4-4110-8544-9d04f1612c2c",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "4000000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": null,
+      "description": null,
+      "assignedToContainer": "b64ab317-16cc-4a89-bd7d-c617398c9843",
+      "withDependencyConnectionPoint": {
+        "id": "f96326b8-340f-4722-97d5-62b04d778d4d",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "consistsOfValueOffering": [
+        {
+          "id": "e8c75952-a29f-43ae-9532-1af04ec6db8b",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "21fdee9d-3fb3-40d7-bd54-7464898276b9"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        },
+        {
+          "id": "ed6feac6-55c5-40f0-92cb-c82a499119c4",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "1805f499-4c48-4b77-b029-67fa7b0807ec"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        }
+      ],
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.ValueInterface"
+    },
+    "e8c75952-a29f-43ae-9532-1af04ec6db8b",
+    "21fdee9d-3fb3-40d7-bd54-7464898276b9",
+    "bae6f691-049d-483c-9dff-5943c94dbcd6",
+    "cbe3c527-be97-4e49-bcf3-d9ad8d887381",
+    "ed6feac6-55c5-40f0-92cb-c82a499119c4",
+    "1805f499-4c48-4b77-b029-67fa7b0807ec",
+    "742e7f58-25ad-4ca2-bdca-6de4650ddf80",
+    "f96326b8-340f-4722-97d5-62b04d778d4d",
+    {
+      "id": "4f9e75db-faf5-4c41-86dc-5e9ce53fcc90",
+      "withFormula": [
+        {
+          "id": "9e8c50ce-3b4d-45b1-8c52-f5ea34b6ce3f",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "4000000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "Boundary Element",
+      "description": null,
+      "assignedToContainer": "b64ab317-16cc-4a89-bd7d-c617398c9843",
+      "withDependencyConnectionPoint": {
+        "id": "92241d03-51e4-4ac6-8220-064b4e64b7ca",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.BoundaryElement"
+    },
+    "92241d03-51e4-4ac6-8220-064b4e64b7ca",
+    {
+      "id": "9f4a07ba-53a5-4c5c-82ff-68fab5d29f3f",
+      "withFormula": [
+        {
+          "id": "58843854-404c-4cb6-b020-0d71d6b9ff04",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "350000000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": null,
+      "description": null,
+      "assignedToContainer": "b64ab317-16cc-4a89-bd7d-c617398c9843",
+      "withDependencyConnectionPoint": {
+        "id": "ec8db7bc-100f-4c14-bf53-02224b93d74b",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "consistsOfValueOffering": [
+        {
+          "id": "fc37b78a-c2eb-4520-a582-ee747be8a4a8",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "2164d871-6ad0-4307-aa08-c9b3e1639f18"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        },
+        {
+          "id": "0fecd7ba-8c0c-4b64-886c-bff0f902fb05",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "298517e7-cc45-4687-95e9-691fa7b4e868"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        }
+      ],
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.ValueInterface"
+    },
+    "fc37b78a-c2eb-4520-a582-ee747be8a4a8",
+    "2164d871-6ad0-4307-aa08-c9b3e1639f18",
+    "e9ce914a-34af-46dc-bdd1-201c66be96b8",
+    "0fecd7ba-8c0c-4b64-886c-bff0f902fb05",
+    "298517e7-cc45-4687-95e9-691fa7b4e868",
+    "8b8d649c-1ebb-417c-b90a-770f195697aa",
+    "ec8db7bc-100f-4c14-bf53-02224b93d74b",
+    {
+      "id": "f0f9fc8b-22d0-4d82-bebb-8533f33ac994",
+      "withFormula": [],
+      "name": "OCCURRENCES",
+      "description": null,
+      "value": "3500",
+      "type": 0,
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+    },
+    {
+      "id": "6b6380e0-d984-4fa8-a013-5b55d4f4e5ce",
+      "withFormula": [
+        "f0f9fc8b-22d0-4d82-bebb-8533f33ac994",
+        {
+          "id": "cbf15778-b548-437a-9a66-967d2994bf1d",
+          "withFormula": [],
+          "name": "TOTAL_OCCURRENCES",
+          "description": null,
+          "value": "350000000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "Need energy\n3500 - 40  times",
+      "description": null,
+      "assignedToContainer": "b64ab317-16cc-4a89-bd7d-c617398c9843",
+      "withDependencyConnectionPoint": {
+        "id": "a13cc99c-dbe0-4412-8d10-393f24d830a2",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "unitOfMeasurementType": 0,
+      "unitOfMeasurement": null,
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.CustomerNeed"
+    },
+    "a13cc99c-dbe0-4412-8d10-393f24d830a2",
+    "1b10e0cb-957b-410b-ba90-ae5cd0b61aee",
+    "75793997-17e9-40c2-9df3-3d50a03187de",
+    "264a7ded-b8d6-476c-8a33-061f5f1db113",
+    "bbd113ca-af5e-44c8-b8ec-f71bd648e18c",
+    {
+      "id": "16edc55f-65b2-4aa6-8e12-a8292f52cf9b",
+      "withFormula": [
+        {
+          "id": "330af4c6-3a68-4e27-bf24-16dd576ee0b2",
+          "withFormula": [],
+          "name": "SIZE",
+          "description": null,
+          "value": "1",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "61c287f5-dfe7-4374-a143-3ed8e09928ec",
+          "withFormula": [],
+          "name": "INVESTMENT",
+          "description": null,
+          "value": "0",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "0f1d1b91-7c54-4e08-9959-5ad071a69ddb",
+          "withFormula": [],
+          "name": "EXPENSES",
+          "description": null,
+          "value": "0",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "68630203-19ea-4d80-8442-c0c74299da84",
+          "withFormula": [],
+          "name": "INTEREST",
+          "description": null,
+          "value": "0",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "0f5444a8-d024-479a-9691-d2b285b8839f",
+          "withFormula": [],
+          "name": "TOTAL_REVENUE",
+          "description": null,
+          "value": "129500000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "2a06fe29-2fa2-4f9e-ba94-8e06a3c14e6d",
+          "withFormula": [],
+          "name": "TOTAL_EXPENSES",
+          "description": null,
+          "value": "1300000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "5cc736f6-a8c3-4c28-814f-2aa08b81e699",
+          "withFormula": [],
+          "name": "NET_VALUE",
+          "description": null,
+          "value": "128200000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "78f7f742-7599-4770-a140-c1afbe13207a",
+          "withFormula": [],
+          "name": "NET_VALUE_PER_MEMBER",
+          "description": null,
+          "value": "128200000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "1 Balance-\nresponsible retailers",
+      "description": null,
+      "containsMarketSegment": [],
+      "containsActor": [],
+      "performsValueActivity": [],
+      "isContainedByContainer": null,
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.MarketSegment"
+    },
+    {
+      "id": "cae781ab-6760-4451-af48-67fa8788e0f0",
+      "withFormula": [
+        {
+          "id": "a4c63e98-b3d4-4a42-90ac-e92f772aa5f8",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "4000000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": null,
+      "description": null,
+      "assignedToContainer": "16edc55f-65b2-4aa6-8e12-a8292f52cf9b",
+      "withDependencyConnectionPoint": {
+        "id": "007b64a2-9373-44d8-ae98-adb3717ffec4",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "consistsOfValueOffering": [
+        {
+          "id": "e02f5383-c23c-44d8-b119-77bfa4fa91a6",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "25d818e7-a2f1-4978-b71c-5c2141077790"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        },
+        {
+          "id": "728003b8-6707-4f75-8a0d-f0498839086d",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "e166101d-6ea2-44df-9a5d-4ce91255fade"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        }
+      ],
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.ValueInterface"
+    },
+    "e02f5383-c23c-44d8-b119-77bfa4fa91a6",
+    "25d818e7-a2f1-4978-b71c-5c2141077790",
+    "13de7a19-2de2-4505-8aec-116da5a5a4fe",
+    "728003b8-6707-4f75-8a0d-f0498839086d",
+    "e166101d-6ea2-44df-9a5d-4ce91255fade",
+    "cfc98ef1-c657-4ee5-a536-acb0039b18ca",
+    "d6cb985c-4845-46b5-981b-e5402dc46af5",
+    "007b64a2-9373-44d8-ae98-adb3717ffec4",
+    {
+      "id": "78dfdf37-273a-42ca-b531-1cf8dc17413b",
+      "withFormula": [
+        {
+          "id": "2157dea9-7dd7-4dd7-a21d-6c26b445146b",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "1",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": null,
+      "description": null,
+      "assignedToContainer": "16edc55f-65b2-4aa6-8e12-a8292f52cf9b",
+      "withDependencyConnectionPoint": {
+        "id": "1322398d-0055-4913-a302-af777cf72169",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "consistsOfValueOffering": [
+        {
+          "id": "921522d9-c9c0-423b-a137-0c3486721b04",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "fe341246-35a4-4ed0-a53c-1dd5bd366880"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        },
+        {
+          "id": "86c6cebd-1420-4292-9fbe-f465dc0da71d",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "8d697f27-d8a5-4a25-a28c-974d16aaa360"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        }
+      ],
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.ValueInterface"
+    },
+    "921522d9-c9c0-423b-a137-0c3486721b04",
+    "fe341246-35a4-4ed0-a53c-1dd5bd366880",
+    "1eac8b89-5378-4e5f-afc0-ea9a4a5b114f",
+    "86c6cebd-1420-4292-9fbe-f465dc0da71d",
+    "8d697f27-d8a5-4a25-a28c-974d16aaa360",
+    "699e1983-910c-44c6-be85-f84e2b912531",
+    "1322398d-0055-4913-a302-af777cf72169",
+    {
+      "id": "55e0c672-7163-4901-9d75-74d556c9ec26",
+      "withFormula": [],
+      "name": "OCCURRENCES",
+      "description": null,
+      "value": "1",
+      "type": 0,
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+    },
+    {
+      "id": "f0a0b782-cb47-437c-a488-27d0d5937683",
+      "withFormula": [
+        "55e0c672-7163-4901-9d75-74d556c9ec26",
+        {
+          "id": "8af3720e-2da4-4a54-aa50-1c3d2dd8ba53",
+          "withFormula": [],
+          "name": "TOTAL_OCCURRENCES",
+          "description": null,
+          "value": "1",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "Need capacity\nfor demand reduction\n1 time",
+      "description": null,
+      "assignedToContainer": "16edc55f-65b2-4aa6-8e12-a8292f52cf9b",
+      "withDependencyConnectionPoint": {
+        "id": "f8b4c2ef-4ed6-42fc-a816-875a7c7297d5",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "unitOfMeasurementType": 0,
+      "unitOfMeasurement": null,
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.CustomerNeed"
+    },
+    "f8b4c2ef-4ed6-42fc-a816-875a7c7297d5",
+    {
+      "id": "56e720de-74db-4a5c-872c-b92a0ad5b6a7",
+      "withFormula": [],
+      "name": "OCCURRENCES",
+      "description": null,
+      "value": "4000000",
+      "type": 0,
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+    },
+    {
+      "id": "e22736e4-ad5b-4f29-9ba5-4be6528ef499",
+      "withFormula": [
+        "56e720de-74db-4a5c-872c-b92a0ad5b6a7",
+        {
+          "id": "a5252771-53cf-4f90-a895-cdfd2b282705",
+          "withFormula": [],
+          "name": "TOTAL_OCCURRENCES",
+          "description": null,
+          "value": "4000000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "Need reduction in \nenergy demand\n4M times ",
+      "description": null,
+      "assignedToContainer": "16edc55f-65b2-4aa6-8e12-a8292f52cf9b",
+      "withDependencyConnectionPoint": {
+        "id": "c312db3e-325a-4fc1-a1c0-eab583963791",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "unitOfMeasurementType": 0,
+      "unitOfMeasurement": null,
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.CustomerNeed"
+    },
+    "c312db3e-325a-4fc1-a1c0-eab583963791",
+    {
+      "id": "d8751fee-9b73-48e9-9c8d-ef3fb4d99305",
+      "withFormula": [
+        {
+          "id": "2f9a3183-ad01-48b7-975c-76e2c8b48bfa",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "350000000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": null,
+      "description": null,
+      "assignedToContainer": "16edc55f-65b2-4aa6-8e12-a8292f52cf9b",
+      "withDependencyConnectionPoint": {
+        "id": "7e83fa43-4781-4df4-b9bb-f2a93a8a33f1",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "consistsOfValueOffering": [
+        {
+          "id": "208d58ab-e740-4de7-bd55-18470d6fdec4",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "e15412f7-7bf6-49dd-aaf0-8ec4206f8687"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        },
+        {
+          "id": "d714d6d6-4f7c-48e5-b1d3-ef2e1f67aba5",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "80de1656-6a7b-4ab9-9a2f-2010ce7e879f"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        }
+      ],
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.ValueInterface"
+    },
+    "208d58ab-e740-4de7-bd55-18470d6fdec4",
+    "e15412f7-7bf6-49dd-aaf0-8ec4206f8687",
+    "fabe92b1-d786-40db-b9dd-2663c8eba3da",
+    "918519fa-37cb-4d98-843c-46f04ffbc28b",
+    "d714d6d6-4f7c-48e5-b1d3-ef2e1f67aba5",
+    "80de1656-6a7b-4ab9-9a2f-2010ce7e879f",
+    "9ba759b3-74c3-40c0-8079-7f7d70d391e6",
+    "7e83fa43-4781-4df4-b9bb-f2a93a8a33f1",
+    {
+      "id": "4d8dd9b4-9ea4-4235-b64c-4a94c5fbbaad",
+      "withFormula": [
+        {
+          "id": "f2be29f4-d776-4ba2-a014-1761bdb4349b",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "350000000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "Boundary Element",
+      "description": null,
+      "assignedToContainer": "16edc55f-65b2-4aa6-8e12-a8292f52cf9b",
+      "withDependencyConnectionPoint": {
+        "id": "784b17b3-7e03-4028-9d6d-0e9d3f74dd1c",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.BoundaryElement"
+    },
+    "784b17b3-7e03-4028-9d6d-0e9d3f74dd1c",
+    "330af4c6-3a68-4e27-bf24-16dd576ee0b2",
+    "61c287f5-dfe7-4374-a143-3ed8e09928ec",
+    "0f1d1b91-7c54-4e08-9959-5ad071a69ddb",
+    "68630203-19ea-4d80-8442-c0c74299da84",
+    {
+      "id": "71a36cce-822a-40b6-bc54-97d2ef9f5e73",
+      "withFormula": [
+        {
+          "id": "cbdb9e34-4ef7-4ace-abe9-d8fc07bcc480",
+          "withFormula": [],
+          "name": "SIZE",
+          "description": null,
+          "value": "1",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "9179f297-4d8d-412f-8c00-1d17e61a8795",
+          "withFormula": [],
+          "name": "INVESTMENT",
+          "description": null,
+          "value": "0",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "a84ae759-eff6-4d50-9d93-a29b8c498761",
+          "withFormula": [],
+          "name": "EXPENSES",
+          "description": null,
+          "value": "0",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "f1fe0b09-60bd-4bfe-a871-8f88c582d517",
+          "withFormula": [],
+          "name": "INTEREST",
+          "description": null,
+          "value": "0",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "cd6f0f9d-9538-4091-b67d-88e96aade568",
+          "withFormula": [],
+          "name": "TOTAL_REVENUE",
+          "description": null,
+          "value": "700000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "01eaa8b2-1c98-4d2c-8f50-1cfc0a4c8bc9",
+          "withFormula": [],
+          "name": "TOTAL_EXPENSES",
+          "description": null,
+          "value": "0",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "603f736f-c212-4656-a8ce-3ac42cf42801",
+          "withFormula": [],
+          "name": "NET_VALUE",
+          "description": null,
+          "value": "700000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "3c042f90-d334-4f8c-ac37-e3097bc90dbc",
+          "withFormula": [],
+          "name": "NET_VALUE_PER_MEMBER",
+          "description": null,
+          "value": "700000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "1 ICT providers",
+      "description": null,
+      "containsMarketSegment": [],
+      "containsActor": [],
+      "performsValueActivity": [],
+      "isContainedByContainer": null,
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.MarketSegment"
+    },
+    {
+      "id": "82a65cc8-c300-4e0f-9801-8a160d5fbf52",
+      "withFormula": [
+        {
+          "id": "ebc11d47-ae4e-4138-8e4f-2de7aa3a762e",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "100000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": null,
+      "description": null,
+      "assignedToContainer": "71a36cce-822a-40b6-bc54-97d2ef9f5e73",
+      "withDependencyConnectionPoint": {
+        "id": "e8d7b687-592d-43c9-919d-a7259b64dd9d",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "consistsOfValueOffering": [
+        {
+          "id": "34545543-4899-49e0-be64-45e546107276",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "77e63572-2fe5-462c-a6db-286c5a54bfaf"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        },
+        {
+          "id": "abe5bb32-18a0-487a-9f98-1312a5011998",
+          "withFormula": [],
+          "name": null,
+          "description": null,
+          "consistsOfValuePort": [
+            "9788b9c6-cf9b-4713-9f13-da6db17f96f5"
+          ],
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueOffering"
+        }
+      ],
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.ValueInterface"
+    },
+    "34545543-4899-49e0-be64-45e546107276",
+    "77e63572-2fe5-462c-a6db-286c5a54bfaf",
+    "77555bc1-3c26-4b2e-89f5-d335b1010597",
+    "abe5bb32-18a0-487a-9f98-1312a5011998",
+    "9788b9c6-cf9b-4713-9f13-da6db17f96f5",
+    "a4fef17f-7879-4e10-99fb-10a83faf5b52",
+    "e8d7b687-592d-43c9-919d-a7259b64dd9d",
+    {
+      "id": "818e8654-888e-4f58-b366-8c54ed4b55c6",
+      "withFormula": [
+        {
+          "id": "67cc4913-db8e-43a2-9b5a-0ff11e47c605",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "100000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "Boundary Element",
+      "description": null,
+      "assignedToContainer": "71a36cce-822a-40b6-bc54-97d2ef9f5e73",
+      "withDependencyConnectionPoint": {
+        "id": "a849a183-c55c-409a-82b7-9cabf756027c",
+        "withFormula": [],
+        "name": null,
+        "description": null,
+        "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyConnectionPoint"
+      },
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.BoundaryElement"
+    },
+    "a849a183-c55c-409a-82b7-9cabf756027c",
+    "cbdb9e34-4ef7-4ace-abe9-d8fc07bcc480",
+    "9179f297-4d8d-412f-8c00-1d17e61a8795",
+    "a84ae759-eff6-4d50-9d93-a29b8c498761",
+    "f1fe0b09-60bd-4bfe-a871-8f88c582d517",
+    "be802236-ded4-4644-88aa-8426ab6ecf47",
+    "aaa90fb3-93e8-4365-8801-0349e9f5a07a",
+    "c4ee8a22-d3c9-47b6-88ec-b8b217d73ec7",
+    "5a0e5783-ddbb-4715-bd0b-0f3296c5cbc4",
+    "a4c93e4d-5a91-49bb-98ee-b77ba345a239",
+    "29a9ff27-2c8e-4101-9861-32c7f86e22d3",
+    "a47d0bce-bdf0-417d-adc2-99e4aa99044f",
+    "ad134627-d9ba-415e-ad09-206ce7e16a73",
+    "6d7f4be7-dbed-4c4b-9e9e-0a6d48dd0d89",
+    "7c332359-9db1-4139-93a8-d443a199a2ad",
+    "42211bef-ed1b-43a4-9715-9dac10b7d5cf",
+    "3122ed13-c4a3-42d0-94e9-cad6e9b74a78",
+    "74a14505-74f0-433f-b5e9-184b5bcc37b6",
+    "7347f9b3-e5ce-4cef-85aa-bf73274cf79b",
+    "1db542b0-d9d8-45a2-aa0a-860778aace2c",
+    "ebff6bec-578c-4c23-9a59-05be4e9f6466",
+    "8f98441e-ddc2-408d-93b8-ab54a7c78676",
+    "ac14e54b-978d-4109-8f17-a3cdb247434d",
+    "dde24430-fa44-4f88-92d0-3b3996c67273",
+    "45ba1e73-3405-4ee0-8fbf-5c3ae1b1cf9f",
+    "9a3c23f4-6868-4566-be0b-31c5667bbe09",
+    "685964bf-164e-4bec-aa5a-c412c0b6da2b",
+    "47768eee-6a81-4dd3-b317-b3a133985166",
+    "3eeaa1b8-40e0-4fb9-8375-34069fd98cae",
+    "c59d60d9-8052-49f6-b9be-9a15af1da978",
+    "50e79695-4e39-4867-b265-cc54d4870783",
+    "94f97a54-2c98-4562-aaf9-68edf8be286a",
+    "5d14eca2-a8a9-490a-a3bf-a1aaf842c1f0",
+    "f27ee3b1-d0e6-46d8-ad12-ef27b1d94ba6",
+    "7ff5707e-5a78-4e68-aaa6-09460873d353",
+    "b707faf1-5560-4ab1-b8a4-9b4e4e0d05cf",
+    "15ff8eb7-c7af-4541-aff7-426e141ff2b2",
+    "85b1fe3d-f004-4462-901b-8e8c6c4f1ea6",
+    "08793a86-d4d4-4d05-861a-ada229f3be8c",
+    "7957c01a-bd34-4064-b0ce-cfc840d66e3d",
+    "6f15ab44-7c21-42fd-a6ba-3cbe9bcfb71f",
+    {
+      "id": "3c856207-ad29-44e3-9991-76fa6198c9ac",
+      "withFormula": [
+        {
+          "id": "365f8d51-7c93-4d94-b5a0-3f8ccd7b0c0a",
+          "withFormula": [],
+          "name": "RATIO",
+          "description": null,
+          "value": "1",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "fcafa0e3-230f-402c-9ba7-a42df4a33266",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "100000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "Value transaction",
+      "description": null,
+      "withValueTransfer": [
+        "c4ee8a22-d3c9-47b6-88ec-b8b217d73ec7",
+        "be802236-ded4-4644-88aa-8426ab6ecf47"
+      ],
+      "ratio": "1",
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransaction"
+    },
+    "365f8d51-7c93-4d94-b5a0-3f8ccd7b0c0a",
+    {
+      "id": "fa9db8ac-31aa-4d99-a52d-dd71d77c5020",
+      "withFormula": [
+        {
+          "id": "4fc52077-b904-4bf7-ba2a-a238f80d6297",
+          "withFormula": [],
+          "name": "RATIO",
+          "description": null,
+          "value": "1",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "09115521-c0dc-49da-a3ed-f5278508a814",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "4000000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "Value transaction",
+      "description": null,
+      "withValueTransfer": [
+        "a47d0bce-bdf0-417d-adc2-99e4aa99044f",
+        "a4c93e4d-5a91-49bb-98ee-b77ba345a239"
+      ],
+      "ratio": "1",
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransaction"
+    },
+    "4fc52077-b904-4bf7-ba2a-a238f80d6297",
+    {
+      "id": "480c7f28-d343-46a9-828b-4a168ac1e7ae",
+      "withFormula": [
+        {
+          "id": "1ae16c6b-9c53-4ec5-8d1f-fc4ceed1faeb",
+          "withFormula": [],
+          "name": "RATIO",
+          "description": null,
+          "value": "1",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "b015a41f-fb5a-4541-9ece-2e7ff8a9198e",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "4000000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "Value transaction",
+      "description": null,
+      "withValueTransfer": [
+        "6d7f4be7-dbed-4c4b-9e9e-0a6d48dd0d89",
+        "42211bef-ed1b-43a4-9715-9dac10b7d5cf"
+      ],
+      "ratio": "1",
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransaction"
+    },
+    "1ae16c6b-9c53-4ec5-8d1f-fc4ceed1faeb",
+    {
+      "id": "8dc39b14-f16a-4452-8f73-1534397ec13f",
+      "withFormula": [
+        {
+          "id": "269f5b69-9949-47ba-9c13-4101ca33ce9e",
+          "withFormula": [],
+          "name": "RATIO",
+          "description": null,
+          "value": "1",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "439b0c97-69d4-4ccd-a2a4-55dfce58078d",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "1",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "Value transaction",
+      "description": null,
+      "withValueTransfer": [
+        "1db542b0-d9d8-45a2-aa0a-860778aace2c",
+        "74a14505-74f0-433f-b5e9-184b5bcc37b6"
+      ],
+      "ratio": "1",
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransaction"
+    },
+    "269f5b69-9949-47ba-9c13-4101ca33ce9e",
+    {
+      "id": "2e6ebc27-c47c-4c6a-a365-43a6d0637698",
+      "withFormula": [
+        {
+          "id": "f92aa7a9-2e95-420e-afec-e5fd02a81dce",
+          "withFormula": [],
+          "name": "RATIO",
+          "description": null,
+          "value": "1",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "6e065669-9746-41e1-a0c0-e0203848d6f5",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "4000000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "Value transaction",
+      "description": null,
+      "withValueTransfer": [
+        "94f97a54-2c98-4562-aaf9-68edf8be286a",
+        "c59d60d9-8052-49f6-b9be-9a15af1da978"
+      ],
+      "ratio": "1",
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransaction"
+    },
+    "f92aa7a9-2e95-420e-afec-e5fd02a81dce",
+    {
+      "id": "12df6ec7-1d9b-4319-85c2-f39077a51edf",
+      "withFormula": [
+        {
+          "id": "f33f7161-1d30-4f00-be92-081b9de3ccfd",
+          "withFormula": [],
+          "name": "RATIO",
+          "description": null,
+          "value": "1",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "71912aa4-4a6e-4959-b194-29204f3ac64a",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "4000000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "Value transaction",
+      "description": null,
+      "withValueTransfer": [
+        "9a3c23f4-6868-4566-be0b-31c5667bbe09",
+        "47768eee-6a81-4dd3-b317-b3a133985166"
+      ],
+      "ratio": "1",
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransaction"
+    },
+    "f33f7161-1d30-4f00-be92-081b9de3ccfd",
+    {
+      "id": "bd11fa29-b46d-4dbc-a87a-7984a3935c7a",
+      "withFormula": [
+        {
+          "id": "41933aaa-37b4-4ae3-aac8-f9d7b2f9e80a",
+          "withFormula": [],
+          "name": "RATIO",
+          "description": null,
+          "value": "1",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "9809c21f-31bb-43e3-90ad-2c61217f4e52",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "1",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "Value transaction",
+      "description": null,
+      "withValueTransfer": [
+        "f27ee3b1-d0e6-46d8-ad12-ef27b1d94ba6",
+        "b707faf1-5560-4ab1-b8a4-9b4e4e0d05cf"
+      ],
+      "ratio": "1",
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransaction"
+    },
+    "41933aaa-37b4-4ae3-aac8-f9d7b2f9e80a",
+    {
+      "id": "d86ce88b-b5a0-4c10-9af8-1626318195e4",
+      "withFormula": [
+        {
+          "id": "4babf7e5-7c7c-4299-8966-13cd5cfda76d",
+          "withFormula": [],
+          "name": "RATIO",
+          "description": null,
+          "value": "1",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "b46fe436-9d39-4558-8715-3fa3c49ba776",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "350000000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "Value transaction",
+      "description": null,
+      "withValueTransfer": [
+        "85b1fe3d-f004-4462-901b-8e8c6c4f1ea6",
+        "7957c01a-bd34-4064-b0ce-cfc840d66e3d"
+      ],
+      "ratio": "1",
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransaction"
+    },
+    "4babf7e5-7c7c-4299-8966-13cd5cfda76d",
+    {
+      "id": "e3922928-993a-4cc4-9242-8370a41a8915",
+      "withFormula": [
+        {
+          "id": "d2ad7401-6851-4ab7-b8b6-8112fc116523",
+          "withFormula": [],
+          "name": "RATIO",
+          "description": null,
+          "value": "1",
+          "type": 0,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        },
+        {
+          "id": "ad40e245-3bd5-4fcb-b694-6f7eb82cf09c",
+          "withFormula": [],
+          "name": "OCCURRENCES",
+          "description": null,
+          "value": "100000",
+          "type": 1,
+          "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Formula"
+        }
+      ],
+      "name": "Value transaction",
+      "description": null,
+      "withValueTransfer": [
+        "8f98441e-ddc2-408d-93b8-ab54a7c78676",
+        "dde24430-fa44-4f88-92d0-3b3996c67273"
+      ],
+      "ratio": "1",
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3value.ValueTransaction"
+    },
+    "d2ad7401-6851-4ab7-b8b6-8112fc116523",
+    {
+      "id": "d04fc1e8-f499-428d-9c2b-f239f3f4526c",
+      "withFormula": [],
+      "name": null,
+      "description": null,
+      "withFirstDependencyConnectionPoint": "184b2a23-2ef3-4467-95b1-a6522141a028",
+      "withSecondDependencyConnectionPoint": "00131b73-6c4f-4753-9ca4-6d095ac8a1e9",
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyPathSegment"
+    },
+    {
+      "id": "bf679d04-a417-42cb-8629-15ea8bf42406",
+      "withFormula": [],
+      "name": null,
+      "description": null,
+      "withFirstDependencyConnectionPoint": "1b8dfbb5-be2b-44dc-b32b-9a58a5a43861",
+      "withSecondDependencyConnectionPoint": "1d024611-3c55-4d30-9883-1e9922c08d63",
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyPathSegment"
+    },
+    {
+      "id": "ef53b84e-b9c5-4087-96c9-cf001816f74e",
+      "withFormula": [],
+      "name": null,
+      "description": null,
+      "withFirstDependencyConnectionPoint": "83c45c98-a6a0-4cd6-99e9-bc4563f2d567",
+      "withSecondDependencyConnectionPoint": "0ed9b4c4-46dd-4698-a369-7dae5c8d8491",
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyPathSegment"
+    },
+    {
+      "id": "c510b0c8-34eb-4d01-ba1b-0aea87f19bb7",
+      "withFormula": [],
+      "name": null,
+      "description": null,
+      "withFirstDependencyConnectionPoint": "92241d03-51e4-4ac6-8220-064b4e64b7ca",
+      "withSecondDependencyConnectionPoint": "f96326b8-340f-4722-97d5-62b04d778d4d",
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyPathSegment"
+    },
+    {
+      "id": "811c4189-a4f7-4773-8cff-690292d20eed",
+      "withFormula": [],
+      "name": null,
+      "description": null,
+      "withFirstDependencyConnectionPoint": "ec8db7bc-100f-4c14-bf53-02224b93d74b",
+      "withSecondDependencyConnectionPoint": "a13cc99c-dbe0-4412-8d10-393f24d830a2",
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyPathSegment"
+    },
+    {
+      "id": "746e0f4e-bed3-423f-8829-11be21d8c9b9",
+      "withFormula": [],
+      "name": null,
+      "description": null,
+      "withFirstDependencyConnectionPoint": "007b64a2-9373-44d8-ae98-adb3717ffec4",
+      "withSecondDependencyConnectionPoint": "c312db3e-325a-4fc1-a1c0-eab583963791",
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyPathSegment"
+    },
+    {
+      "id": "16dfecf2-b727-4df2-84d9-6d2854a33b87",
+      "withFormula": [],
+      "name": null,
+      "description": null,
+      "withFirstDependencyConnectionPoint": "1322398d-0055-4913-a302-af777cf72169",
+      "withSecondDependencyConnectionPoint": "f8b4c2ef-4ed6-42fc-a816-875a7c7297d5",
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyPathSegment"
+    },
+    {
+      "id": "c467b5d2-24c5-4cac-a430-776f76d1b34f",
+      "withFormula": [],
+      "name": null,
+      "description": null,
+      "withFirstDependencyConnectionPoint": "7e83fa43-4781-4df4-b9bb-f2a93a8a33f1",
+      "withSecondDependencyConnectionPoint": "784b17b3-7e03-4028-9d6d-0e9d3f74dd1c",
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyPathSegment"
+    },
+    {
+      "id": "dcf96210-49e8-4f59-a92e-7eda6e615e0b",
+      "withFormula": [],
+      "name": null,
+      "description": null,
+      "withFirstDependencyConnectionPoint": "a849a183-c55c-409a-82b7-9cabf756027c",
+      "withSecondDependencyConnectionPoint": "e8d7b687-592d-43c9-919d-a7259b64dd9d",
+      "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.e3path.DependencyPathSegment"
+    },
+    "ba317e40-b592-4e82-a731-c8e32af3a713",
+    "f23c20ab-171c-4262-b8e9-f147d2a0de21",
+    "209ba416-902c-4df6-9d34-b966fd9c0893",
+    "0523e5f8-1289-4308-8208-9caac8a6063a",
+    "a94477bf-a628-4ab7-83c6-965481ffecc4",
+    "6c98e1de-e9c3-4c52-8420-b7f8031b8f1f",
+    "052c8f6a-7729-4787-9779-420ff921c884",
+    "10e261dc-73a3-4f73-9a0b-34c80074fdcf",
+    "24c40c05-5d40-427a-bc1c-09709235872b",
+    "53c0d23e-8060-4421-82be-4dc53881f9d8",
+    "1475b0b9-06b8-4dde-8b0a-b3a32d760862",
+    "d08a0a2d-b267-4681-a1fb-085f5d3e6069",
+    "161f3646-5206-40a3-9590-34ca6fae7f52",
+    "fbdc3b26-aa5f-4810-95cf-f9fa0f705068",
+    "5a4542b1-a439-49df-9eb9-4cb4d948e4a2",
+    "f13301ba-7615-4bab-9ce5-1b30de790c9d",
+    "0f4e17e7-fb75-4e7c-b061-9a0efdc832ae",
+    "46308d3a-b78b-4436-ab06-28777f510714",
+    "d095a38f-28db-4b1a-876b-15e3de2cb4ca",
+    "eda1ca43-0f0f-46f5-afd2-f50a209cbe34",
+    "c88fc019-0e23-481e-b4ac-08694a0a59de",
+    "d72723d2-96b5-4100-89a5-6eccefbe04d0",
+    "0759eaa6-d2c8-48b4-b98b-ef07c2543125",
+    "05bf225e-d684-4b98-829c-47cefbb15441",
+    "840b1877-3e50-4229-a9ad-2c5f75c72c92",
+    "7abc94de-e633-4105-bfe4-86f65074a0a4",
+    "3851b8bf-02d6-4df3-a953-1295852949b4",
+    "fcafa0e3-230f-402c-9ba7-a42df4a33266",
+    "09115521-c0dc-49da-a3ed-f5278508a814",
+    "b015a41f-fb5a-4541-9ece-2e7ff8a9198e",
+    "439b0c97-69d4-4ccd-a2a4-55dfce58078d",
+    "6e065669-9746-41e1-a0c0-e0203848d6f5",
+    "71912aa4-4a6e-4959-b194-29204f3ac64a",
+    "9809c21f-31bb-43e3-90ad-2c61217f4e52",
+    "b46fe436-9d39-4558-8715-3fa3c49ba776",
+    "ad40e245-3bd5-4fcb-b694-6f7eb82cf09c",
+    "d70b5ba9-d47c-4e22-9324-d37596a68e77",
+    "80081ddf-d9b8-4a58-b768-f9e902e8f9ce",
+    "f0650a2d-3ee0-40bc-8cd1-53c83f35a143",
+    "5e8a2c77-9a95-438f-8664-6e1f4ae0f8cb",
+    "aa587946-a89d-4399-bcc6-bd17b2b46e5f",
+    "531d3d93-55f0-449c-b0ff-17db40bb8bfb",
+    "da509f63-048e-4b75-9b92-470e000dba9f",
+    "39d3d455-bd40-45b7-88ca-6385a068085f",
+    "c1b392ac-e6f4-4110-8544-9d04f1612c2c",
+    "58843854-404c-4cb6-b020-0d71d6b9ff04",
+    "a4c63e98-b3d4-4a42-90ac-e92f772aa5f8",
+    "2157dea9-7dd7-4dd7-a21d-6c26b445146b",
+    "2f9a3183-ad01-48b7-975c-76e2c8b48bfa",
+    "ebc11d47-ae4e-4138-8e4f-2de7aa3a762e",
+    "bf16732a-58fd-40ed-ab7d-91ff9e90fcc5",
+    "706af1ae-9b28-449b-bce2-2d51eb1e6068",
+    "562032bd-414c-4f9d-b4a5-7435c01ce8e8",
+    "09a4d235-8b65-406e-9914-9e761ea03c4a",
+    "868c5098-2fa9-4623-a9a3-d5315228e7c5",
+    "abd59929-4b07-4946-ad0a-0372893df017",
+    "2e0a9311-8d89-4618-afca-667d88fbfbe1",
+    "392ea313-65fe-43f9-b176-254ae424885d",
+    "a23e2b7e-4f82-4a85-890c-1f39b94d54ce",
+    "4731452e-0c16-4095-84c9-5ad761c0a632",
+    "8a89c2a3-347e-4a77-baa9-407bb20dd7f8",
+    "4c566e38-b840-435d-bbf1-1f8e7b80c0ba",
+    "75c725af-7ed1-4bf4-a33e-a0a41908bbeb",
+    "c17a6497-624d-4e1e-90b2-1e0b91772d8e",
+    "ddcdd2f0-7915-4aa0-ab20-2467c1952369",
+    "3f62dda5-52cb-48be-90cc-c26351aca8e8",
+    "3c472cfe-2fa5-4963-b9ae-f0e975111e83",
+    "670b976c-739b-4433-a149-5371345b6fd6",
+    "46fe83bd-a386-4dc4-8748-5a73571fe869",
+    "54ceedf9-59e8-477b-81af-69dc6e42af01",
+    "497cbe30-67b4-42b8-b24a-15ae952b1603",
+    "67bf08ee-5cd7-4440-820b-77c470a643e3",
+    "cf77bdd3-dcb8-452a-87d0-9332d5ab1c42",
+    "de33955d-c531-4ffb-be2f-93f04b794423",
+    "17cd2128-3327-477c-81dd-abe7eb0b7cbd",
+    "50182263-526e-4533-84ca-440d3913f2d7",
+    "22696b75-728f-449c-a0a3-deb507f0a563",
+    "3db2aa61-06e3-43ae-831c-317023c8e986",
+    "ace1074c-f0c4-45ff-aa90-adf25c84d316",
+    "c515ea24-022a-4a92-83f9-b974db9b1708",
+    "98fedb00-e49f-4018-a8b8-95c6a0bb3f58",
+    "3fae35c2-4447-47a6-b3f5-59c1ac9016d5",
+    "c17c0fe7-f731-42bc-8f09-1c4bcc4215fa",
+    "49974f25-f391-4893-a3e0-dbce399768c5",
+    "02f76fb4-7b7a-4835-89b5-37057e1716a2",
+    "dc9f015b-d58c-4503-b9f0-bca1a7842f10",
+    "65776fd8-935c-433c-bdec-6a1b9c415113",
+    "3250cd96-16d5-411a-b330-6b1933255793",
+    "da51239d-7240-43be-a9cb-a49d9a507226",
+    "6a4deaaf-1e1f-4f2a-9d26-91e4a73f174f",
+    "b67b7cb2-42e9-4eb0-8846-175758672d1c",
+    "f15b0dbd-a766-4b65-a5a1-652eb94661df",
+    "f462588e-6634-46a8-98cd-3b8c29b349e2",
+    "cbf15778-b548-437a-9a66-967d2994bf1d",
+    "8af3720e-2da4-4a54-aa50-1c3d2dd8ba53",
+    "a5252771-53cf-4f90-a895-cdfd2b282705",
+    "e141fed8-6277-4543-bb19-7918714fc196",
+    "9e8c50ce-3b4d-45b1-8c52-f5ea34b6ce3f",
+    "f2be29f4-d776-4ba2-a014-1761bdb4349b",
+    "67cc4913-db8e-43a2-9b5a-0ff11e47c605",
+    "6ec789d2-89d9-42df-8650-85b3ef42da5b",
+    "af094602-bdbd-46ad-a77e-fe818730311b",
+    "668a545a-75ff-47bf-9040-09ceff36eb61",
+    "c9bbe231-a07a-40d9-b402-68189d1e54c1",
+    "8e090f1e-9298-440a-a78b-5a435a23cf1b",
+    "026af490-115f-48ee-83c9-b28f7a15d122",
+    "0b894139-23b0-4ae2-a408-9a8eee96c0a4",
+    "0caea308-0b92-44c1-b510-b0e742eb7191",
+    "3cbc4ba9-81a3-405c-bbee-2d094e025529",
+    "8136c863-6549-4923-b43e-eff6160d0eef",
+    "0f5444a8-d024-479a-9691-d2b285b8839f",
+    "2a06fe29-2fa2-4f9e-ba94-8e06a3c14e6d",
+    "5cc736f6-a8c3-4c28-814f-2aa08b81e699",
+    "78f7f742-7599-4770-a140-c1afbe13207a",
+    "cd6f0f9d-9538-4091-b67d-88e96aade568",
+    "01eaa8b2-1c98-4d2c-8f50-1cfc0a4c8bc9",
+    "603f736f-c212-4656-a8ce-3ac42cf42801",
+    "3c042f90-d334-4f8c-ac37-e3097bc90dbc"
+  ],
+  "@type": "nl.thevalueengineers.ecosphere.e3value.metamodel.modelelement.Model"
+}

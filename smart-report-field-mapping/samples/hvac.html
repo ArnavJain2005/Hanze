@@ -1,0 +1,285 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"/>
+<title>HVAC steady state v3 q | Smart Report</title>
+<style>
+@page {size:A4; margin:16mm 14mm 17mm; @bottom-left {content:"SMART REPORT GENERATOR";font-family:ReportSans,sans-serif;font-size:8pt;color:#596b66} @bottom-right {content:"Page " counter(page) " of " counter(pages);font-family:ReportSans,sans-serif;font-size:8pt;color:#596b66}}
+* {box-sizing:border-box} body{margin:0 auto;max-width:920px;color:#1c322e;font:10pt/1.45 ReportSans,Arial,sans-serif;background:white}
+@media screen {body{padding:24px 22px 48px} a:focus{outline:2px solid #a83d16} :target{background:#fff0c9}}
+h1,h2,h3{page-break-after:avoid;line-height:1.2} h1{font-size:26pt;margin:16pt 0 7pt;color:#113c33} h2{border-top:2px solid #2a6555;padding-top:9pt;margin:18pt 0 8pt;font-size:17pt}
+h3{font-size:11pt;margin:10pt 0 5pt}p{margin:4pt 0 8pt}.kicker{color:#48695e;font-size:8pt;letter-spacing:1px} .note{color:#49605a;font-size:9pt}
+table{border-collapse:collapse;width:100%;table-layout:fixed;margin:0 0 12pt;-fs-table-paginate:paginate}
+td,th{padding:5pt 4pt;text-align:left;vertical-align:middle;border-bottom:1px solid #d5e1db;word-wrap:break-word}
+thead{display:table-header-group;background:#e4eee9;color:#244c42} tr{page-break-inside:avoid}
+.numeric{font-size:8pt;text-align:right}.num{color:#1c5045;text-decoration:none}.input{background:#fbf2de}.ref{font-size:6pt;color:#49645b;white-space:nowrap}
+.label{width:29%}.logo{width:23px;height:23px;vertical-align:middle;margin-right:7px}
+.spark{width:100px;height:24px;display:block;margin-top:4px}
+.appendix{page-break-before:always}.source{font-size:8.5pt}.source th:first-child{width:10%}.source th:last-child{width:35%}.quiet{color:#52665f}
+.trace-open,.trace-panel,.source-toggle,.source-index-label{display:none}
+@media screen {
+ @supports selector(:popover-open){
+ .source-toggle,.source-index-label{display:inline-block;cursor:pointer}.source-index-label{font-size:11pt;margin-left:6px}.source-toggle:not(:checked)~.source-list{display:none}
+ .numeric a.num{display:none}.trace-open{display:inline;color:#18533f;background:transparent;border:0;border-bottom:1px dotted #46735c;padding:2px 0;font:inherit;cursor:pointer}.trace-open.input{background:#fbf2de}
+ .trace-panel:popover-open{display:block;position:fixed;inset:auto 12px 12px auto;margin:0;width:min(380px,calc(100% - 24px));max-height:82vh;overflow:auto;border:1px solid #719786;border-radius:12px;padding:18px;background:#fff;color:#203a30;text-align:left;font:14px/1.45 Arial,sans-serif;box-shadow:0 4px 30px #193d3638;overflow-wrap:anywhere}
+ .trace-panel dl{display:grid;grid-template-columns:90px 1fr;gap:5px}.trace-panel dt{color:#506358}.trace-panel dd{margin:0}.trace-panel button{cursor:pointer;padding:6px 12px}
+ }}
+</style></head><body><div class="kicker">SMART REPORT GENERATOR</div><p class="note">HVAC steady-state demo · supplied results treated as mock</p>
+<h1>HVAC operating statement</h1>
+<p>HVAC steady state v3 q · One contract year</p>
+<h2>Participants</h2>
+<table><thead><tr><th scope="col">Participant</th><th scope="col">Role</th></tr></thead><tbody>
+<tr><td>Virtual power plant (VPP) telco</td><td>Actor</td></tr><tr><td>100 000 Home owners</td><td>Market segment</td></tr><tr><td>1 Balance- responsible retailers</td><td>Market segment</td></tr><tr><td>1 ICT providers</td><td>Market segment</td></tr>
+</tbody></table>
+<h2>Revenue, expenses and net value</h2>
+<p>The figures cover one contract period. Segment results include net value per member.</p>
+
+<h3>Virtual power plant (VPP) telco</h3>
+
+<table><thead><tr><th class="label" scope="col">Item</th><th scope="col" class="numeric">EUR</th></tr></thead><tbody>
+<tr><td>TOTAL REVENUE</td>
+<td class="numeric"><a class="num" data-source="877820aa-6966-4da5-9d6c-c20f89de0927" data-property="TOTAL_REVENUE" data-period="Contract year" title="877820aa-6966-4da5-9d6c-c20f89de0927 · TOTAL_REVENUE Contract year" href="#S1"><span>1,300,000</span> <span class="ref">S1</span></a><button type="button" class="trace-open" popovertarget="trace-S1-0-0-0-period" aria-label="View source for 1,300,000 EUR">1,300,000</button>
+<div class="trace-panel" id="trace-S1-0-0-0-period" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Virtual power plant (VPP) telco · TOTAL REVENUE</p><p><strong>1,300,000 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>1300000</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>877820aa-6966-4da5-9d6c-c20f89de0927</dd><dt>Property</dt><dd>TOTAL_REVENUE</dd>
+
+<dt>Formula ID</dt><dd>c9bbe231-a07a-40d9-b402-68189d1e54c1</dd><dt>Source type</dt><dd>Result</dd></dl>
+<button type="button" popovertarget="trace-S1-0-0-0-period" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>TOTAL EXPENSES</td>
+<td class="numeric"><a class="num" data-source="877820aa-6966-4da5-9d6c-c20f89de0927" data-property="TOTAL_EXPENSES" data-period="Contract year" title="877820aa-6966-4da5-9d6c-c20f89de0927 · TOTAL_EXPENSES Contract year" href="#S2"><span>13,700,000</span> <span class="ref">S2</span></a><button type="button" class="trace-open" popovertarget="trace-S2-0-1-0-period" aria-label="View source for 13,700,000 EUR">13,700,000</button>
+<div class="trace-panel" id="trace-S2-0-1-0-period" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Virtual power plant (VPP) telco · TOTAL EXPENSES</p><p><strong>13,700,000 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>13700000</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>877820aa-6966-4da5-9d6c-c20f89de0927</dd><dt>Property</dt><dd>TOTAL_EXPENSES</dd>
+
+<dt>Formula ID</dt><dd>8e090f1e-9298-440a-a78b-5a435a23cf1b</dd><dt>Source type</dt><dd>Result</dd></dl>
+<button type="button" popovertarget="trace-S2-0-1-0-period" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>NET VALUE</td>
+<td class="numeric"><a class="num" data-source="877820aa-6966-4da5-9d6c-c20f89de0927" data-property="NET_VALUE" data-period="Contract year" title="877820aa-6966-4da5-9d6c-c20f89de0927 · NET_VALUE Contract year" href="#S3"><span>-12,400,000</span> <span class="ref">S3</span></a><button type="button" class="trace-open" popovertarget="trace-S3-0-2-0-period" aria-label="View source for -12,400,000 EUR">-12,400,000</button>
+<div class="trace-panel" id="trace-S3-0-2-0-period" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Virtual power plant (VPP) telco · NET VALUE</p><p><strong>-12,400,000 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>-12400000</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>877820aa-6966-4da5-9d6c-c20f89de0927</dd><dt>Property</dt><dd>NET_VALUE</dd>
+
+<dt>Formula ID</dt><dd>026af490-115f-48ee-83c9-b28f7a15d122</dd><dt>Source type</dt><dd>Result</dd></dl>
+<button type="button" popovertarget="trace-S3-0-2-0-period" popovertargetaction="hide">Back to figure</button></div></td></tr>
+</tbody></table><h3>100 000 Home owners</h3>
+
+<table><thead><tr><th class="label" scope="col">Item</th><th scope="col" class="numeric">EUR</th></tr></thead><tbody>
+<tr><td>TOTAL REVENUE</td>
+<td class="numeric"><a class="num" data-source="b64ab317-16cc-4a89-bd7d-c617398c9843" data-property="TOTAL_REVENUE" data-period="Contract year" title="b64ab317-16cc-4a89-bd7d-c617398c9843 · TOTAL_REVENUE Contract year" href="#S4"><span>6,000,000</span> <span class="ref">S4</span></a><button type="button" class="trace-open" popovertarget="trace-S4-1-0-0-period" aria-label="View source for 6,000,000 EUR">6,000,000</button>
+<div class="trace-panel" id="trace-S4-1-0-0-period" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>100 000 Home owners · TOTAL REVENUE</p><p><strong>6,000,000 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>6000000</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>b64ab317-16cc-4a89-bd7d-c617398c9843</dd><dt>Property</dt><dd>TOTAL_REVENUE</dd>
+
+<dt>Formula ID</dt><dd>0b894139-23b0-4ae2-a408-9a8eee96c0a4</dd><dt>Source type</dt><dd>Result</dd></dl>
+<button type="button" popovertarget="trace-S4-1-0-0-period" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>TOTAL EXPENSES</td>
+<td class="numeric"><a class="num" data-source="b64ab317-16cc-4a89-bd7d-c617398c9843" data-property="TOTAL_EXPENSES" data-period="Contract year" title="b64ab317-16cc-4a89-bd7d-c617398c9843 · TOTAL_EXPENSES Contract year" href="#S5"><span>129,500,000</span> <span class="ref">S5</span></a><button type="button" class="trace-open" popovertarget="trace-S5-1-1-0-period" aria-label="View source for 129,500,000 EUR">129,500,000</button>
+<div class="trace-panel" id="trace-S5-1-1-0-period" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>100 000 Home owners · TOTAL EXPENSES</p><p><strong>129,500,000 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>129500000</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>b64ab317-16cc-4a89-bd7d-c617398c9843</dd><dt>Property</dt><dd>TOTAL_EXPENSES</dd>
+
+<dt>Formula ID</dt><dd>0caea308-0b92-44c1-b510-b0e742eb7191</dd><dt>Source type</dt><dd>Result</dd></dl>
+<button type="button" popovertarget="trace-S5-1-1-0-period" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>NET VALUE</td>
+<td class="numeric"><a class="num" data-source="b64ab317-16cc-4a89-bd7d-c617398c9843" data-property="NET_VALUE" data-period="Contract year" title="b64ab317-16cc-4a89-bd7d-c617398c9843 · NET_VALUE Contract year" href="#S6"><span>-123,500,000</span> <span class="ref">S6</span></a><button type="button" class="trace-open" popovertarget="trace-S6-1-2-0-period" aria-label="View source for -123,500,000 EUR">-123,500,000</button>
+<div class="trace-panel" id="trace-S6-1-2-0-period" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>100 000 Home owners · NET VALUE</p><p><strong>-123,500,000 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>-123500000</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>b64ab317-16cc-4a89-bd7d-c617398c9843</dd><dt>Property</dt><dd>NET_VALUE</dd>
+
+<dt>Formula ID</dt><dd>3cbc4ba9-81a3-405c-bbee-2d094e025529</dd><dt>Source type</dt><dd>Result</dd></dl>
+<button type="button" popovertarget="trace-S6-1-2-0-period" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>NET VALUE PER MEMBER</td>
+<td class="numeric"><a class="num" data-source="b64ab317-16cc-4a89-bd7d-c617398c9843" data-property="NET_VALUE_PER_MEMBER" data-period="Contract year" title="b64ab317-16cc-4a89-bd7d-c617398c9843 · NET_VALUE_PER_MEMBER Contract year" href="#S7"><span>-1,235</span> <span class="ref">S7</span></a><button type="button" class="trace-open" popovertarget="trace-S7-1-3-0-period" aria-label="View source for -1,235 EUR">-1,235</button>
+<div class="trace-panel" id="trace-S7-1-3-0-period" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>100 000 Home owners · NET VALUE PER MEMBER</p><p><strong>-1,235 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>-1235</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>b64ab317-16cc-4a89-bd7d-c617398c9843</dd><dt>Property</dt><dd>NET_VALUE_PER_MEMBER</dd>
+
+<dt>Formula ID</dt><dd>8136c863-6549-4923-b43e-eff6160d0eef</dd><dt>Source type</dt><dd>Result</dd></dl>
+<button type="button" popovertarget="trace-S7-1-3-0-period" popovertargetaction="hide">Back to figure</button></div></td></tr>
+</tbody></table><h3>1 Balance- responsible retailers</h3>
+
+<table><thead><tr><th class="label" scope="col">Item</th><th scope="col" class="numeric">EUR</th></tr></thead><tbody>
+<tr><td>TOTAL REVENUE</td>
+<td class="numeric"><a class="num" data-source="16edc55f-65b2-4aa6-8e12-a8292f52cf9b" data-property="TOTAL_REVENUE" data-period="Contract year" title="16edc55f-65b2-4aa6-8e12-a8292f52cf9b · TOTAL_REVENUE Contract year" href="#S8"><span>129,500,000</span> <span class="ref">S8</span></a><button type="button" class="trace-open" popovertarget="trace-S8-2-0-0-period" aria-label="View source for 129,500,000 EUR">129,500,000</button>
+<div class="trace-panel" id="trace-S8-2-0-0-period" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>1 Balance- responsible retailers · TOTAL REVENUE</p><p><strong>129,500,000 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>129500000</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>16edc55f-65b2-4aa6-8e12-a8292f52cf9b</dd><dt>Property</dt><dd>TOTAL_REVENUE</dd>
+
+<dt>Formula ID</dt><dd>0f5444a8-d024-479a-9691-d2b285b8839f</dd><dt>Source type</dt><dd>Result</dd></dl>
+<button type="button" popovertarget="trace-S8-2-0-0-period" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>TOTAL EXPENSES</td>
+<td class="numeric"><a class="num" data-source="16edc55f-65b2-4aa6-8e12-a8292f52cf9b" data-property="TOTAL_EXPENSES" data-period="Contract year" title="16edc55f-65b2-4aa6-8e12-a8292f52cf9b · TOTAL_EXPENSES Contract year" href="#S9"><span>1,300,000</span> <span class="ref">S9</span></a><button type="button" class="trace-open" popovertarget="trace-S9-2-1-0-period" aria-label="View source for 1,300,000 EUR">1,300,000</button>
+<div class="trace-panel" id="trace-S9-2-1-0-period" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>1 Balance- responsible retailers · TOTAL EXPENSES</p><p><strong>1,300,000 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>1300000</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>16edc55f-65b2-4aa6-8e12-a8292f52cf9b</dd><dt>Property</dt><dd>TOTAL_EXPENSES</dd>
+
+<dt>Formula ID</dt><dd>2a06fe29-2fa2-4f9e-ba94-8e06a3c14e6d</dd><dt>Source type</dt><dd>Result</dd></dl>
+<button type="button" popovertarget="trace-S9-2-1-0-period" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>NET VALUE</td>
+<td class="numeric"><a class="num" data-source="16edc55f-65b2-4aa6-8e12-a8292f52cf9b" data-property="NET_VALUE" data-period="Contract year" title="16edc55f-65b2-4aa6-8e12-a8292f52cf9b · NET_VALUE Contract year" href="#S10"><span>128,200,000</span> <span class="ref">S10</span></a><button type="button" class="trace-open" popovertarget="trace-S10-2-2-0-period" aria-label="View source for 128,200,000 EUR">128,200,000</button>
+<div class="trace-panel" id="trace-S10-2-2-0-period" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>1 Balance- responsible retailers · NET VALUE</p><p><strong>128,200,000 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>128200000</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>16edc55f-65b2-4aa6-8e12-a8292f52cf9b</dd><dt>Property</dt><dd>NET_VALUE</dd>
+
+<dt>Formula ID</dt><dd>5cc736f6-a8c3-4c28-814f-2aa08b81e699</dd><dt>Source type</dt><dd>Result</dd></dl>
+<button type="button" popovertarget="trace-S10-2-2-0-period" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>NET VALUE PER MEMBER</td>
+<td class="numeric"><a class="num" data-source="16edc55f-65b2-4aa6-8e12-a8292f52cf9b" data-property="NET_VALUE_PER_MEMBER" data-period="Contract year" title="16edc55f-65b2-4aa6-8e12-a8292f52cf9b · NET_VALUE_PER_MEMBER Contract year" href="#S11"><span>128,200,000</span> <span class="ref">S11</span></a><button type="button" class="trace-open" popovertarget="trace-S11-2-3-0-period" aria-label="View source for 128,200,000 EUR">128,200,000</button>
+<div class="trace-panel" id="trace-S11-2-3-0-period" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>1 Balance- responsible retailers · NET VALUE PER MEMBER</p><p><strong>128,200,000 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>128200000</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>16edc55f-65b2-4aa6-8e12-a8292f52cf9b</dd><dt>Property</dt><dd>NET_VALUE_PER_MEMBER</dd>
+
+<dt>Formula ID</dt><dd>78f7f742-7599-4770-a140-c1afbe13207a</dd><dt>Source type</dt><dd>Result</dd></dl>
+<button type="button" popovertarget="trace-S11-2-3-0-period" popovertargetaction="hide">Back to figure</button></div></td></tr>
+</tbody></table><h3>1 ICT providers</h3>
+
+<table><thead><tr><th class="label" scope="col">Item</th><th scope="col" class="numeric">EUR</th></tr></thead><tbody>
+<tr><td>TOTAL REVENUE</td>
+<td class="numeric"><a class="num" data-source="71a36cce-822a-40b6-bc54-97d2ef9f5e73" data-property="TOTAL_REVENUE" data-period="Contract year" title="71a36cce-822a-40b6-bc54-97d2ef9f5e73 · TOTAL_REVENUE Contract year" href="#S12"><span>700,000</span> <span class="ref">S12</span></a><button type="button" class="trace-open" popovertarget="trace-S12-3-0-0-period" aria-label="View source for 700,000 EUR">700,000</button>
+<div class="trace-panel" id="trace-S12-3-0-0-period" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>1 ICT providers · TOTAL REVENUE</p><p><strong>700,000 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>700000</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>71a36cce-822a-40b6-bc54-97d2ef9f5e73</dd><dt>Property</dt><dd>TOTAL_REVENUE</dd>
+
+<dt>Formula ID</dt><dd>cd6f0f9d-9538-4091-b67d-88e96aade568</dd><dt>Source type</dt><dd>Result</dd></dl>
+<button type="button" popovertarget="trace-S12-3-0-0-period" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>TOTAL EXPENSES</td>
+<td class="numeric"><a class="num" data-source="71a36cce-822a-40b6-bc54-97d2ef9f5e73" data-property="TOTAL_EXPENSES" data-period="Contract year" title="71a36cce-822a-40b6-bc54-97d2ef9f5e73 · TOTAL_EXPENSES Contract year" href="#S13"><span>0</span> <span class="ref">S13</span></a><button type="button" class="trace-open" popovertarget="trace-S13-3-1-0-period" aria-label="View source for 0 EUR">0</button>
+<div class="trace-panel" id="trace-S13-3-1-0-period" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>1 ICT providers · TOTAL EXPENSES</p><p><strong>0 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>0</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>71a36cce-822a-40b6-bc54-97d2ef9f5e73</dd><dt>Property</dt><dd>TOTAL_EXPENSES</dd>
+
+<dt>Formula ID</dt><dd>01eaa8b2-1c98-4d2c-8f50-1cfc0a4c8bc9</dd><dt>Source type</dt><dd>Result</dd></dl>
+<button type="button" popovertarget="trace-S13-3-1-0-period" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>NET VALUE</td>
+<td class="numeric"><a class="num" data-source="71a36cce-822a-40b6-bc54-97d2ef9f5e73" data-property="NET_VALUE" data-period="Contract year" title="71a36cce-822a-40b6-bc54-97d2ef9f5e73 · NET_VALUE Contract year" href="#S14"><span>700,000</span> <span class="ref">S14</span></a><button type="button" class="trace-open" popovertarget="trace-S14-3-2-0-period" aria-label="View source for 700,000 EUR">700,000</button>
+<div class="trace-panel" id="trace-S14-3-2-0-period" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>1 ICT providers · NET VALUE</p><p><strong>700,000 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>700000</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>71a36cce-822a-40b6-bc54-97d2ef9f5e73</dd><dt>Property</dt><dd>NET_VALUE</dd>
+
+<dt>Formula ID</dt><dd>603f736f-c212-4656-a8ce-3ac42cf42801</dd><dt>Source type</dt><dd>Result</dd></dl>
+<button type="button" popovertarget="trace-S14-3-2-0-period" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>NET VALUE PER MEMBER</td>
+<td class="numeric"><a class="num" data-source="71a36cce-822a-40b6-bc54-97d2ef9f5e73" data-property="NET_VALUE_PER_MEMBER" data-period="Contract year" title="71a36cce-822a-40b6-bc54-97d2ef9f5e73 · NET_VALUE_PER_MEMBER Contract year" href="#S15"><span>700,000</span> <span class="ref">S15</span></a><button type="button" class="trace-open" popovertarget="trace-S15-3-3-0-period" aria-label="View source for 700,000 EUR">700,000</button>
+<div class="trace-panel" id="trace-S15-3-3-0-period" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>1 ICT providers · NET VALUE PER MEMBER</p><p><strong>700,000 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>700000</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>71a36cce-822a-40b6-bc54-97d2ef9f5e73</dd><dt>Property</dt><dd>NET_VALUE_PER_MEMBER</dd>
+
+<dt>Formula ID</dt><dd>3c042f90-d334-4f8c-ac37-e3097bc90dbc</dd><dt>Source type</dt><dd>Result</dd></dl>
+<button type="button" popovertarget="trace-S15-3-3-0-period" popovertargetaction="hide">Back to figure</button></div></td></tr>
+</tbody></table>
+<h2>Activity detail</h2>
+
+<h3>HVAC demand regulation · Virtual power plant (VPP) telco</h3>
+
+<table><thead><tr><th class="label" scope="col">Item</th><th scope="col" class="numeric">EUR</th></tr></thead><tbody>
+<tr><td>TOTAL REVENUE</td>
+<td class="numeric"><a class="num" data-source="91107fa7-29aa-4b17-925a-31341cc2d665" data-property="TOTAL_REVENUE" data-period="Contract year" title="91107fa7-29aa-4b17-925a-31341cc2d665 · TOTAL_REVENUE Contract year" href="#S16"><span>1,300,000</span> <span class="ref">S16</span></a><button type="button" class="trace-open" popovertarget="trace-S16-0-0-0-activities" aria-label="View source for 1,300,000 EUR">1,300,000</button>
+<div class="trace-panel" id="trace-S16-0-0-0-activities" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>HVAC demand regulation · Virtual power plant (VPP) telco · TOTAL REVENUE</p><p><strong>1,300,000 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>1300000</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>91107fa7-29aa-4b17-925a-31341cc2d665</dd><dt>Property</dt><dd>TOTAL_REVENUE</dd>
+
+<dt>Formula ID</dt><dd>6ec789d2-89d9-42df-8650-85b3ef42da5b</dd><dt>Source type</dt><dd>Result</dd></dl>
+<button type="button" popovertarget="trace-S16-0-0-0-activities" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>TOTAL EXPENSES</td>
+<td class="numeric"><a class="num" data-source="91107fa7-29aa-4b17-925a-31341cc2d665" data-property="TOTAL_EXPENSES" data-period="Contract year" title="91107fa7-29aa-4b17-925a-31341cc2d665 · TOTAL_EXPENSES Contract year" href="#S17"><span>13,700,000</span> <span class="ref">S17</span></a><button type="button" class="trace-open" popovertarget="trace-S17-0-1-0-activities" aria-label="View source for 13,700,000 EUR">13,700,000</button>
+<div class="trace-panel" id="trace-S17-0-1-0-activities" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>HVAC demand regulation · Virtual power plant (VPP) telco · TOTAL EXPENSES</p><p><strong>13,700,000 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>13700000</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>91107fa7-29aa-4b17-925a-31341cc2d665</dd><dt>Property</dt><dd>TOTAL_EXPENSES</dd>
+
+<dt>Formula ID</dt><dd>af094602-bdbd-46ad-a77e-fe818730311b</dd><dt>Source type</dt><dd>Result</dd></dl>
+<button type="button" popovertarget="trace-S17-0-1-0-activities" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>NET VALUE</td>
+<td class="numeric"><a class="num" data-source="91107fa7-29aa-4b17-925a-31341cc2d665" data-property="NET_VALUE" data-period="Contract year" title="91107fa7-29aa-4b17-925a-31341cc2d665 · NET_VALUE Contract year" href="#S18"><span>-12,400,000</span> <span class="ref">S18</span></a><button type="button" class="trace-open" popovertarget="trace-S18-0-2-0-activities" aria-label="View source for -12,400,000 EUR">-12,400,000</button>
+<div class="trace-panel" id="trace-S18-0-2-0-activities" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>HVAC demand regulation · Virtual power plant (VPP) telco · NET VALUE</p><p><strong>-12,400,000 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>-12400000</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>91107fa7-29aa-4b17-925a-31341cc2d665</dd><dt>Property</dt><dd>NET_VALUE</dd>
+
+<dt>Formula ID</dt><dd>668a545a-75ff-47bf-9040-09ceff36eb61</dd><dt>Source type</dt><dd>Result</dd></dl>
+<button type="button" popovertarget="trace-S18-0-2-0-activities" popovertargetaction="hide">Back to figure</button></div></td></tr>
+</tbody></table>
+<h2>Model inputs</h2>
+
+<h3>Virtual power plant (VPP) telco</h3>
+
+<table><thead><tr><th class="label" scope="col">Item</th><th scope="col" class="numeric">Input value</th></tr></thead><tbody>
+<tr><td>INVESTMENT (EUR)</td>
+<td class="numeric"><a class="num input" data-source="877820aa-6966-4da5-9d6c-c20f89de0927" data-property="INVESTMENT" data-period="Contract year" title="877820aa-6966-4da5-9d6c-c20f89de0927 · INVESTMENT Contract year" href="#S19"><span>0</span> <span class="ref">S19</span></a><button type="button" class="trace-open input" popovertarget="trace-S19-0-0-0-inputs" aria-label="View source for 0 EUR">0</button>
+<div class="trace-panel" id="trace-S19-0-0-0-inputs" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Virtual power plant (VPP) telco · INVESTMENT (EUR)</p><p><strong>0 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>0</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>877820aa-6966-4da5-9d6c-c20f89de0927</dd><dt>Property</dt><dd>INVESTMENT</dd>
+
+<dt>Formula ID</dt><dd>8659cb7d-910b-4e1d-921e-b2b7741b4830</dd><dt>Source type</dt><dd>Input</dd></dl>
+<button type="button" popovertarget="trace-S19-0-0-0-inputs" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>EXPENSES (EUR)</td>
+<td class="numeric"><a class="num input" data-source="877820aa-6966-4da5-9d6c-c20f89de0927" data-property="EXPENSES" data-period="Contract year" title="877820aa-6966-4da5-9d6c-c20f89de0927 · EXPENSES Contract year" href="#S20"><span>0</span> <span class="ref">S20</span></a><button type="button" class="trace-open input" popovertarget="trace-S20-0-1-0-inputs" aria-label="View source for 0 EUR">0</button>
+<div class="trace-panel" id="trace-S20-0-1-0-inputs" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Virtual power plant (VPP) telco · EXPENSES (EUR)</p><p><strong>0 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>0</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>877820aa-6966-4da5-9d6c-c20f89de0927</dd><dt>Property</dt><dd>EXPENSES</dd>
+
+<dt>Formula ID</dt><dd>7120b6b4-781e-4ca8-9ebd-778cb620b91f</dd><dt>Source type</dt><dd>Input</dd></dl>
+<button type="button" popovertarget="trace-S20-0-1-0-inputs" popovertargetaction="hide">Back to figure</button></div></td></tr>
+</tbody></table><h3>100 000 Home owners</h3>
+
+<table><thead><tr><th class="label" scope="col">Item</th><th scope="col" class="numeric">Input value</th></tr></thead><tbody>
+<tr><td>SIZE (members)</td>
+<td class="numeric"><a class="num input" data-source="b64ab317-16cc-4a89-bd7d-c617398c9843" data-property="SIZE" data-period="Contract year" title="b64ab317-16cc-4a89-bd7d-c617398c9843 · SIZE Contract year" href="#S21"><span>100,000</span> <span class="ref">S21</span></a><button type="button" class="trace-open input" popovertarget="trace-S21-1-0-0-inputs" aria-label="View source for 100,000 members">100,000</button>
+<div class="trace-panel" id="trace-S21-1-0-0-inputs" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>100 000 Home owners · SIZE (members)</p><p><strong>100,000 members</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>100000</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>b64ab317-16cc-4a89-bd7d-c617398c9843</dd><dt>Property</dt><dd>SIZE</dd>
+
+<dt>Formula ID</dt><dd>1b10e0cb-957b-410b-ba90-ae5cd0b61aee</dd><dt>Source type</dt><dd>Input</dd></dl>
+<button type="button" popovertarget="trace-S21-1-0-0-inputs" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>INVESTMENT (EUR)</td>
+<td class="numeric"><a class="num input" data-source="b64ab317-16cc-4a89-bd7d-c617398c9843" data-property="INVESTMENT" data-period="Contract year" title="b64ab317-16cc-4a89-bd7d-c617398c9843 · INVESTMENT Contract year" href="#S22"><span>0</span> <span class="ref">S22</span></a><button type="button" class="trace-open input" popovertarget="trace-S22-1-1-0-inputs" aria-label="View source for 0 EUR">0</button>
+<div class="trace-panel" id="trace-S22-1-1-0-inputs" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>100 000 Home owners · INVESTMENT (EUR)</p><p><strong>0 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>0</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>b64ab317-16cc-4a89-bd7d-c617398c9843</dd><dt>Property</dt><dd>INVESTMENT</dd>
+
+<dt>Formula ID</dt><dd>75793997-17e9-40c2-9df3-3d50a03187de</dd><dt>Source type</dt><dd>Input</dd></dl>
+<button type="button" popovertarget="trace-S22-1-1-0-inputs" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>EXPENSES (EUR)</td>
+<td class="numeric"><a class="num input" data-source="b64ab317-16cc-4a89-bd7d-c617398c9843" data-property="EXPENSES" data-period="Contract year" title="b64ab317-16cc-4a89-bd7d-c617398c9843 · EXPENSES Contract year" href="#S23"><span>0</span> <span class="ref">S23</span></a><button type="button" class="trace-open input" popovertarget="trace-S23-1-2-0-inputs" aria-label="View source for 0 EUR">0</button>
+<div class="trace-panel" id="trace-S23-1-2-0-inputs" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>100 000 Home owners · EXPENSES (EUR)</p><p><strong>0 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>0</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>b64ab317-16cc-4a89-bd7d-c617398c9843</dd><dt>Property</dt><dd>EXPENSES</dd>
+
+<dt>Formula ID</dt><dd>264a7ded-b8d6-476c-8a33-061f5f1db113</dd><dt>Source type</dt><dd>Input</dd></dl>
+<button type="button" popovertarget="trace-S23-1-2-0-inputs" popovertargetaction="hide">Back to figure</button></div></td></tr>
+</tbody></table><h3>1 Balance- responsible retailers</h3>
+
+<table><thead><tr><th class="label" scope="col">Item</th><th scope="col" class="numeric">Input value</th></tr></thead><tbody>
+<tr><td>SIZE (members)</td>
+<td class="numeric"><a class="num input" data-source="16edc55f-65b2-4aa6-8e12-a8292f52cf9b" data-property="SIZE" data-period="Contract year" title="16edc55f-65b2-4aa6-8e12-a8292f52cf9b · SIZE Contract year" href="#S24"><span>1</span> <span class="ref">S24</span></a><button type="button" class="trace-open input" popovertarget="trace-S24-2-0-0-inputs" aria-label="View source for 1 members">1</button>
+<div class="trace-panel" id="trace-S24-2-0-0-inputs" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>1 Balance- responsible retailers · SIZE (members)</p><p><strong>1 members</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>1</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>16edc55f-65b2-4aa6-8e12-a8292f52cf9b</dd><dt>Property</dt><dd>SIZE</dd>
+
+<dt>Formula ID</dt><dd>330af4c6-3a68-4e27-bf24-16dd576ee0b2</dd><dt>Source type</dt><dd>Input</dd></dl>
+<button type="button" popovertarget="trace-S24-2-0-0-inputs" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>INVESTMENT (EUR)</td>
+<td class="numeric"><a class="num input" data-source="16edc55f-65b2-4aa6-8e12-a8292f52cf9b" data-property="INVESTMENT" data-period="Contract year" title="16edc55f-65b2-4aa6-8e12-a8292f52cf9b · INVESTMENT Contract year" href="#S25"><span>0</span> <span class="ref">S25</span></a><button type="button" class="trace-open input" popovertarget="trace-S25-2-1-0-inputs" aria-label="View source for 0 EUR">0</button>
+<div class="trace-panel" id="trace-S25-2-1-0-inputs" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>1 Balance- responsible retailers · INVESTMENT (EUR)</p><p><strong>0 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>0</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>16edc55f-65b2-4aa6-8e12-a8292f52cf9b</dd><dt>Property</dt><dd>INVESTMENT</dd>
+
+<dt>Formula ID</dt><dd>61c287f5-dfe7-4374-a143-3ed8e09928ec</dd><dt>Source type</dt><dd>Input</dd></dl>
+<button type="button" popovertarget="trace-S25-2-1-0-inputs" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>EXPENSES (EUR)</td>
+<td class="numeric"><a class="num input" data-source="16edc55f-65b2-4aa6-8e12-a8292f52cf9b" data-property="EXPENSES" data-period="Contract year" title="16edc55f-65b2-4aa6-8e12-a8292f52cf9b · EXPENSES Contract year" href="#S26"><span>0</span> <span class="ref">S26</span></a><button type="button" class="trace-open input" popovertarget="trace-S26-2-2-0-inputs" aria-label="View source for 0 EUR">0</button>
+<div class="trace-panel" id="trace-S26-2-2-0-inputs" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>1 Balance- responsible retailers · EXPENSES (EUR)</p><p><strong>0 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>0</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>16edc55f-65b2-4aa6-8e12-a8292f52cf9b</dd><dt>Property</dt><dd>EXPENSES</dd>
+
+<dt>Formula ID</dt><dd>0f1d1b91-7c54-4e08-9959-5ad071a69ddb</dd><dt>Source type</dt><dd>Input</dd></dl>
+<button type="button" popovertarget="trace-S26-2-2-0-inputs" popovertargetaction="hide">Back to figure</button></div></td></tr>
+</tbody></table><h3>1 ICT providers</h3>
+
+<table><thead><tr><th class="label" scope="col">Item</th><th scope="col" class="numeric">Input value</th></tr></thead><tbody>
+<tr><td>SIZE (members)</td>
+<td class="numeric"><a class="num input" data-source="71a36cce-822a-40b6-bc54-97d2ef9f5e73" data-property="SIZE" data-period="Contract year" title="71a36cce-822a-40b6-bc54-97d2ef9f5e73 · SIZE Contract year" href="#S27"><span>1</span> <span class="ref">S27</span></a><button type="button" class="trace-open input" popovertarget="trace-S27-3-0-0-inputs" aria-label="View source for 1 members">1</button>
+<div class="trace-panel" id="trace-S27-3-0-0-inputs" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>1 ICT providers · SIZE (members)</p><p><strong>1 members</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>1</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>71a36cce-822a-40b6-bc54-97d2ef9f5e73</dd><dt>Property</dt><dd>SIZE</dd>
+
+<dt>Formula ID</dt><dd>cbdb9e34-4ef7-4ace-abe9-d8fc07bcc480</dd><dt>Source type</dt><dd>Input</dd></dl>
+<button type="button" popovertarget="trace-S27-3-0-0-inputs" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>INVESTMENT (EUR)</td>
+<td class="numeric"><a class="num input" data-source="71a36cce-822a-40b6-bc54-97d2ef9f5e73" data-property="INVESTMENT" data-period="Contract year" title="71a36cce-822a-40b6-bc54-97d2ef9f5e73 · INVESTMENT Contract year" href="#S28"><span>0</span> <span class="ref">S28</span></a><button type="button" class="trace-open input" popovertarget="trace-S28-3-1-0-inputs" aria-label="View source for 0 EUR">0</button>
+<div class="trace-panel" id="trace-S28-3-1-0-inputs" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>1 ICT providers · INVESTMENT (EUR)</p><p><strong>0 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>0</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>71a36cce-822a-40b6-bc54-97d2ef9f5e73</dd><dt>Property</dt><dd>INVESTMENT</dd>
+
+<dt>Formula ID</dt><dd>9179f297-4d8d-412f-8c00-1d17e61a8795</dd><dt>Source type</dt><dd>Input</dd></dl>
+<button type="button" popovertarget="trace-S28-3-1-0-inputs" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>EXPENSES (EUR)</td>
+<td class="numeric"><a class="num input" data-source="71a36cce-822a-40b6-bc54-97d2ef9f5e73" data-property="EXPENSES" data-period="Contract year" title="71a36cce-822a-40b6-bc54-97d2ef9f5e73 · EXPENSES Contract year" href="#S29"><span>0</span> <span class="ref">S29</span></a><button type="button" class="trace-open input" popovertarget="trace-S29-3-2-0-inputs" aria-label="View source for 0 EUR">0</button>
+<div class="trace-panel" id="trace-S29-3-2-0-inputs" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>1 ICT providers · EXPENSES (EUR)</p><p><strong>0 EUR</strong> · Contract year</p>
+<dl><dt>Stored value</dt><dd>0</dd><dt>File</dt><dd>hvac.json</dd><dt>Element</dt><dd>71a36cce-822a-40b6-bc54-97d2ef9f5e73</dd><dt>Property</dt><dd>EXPENSES</dd>
+
+<dt>Formula ID</dt><dd>a84ae759-eff6-4d50-9d93-a29b8c498761</dd><dt>Source type</dt><dd>Input</dd></dl>
+<button type="button" popovertarget="trace-S29-3-2-0-inputs" popovertargetaction="hide">Back to figure</button></div></td></tr>
+</tbody></table>
+<div class="appendix"><input type="checkbox" class="source-toggle" id="source-toggle"/><label for="source-toggle" class="source-index-label">Show full source index</label><div class="source-list"><h2>Sources</h2><p class="note">Match the S reference beside a value to its element and property below. For yearly figures, use the year at the top of the value’s column. Gold shading marks model inputs.</p>
+<table class="source"><thead><tr><th scope="col">Ref.</th><th scope="col">Element and property</th><th scope="col">Source detail</th></tr></thead><tbody>
+<tr id="S1"><td>S1</td><td><b>TOTAL_REVENUE</b><br/>877820aa-6966-4da5-9d6c-c20f89de0927<br/>Formula ID<br/>c9bbe231-a07a-40d9-b402-68189d1e54c1</td><td>Result · EUR</td></tr><tr id="S2"><td>S2</td><td><b>TOTAL_EXPENSES</b><br/>877820aa-6966-4da5-9d6c-c20f89de0927<br/>Formula ID<br/>8e090f1e-9298-440a-a78b-5a435a23cf1b</td><td>Result · EUR</td></tr><tr id="S3"><td>S3</td><td><b>NET_VALUE</b><br/>877820aa-6966-4da5-9d6c-c20f89de0927<br/>Formula ID<br/>026af490-115f-48ee-83c9-b28f7a15d122</td><td>Result · EUR</td></tr><tr id="S4"><td>S4</td><td><b>TOTAL_REVENUE</b><br/>b64ab317-16cc-4a89-bd7d-c617398c9843<br/>Formula ID<br/>0b894139-23b0-4ae2-a408-9a8eee96c0a4</td><td>Result · EUR</td></tr><tr id="S5"><td>S5</td><td><b>TOTAL_EXPENSES</b><br/>b64ab317-16cc-4a89-bd7d-c617398c9843<br/>Formula ID<br/>0caea308-0b92-44c1-b510-b0e742eb7191</td><td>Result · EUR</td></tr><tr id="S6"><td>S6</td><td><b>NET_VALUE</b><br/>b64ab317-16cc-4a89-bd7d-c617398c9843<br/>Formula ID<br/>3cbc4ba9-81a3-405c-bbee-2d094e025529</td><td>Result · EUR</td></tr><tr id="S7"><td>S7</td><td><b>NET_VALUE_PER_MEMBER</b><br/>b64ab317-16cc-4a89-bd7d-c617398c9843<br/>Formula ID<br/>8136c863-6549-4923-b43e-eff6160d0eef</td><td>Result · EUR</td></tr><tr id="S8"><td>S8</td><td><b>TOTAL_REVENUE</b><br/>16edc55f-65b2-4aa6-8e12-a8292f52cf9b<br/>Formula ID<br/>0f5444a8-d024-479a-9691-d2b285b8839f</td><td>Result · EUR</td></tr><tr id="S9"><td>S9</td><td><b>TOTAL_EXPENSES</b><br/>16edc55f-65b2-4aa6-8e12-a8292f52cf9b<br/>Formula ID<br/>2a06fe29-2fa2-4f9e-ba94-8e06a3c14e6d</td><td>Result · EUR</td></tr><tr id="S10"><td>S10</td><td><b>NET_VALUE</b><br/>16edc55f-65b2-4aa6-8e12-a8292f52cf9b<br/>Formula ID<br/>5cc736f6-a8c3-4c28-814f-2aa08b81e699</td><td>Result · EUR</td></tr><tr id="S11"><td>S11</td><td><b>NET_VALUE_PER_MEMBER</b><br/>16edc55f-65b2-4aa6-8e12-a8292f52cf9b<br/>Formula ID<br/>78f7f742-7599-4770-a140-c1afbe13207a</td><td>Result · EUR</td></tr><tr id="S12"><td>S12</td><td><b>TOTAL_REVENUE</b><br/>71a36cce-822a-40b6-bc54-97d2ef9f5e73<br/>Formula ID<br/>cd6f0f9d-9538-4091-b67d-88e96aade568</td><td>Result · EUR</td></tr><tr id="S13"><td>S13</td><td><b>TOTAL_EXPENSES</b><br/>71a36cce-822a-40b6-bc54-97d2ef9f5e73<br/>Formula ID<br/>01eaa8b2-1c98-4d2c-8f50-1cfc0a4c8bc9</td><td>Result · EUR</td></tr><tr id="S14"><td>S14</td><td><b>NET_VALUE</b><br/>71a36cce-822a-40b6-bc54-97d2ef9f5e73<br/>Formula ID<br/>603f736f-c212-4656-a8ce-3ac42cf42801</td><td>Result · EUR</td></tr><tr id="S15"><td>S15</td><td><b>NET_VALUE_PER_MEMBER</b><br/>71a36cce-822a-40b6-bc54-97d2ef9f5e73<br/>Formula ID<br/>3c042f90-d334-4f8c-ac37-e3097bc90dbc</td><td>Result · EUR</td></tr><tr id="S16"><td>S16</td><td><b>TOTAL_REVENUE</b><br/>91107fa7-29aa-4b17-925a-31341cc2d665<br/>Formula ID<br/>6ec789d2-89d9-42df-8650-85b3ef42da5b</td><td>Result · EUR</td></tr><tr id="S17"><td>S17</td><td><b>TOTAL_EXPENSES</b><br/>91107fa7-29aa-4b17-925a-31341cc2d665<br/>Formula ID<br/>af094602-bdbd-46ad-a77e-fe818730311b</td><td>Result · EUR</td></tr><tr id="S18"><td>S18</td><td><b>NET_VALUE</b><br/>91107fa7-29aa-4b17-925a-31341cc2d665<br/>Formula ID<br/>668a545a-75ff-47bf-9040-09ceff36eb61</td><td>Result · EUR</td></tr><tr id="S19"><td>S19</td><td><b>INVESTMENT</b><br/>877820aa-6966-4da5-9d6c-c20f89de0927<br/>Formula ID<br/>8659cb7d-910b-4e1d-921e-b2b7741b4830</td><td>Input · EUR</td></tr><tr id="S20"><td>S20</td><td><b>EXPENSES</b><br/>877820aa-6966-4da5-9d6c-c20f89de0927<br/>Formula ID<br/>7120b6b4-781e-4ca8-9ebd-778cb620b91f</td><td>Input · EUR</td></tr><tr id="S21"><td>S21</td><td><b>SIZE</b><br/>b64ab317-16cc-4a89-bd7d-c617398c9843<br/>Formula ID<br/>1b10e0cb-957b-410b-ba90-ae5cd0b61aee</td><td>Input · members</td></tr><tr id="S22"><td>S22</td><td><b>INVESTMENT</b><br/>b64ab317-16cc-4a89-bd7d-c617398c9843<br/>Formula ID<br/>75793997-17e9-40c2-9df3-3d50a03187de</td><td>Input · EUR</td></tr><tr id="S23"><td>S23</td><td><b>EXPENSES</b><br/>b64ab317-16cc-4a89-bd7d-c617398c9843<br/>Formula ID<br/>264a7ded-b8d6-476c-8a33-061f5f1db113</td><td>Input · EUR</td></tr><tr id="S24"><td>S24</td><td><b>SIZE</b><br/>16edc55f-65b2-4aa6-8e12-a8292f52cf9b<br/>Formula ID<br/>330af4c6-3a68-4e27-bf24-16dd576ee0b2</td><td>Input · members</td></tr><tr id="S25"><td>S25</td><td><b>INVESTMENT</b><br/>16edc55f-65b2-4aa6-8e12-a8292f52cf9b<br/>Formula ID<br/>61c287f5-dfe7-4374-a143-3ed8e09928ec</td><td>Input · EUR</td></tr><tr id="S26"><td>S26</td><td><b>EXPENSES</b><br/>16edc55f-65b2-4aa6-8e12-a8292f52cf9b<br/>Formula ID<br/>0f1d1b91-7c54-4e08-9959-5ad071a69ddb</td><td>Input · EUR</td></tr><tr id="S27"><td>S27</td><td><b>SIZE</b><br/>71a36cce-822a-40b6-bc54-97d2ef9f5e73<br/>Formula ID<br/>cbdb9e34-4ef7-4ace-abe9-d8fc07bcc480</td><td>Input · members</td></tr><tr id="S28"><td>S28</td><td><b>INVESTMENT</b><br/>71a36cce-822a-40b6-bc54-97d2ef9f5e73<br/>Formula ID<br/>9179f297-4d8d-412f-8c00-1d17e61a8795</td><td>Input · EUR</td></tr><tr id="S29"><td>S29</td><td><b>EXPENSES</b><br/>71a36cce-822a-40b6-bc54-97d2ef9f5e73<br/>Formula ID<br/>a84ae759-eff6-4d50-9d93-a29b8c498761</td><td>Input · EUR</td></tr>
+</tbody></table></div></div></body></html>

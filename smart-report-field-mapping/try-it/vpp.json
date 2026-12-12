@@ -1,0 +1,4625 @@
+{
+  "_mock": "MOCK DATA. Invented for a design and feasibility demo of the Smart Report Generator. Not an Ecosphere export, not the client's Virtual Power Plant model, and the JSON shape is a guess. Every company name and number is fictional.",
+  "schema": "srg-mock-e3value/0.1",
+  "model": {
+    "id": "m-vpp-mock",
+    "name": "Virtual Power Plant business case (mock)",
+    "version": "0.1",
+    "exportedAt": "2026-12-07T09:00:00Z",
+    "currency": "EUR",
+    "timeframe": {
+      "unit": "year",
+      "years": [
+        2027,
+        2028,
+        2029,
+        2030,
+        2031
+      ]
+    },
+    "discountRate": {
+      "value": 0.08,
+      "input": true,
+      "ref": {
+        "elementId": "p-discount",
+        "elementType": "Parameter",
+        "property": "value"
+      }
+    }
+  },
+  "actors": [
+    {
+      "id": "act-supplier",
+      "type": "ElementaryActor",
+      "name": "NordStroom Energie",
+      "role": "Energy supplier",
+      "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzI1N2RlMCIvPjx0ZXh0IHg9IjMyIiB5PSI0MSIgZm9udC1mYW1pbHk9IkhlbHZldGljYSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk5TPC90ZXh0Pjwvc3ZnPg=="
+    },
+    {
+      "id": "act-aggregator",
+      "type": "ElementaryActor",
+      "name": "FlexPool VPP",
+      "role": "Aggregator (VPP operator)",
+      "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iI2Y0NzIzMCIvPjx0ZXh0IHg9IjMyIiB5PSI0MSIgZm9udC1mYW1pbHk9IkhlbHZldGljYSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkZQPC90ZXh0Pjwvc3ZnPg=="
+    },
+    {
+      "id": "act-tso",
+      "type": "ElementaryActor",
+      "name": "GridNational TSO",
+      "role": "Transmission system operator",
+      "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iIzAwYjg5NCIvPjx0ZXh0IHg9IjMyIiB5PSI0MSIgZm9udC1mYW1pbHk9IkhlbHZldGljYSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkdOPC90ZXh0Pjwvc3ZnPg=="
+    },
+    {
+      "id": "act-dso",
+      "type": "ElementaryActor",
+      "name": "Regionet DSO",
+      "role": "Distribution system operator",
+      "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iI2YyYTYwMCIvPjx0ZXh0IHg9IjMyIiB5PSI0MSIgZm9udC1mYW1pbHk9IkhlbHZldGljYSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlJOPC90ZXh0Pjwvc3ZnPg=="
+    },
+    {
+      "id": "ms-households",
+      "type": "MarketSegment",
+      "name": "Prosumer households",
+      "role": "Households with a home battery",
+      "logo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iI2VlN2ZhYyIvPjx0ZXh0IHg9IjMyIiB5PSI0MSIgZm9udC1mYW1pbHk9IkhlbHZldGljYSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlBIPC90ZXh0Pjwvc3ZnPg==",
+      "countParameter": "p-households"
+    }
+  ],
+  "valueObjects": [
+    {
+      "id": "vo-money",
+      "name": "Money",
+      "unit": "EUR"
+    },
+    {
+      "id": "vo-fcr",
+      "name": "Balancing capacity (FCR)",
+      "unit": "MW"
+    },
+    {
+      "id": "vo-congestion",
+      "name": "Congestion relief",
+      "unit": "MW"
+    },
+    {
+      "id": "vo-imbalance",
+      "name": "Imbalance reduction",
+      "unit": "service"
+    },
+    {
+      "id": "vo-control",
+      "name": "Battery control rights",
+      "unit": "household"
+    }
+  ],
+  "valueActivities": [
+    {
+      "id": "va-agg-operate",
+      "name": "Operate VPP platform",
+      "performedBy": "act-aggregator",
+      "properties": [
+        {
+          "property": "investment",
+          "kind": "investment",
+          "label": "Platform investment",
+          "unit": "EUR",
+          "formula": "p-capex-agg (2027 only)",
+          "values": [
+            {
+              "year": 2027,
+              "value": 450000,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "investment",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "investment",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "investment",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "investment",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "investment",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        {
+          "property": "fixedExpenses",
+          "kind": "expense",
+          "label": "Platform fixed expenses",
+          "unit": "EUR",
+          "formula": "p-opex-fix",
+          "values": [
+            {
+              "year": 2027,
+              "value": 180000,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "fixedExpenses",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 180000,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "fixedExpenses",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 180000,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "fixedExpenses",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 180000,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "fixedExpenses",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 180000,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "fixedExpenses",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        {
+          "property": "variableExpenses",
+          "kind": "expense",
+          "label": "Telemetry and gateways",
+          "unit": "EUR",
+          "formula": "p-households × p-opex-var",
+          "values": [
+            {
+              "year": 2027,
+              "value": 21000,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "variableExpenses",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 36400,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "variableExpenses",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 50400,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "variableExpenses",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 61600,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "variableExpenses",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 70000,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "variableExpenses",
+                "year": 2031
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "va-sup-balance",
+      "name": "Balance supply portfolio",
+      "performedBy": "act-supplier",
+      "properties": [
+        {
+          "property": "investment",
+          "kind": "investment",
+          "label": "Portfolio integration",
+          "unit": "EUR",
+          "formula": "p-capex-sup (2027 only)",
+          "values": [
+            {
+              "year": 2027,
+              "value": 60000,
+              "input": false,
+              "ref": {
+                "elementId": "va-sup-balance",
+                "elementType": "ValueActivity",
+                "property": "investment",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "va-sup-balance",
+                "elementType": "ValueActivity",
+                "property": "investment",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "va-sup-balance",
+                "elementType": "ValueActivity",
+                "property": "investment",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "va-sup-balance",
+                "elementType": "ValueActivity",
+                "property": "investment",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "va-sup-balance",
+                "elementType": "ValueActivity",
+                "property": "investment",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        {
+          "property": "avoidedCost",
+          "kind": "revenue",
+          "label": "Avoided imbalance cost",
+          "unit": "EUR",
+          "formula": "p-households × p-avoid-imb",
+          "values": [
+            {
+              "year": 2027,
+              "value": 120000,
+              "input": false,
+              "ref": {
+                "elementId": "va-sup-balance",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 208000,
+              "input": false,
+              "ref": {
+                "elementId": "va-sup-balance",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 288000,
+              "input": false,
+              "ref": {
+                "elementId": "va-sup-balance",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 352000,
+              "input": false,
+              "ref": {
+                "elementId": "va-sup-balance",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 400000,
+              "input": false,
+              "ref": {
+                "elementId": "va-sup-balance",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2031
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "va-tso-reserve",
+      "name": "Procure balancing reserves",
+      "performedBy": "act-tso",
+      "properties": [
+        {
+          "property": "avoidedCost",
+          "kind": "revenue",
+          "label": "Avoided conventional reserve cost",
+          "unit": "EUR",
+          "formula": "vt-01.quantity × p-avoid-res",
+          "values": [
+            {
+              "year": 2027,
+              "value": 567000.0,
+              "input": false,
+              "ref": {
+                "elementId": "va-tso-reserve",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 982800.0,
+              "input": false,
+              "ref": {
+                "elementId": "va-tso-reserve",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 1360800.0,
+              "input": false,
+              "ref": {
+                "elementId": "va-tso-reserve",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 1663200.0,
+              "input": false,
+              "ref": {
+                "elementId": "va-tso-reserve",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 1890000.0,
+              "input": false,
+              "ref": {
+                "elementId": "va-tso-reserve",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2031
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "va-dso-grid",
+      "name": "Manage grid congestion",
+      "performedBy": "act-dso",
+      "properties": [
+        {
+          "property": "avoidedCost",
+          "kind": "revenue",
+          "label": "Deferred grid reinforcement",
+          "unit": "EUR",
+          "formula": "vt-03.quantity × p-avoid-grid",
+          "values": [
+            {
+              "year": 2027,
+              "value": 118125.0,
+              "input": false,
+              "ref": {
+                "elementId": "va-dso-grid",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 204750.0,
+              "input": false,
+              "ref": {
+                "elementId": "va-dso-grid",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 283500.0,
+              "input": false,
+              "ref": {
+                "elementId": "va-dso-grid",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 346500.0,
+              "input": false,
+              "ref": {
+                "elementId": "va-dso-grid",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 393750.0,
+              "input": false,
+              "ref": {
+                "elementId": "va-dso-grid",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2031
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "va-hh-battery",
+      "name": "Provide battery flexibility",
+      "performedBy": "ms-households",
+      "properties": [
+        {
+          "property": "variableExpenses",
+          "kind": "expense",
+          "label": "Battery wear",
+          "unit": "EUR",
+          "formula": "p-households × p-wear",
+          "values": [
+            {
+              "year": 2027,
+              "value": 33000,
+              "input": false,
+              "ref": {
+                "elementId": "va-hh-battery",
+                "elementType": "ValueActivity",
+                "property": "variableExpenses",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 57200,
+              "input": false,
+              "ref": {
+                "elementId": "va-hh-battery",
+                "elementType": "ValueActivity",
+                "property": "variableExpenses",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 79200,
+              "input": false,
+              "ref": {
+                "elementId": "va-hh-battery",
+                "elementType": "ValueActivity",
+                "property": "variableExpenses",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 96800,
+              "input": false,
+              "ref": {
+                "elementId": "va-hh-battery",
+                "elementType": "ValueActivity",
+                "property": "variableExpenses",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 110000,
+              "input": false,
+              "ref": {
+                "elementId": "va-hh-battery",
+                "elementType": "ValueActivity",
+                "property": "variableExpenses",
+                "year": 2031
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "valueTransactions": [
+    {
+      "id": "tx-balancing",
+      "name": "Balancing capacity",
+      "transfers": [
+        {
+          "id": "vt-01",
+          "from": "act-aggregator",
+          "to": "act-tso",
+          "valueObject": "vo-fcr",
+          "unit": "MW",
+          "property": "quantity",
+          "formula": "p-households × p-kw ÷ 1000 × p-avail × p-share-fcr",
+          "values": [
+            {
+              "year": 2027,
+              "value": 5.06,
+              "input": false,
+              "ref": {
+                "elementId": "vt-01",
+                "elementType": "ValueTransfer",
+                "property": "quantity",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 8.78,
+              "input": false,
+              "ref": {
+                "elementId": "vt-01",
+                "elementType": "ValueTransfer",
+                "property": "quantity",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 12.15,
+              "input": false,
+              "ref": {
+                "elementId": "vt-01",
+                "elementType": "ValueTransfer",
+                "property": "quantity",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 14.85,
+              "input": false,
+              "ref": {
+                "elementId": "vt-01",
+                "elementType": "ValueTransfer",
+                "property": "quantity",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 16.88,
+              "input": false,
+              "ref": {
+                "elementId": "vt-01",
+                "elementType": "ValueTransfer",
+                "property": "quantity",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        {
+          "id": "vt-02",
+          "from": "act-tso",
+          "to": "act-aggregator",
+          "valueObject": "vo-money",
+          "name": "FCR capacity payment",
+          "property": "money",
+          "unit": "EUR",
+          "formula": "vt-01.quantity × p-fcr-price",
+          "values": [
+            {
+              "year": 2027,
+              "value": 496125.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-02",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 807300.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-02",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 1044900.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-02",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 1202850.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-02",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 1299375.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-02",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2031
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tx-congestion",
+      "name": "Congestion management",
+      "transfers": [
+        {
+          "id": "vt-03",
+          "from": "act-aggregator",
+          "to": "act-dso",
+          "valueObject": "vo-congestion",
+          "unit": "MW",
+          "property": "quantity",
+          "formula": "p-households × p-kw ÷ 1000 × p-avail × p-share-cong",
+          "values": [
+            {
+              "year": 2027,
+              "value": 1.69,
+              "input": false,
+              "ref": {
+                "elementId": "vt-03",
+                "elementType": "ValueTransfer",
+                "property": "quantity",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 2.93,
+              "input": false,
+              "ref": {
+                "elementId": "vt-03",
+                "elementType": "ValueTransfer",
+                "property": "quantity",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 4.05,
+              "input": false,
+              "ref": {
+                "elementId": "vt-03",
+                "elementType": "ValueTransfer",
+                "property": "quantity",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 4.95,
+              "input": false,
+              "ref": {
+                "elementId": "vt-03",
+                "elementType": "ValueTransfer",
+                "property": "quantity",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 5.62,
+              "input": false,
+              "ref": {
+                "elementId": "vt-03",
+                "elementType": "ValueTransfer",
+                "property": "quantity",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        {
+          "id": "vt-04",
+          "from": "act-dso",
+          "to": "act-aggregator",
+          "valueObject": "vo-money",
+          "name": "Congestion relief payment",
+          "property": "money",
+          "unit": "EUR",
+          "formula": "vt-03.quantity × p-cong-price",
+          "values": [
+            {
+              "year": 2027,
+              "value": 64125.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-04",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 111150.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-04",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 153900.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-04",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 188100.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-04",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 213750.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-04",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2031
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tx-portfolio",
+      "name": "Portfolio balancing",
+      "transfers": [
+        {
+          "id": "vt-05",
+          "from": "act-aggregator",
+          "to": "act-supplier",
+          "valueObject": "vo-imbalance",
+          "unit": "households",
+          "property": "quantity",
+          "formula": "p-households",
+          "values": [
+            {
+              "year": 2027,
+              "value": 1500,
+              "input": false,
+              "ref": {
+                "elementId": "vt-05",
+                "elementType": "ValueTransfer",
+                "property": "quantity",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 2600,
+              "input": false,
+              "ref": {
+                "elementId": "vt-05",
+                "elementType": "ValueTransfer",
+                "property": "quantity",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 3600,
+              "input": false,
+              "ref": {
+                "elementId": "vt-05",
+                "elementType": "ValueTransfer",
+                "property": "quantity",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 4400,
+              "input": false,
+              "ref": {
+                "elementId": "vt-05",
+                "elementType": "ValueTransfer",
+                "property": "quantity",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 5000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-05",
+                "elementType": "ValueTransfer",
+                "property": "quantity",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        {
+          "id": "vt-06",
+          "from": "act-supplier",
+          "to": "act-aggregator",
+          "valueObject": "vo-money",
+          "name": "Portfolio balancing fee",
+          "property": "money",
+          "unit": "EUR",
+          "formula": "p-households × p-fee",
+          "values": [
+            {
+              "year": 2027,
+              "value": 67500,
+              "input": false,
+              "ref": {
+                "elementId": "vt-06",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 117000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-06",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 162000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-06",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 198000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-06",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 225000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-06",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2031
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tx-flex",
+      "name": "Household flexibility",
+      "transfers": [
+        {
+          "id": "vt-07",
+          "from": "ms-households",
+          "to": "act-aggregator",
+          "valueObject": "vo-control",
+          "unit": "households",
+          "property": "quantity",
+          "formula": "p-households",
+          "values": [
+            {
+              "year": 2027,
+              "value": 1500,
+              "input": false,
+              "ref": {
+                "elementId": "vt-07",
+                "elementType": "ValueTransfer",
+                "property": "quantity",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 2600,
+              "input": false,
+              "ref": {
+                "elementId": "vt-07",
+                "elementType": "ValueTransfer",
+                "property": "quantity",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 3600,
+              "input": false,
+              "ref": {
+                "elementId": "vt-07",
+                "elementType": "ValueTransfer",
+                "property": "quantity",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 4400,
+              "input": false,
+              "ref": {
+                "elementId": "vt-07",
+                "elementType": "ValueTransfer",
+                "property": "quantity",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 5000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-07",
+                "elementType": "ValueTransfer",
+                "property": "quantity",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        {
+          "id": "vt-08",
+          "from": "act-aggregator",
+          "to": "ms-households",
+          "valueObject": "vo-money",
+          "name": "Flexibility remuneration",
+          "property": "money",
+          "unit": "EUR",
+          "formula": "p-households × p-remun",
+          "values": [
+            {
+              "year": 2027,
+              "value": 165000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-08",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 286000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-08",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 396000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-08",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 484000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-08",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 550000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-08",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2031
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "parameters": [
+    {
+      "id": "p-discount",
+      "name": "Discount rate",
+      "unit": "%",
+      "input": true,
+      "owner": "model",
+      "visibleTo": null,
+      "note": "Used for all actors",
+      "perYear": false,
+      "values": null,
+      "value": {
+        "value": 0.08,
+        "input": true,
+        "ref": {
+          "elementId": "p-discount",
+          "elementType": "Parameter",
+          "property": "value"
+        }
+      }
+    },
+    {
+      "id": "p-households",
+      "name": "Participating households",
+      "unit": "households",
+      "input": true,
+      "owner": "ms-households",
+      "visibleTo": [
+        "act-aggregator",
+        "act-supplier",
+        "ms-households"
+      ],
+      "note": "Market segment count per year",
+      "perYear": true,
+      "values": [
+        {
+          "year": 2027,
+          "value": 1500,
+          "input": true,
+          "ref": {
+            "elementId": "p-households",
+            "elementType": "Parameter",
+            "property": "value",
+            "year": 2027
+          }
+        },
+        {
+          "year": 2028,
+          "value": 2600,
+          "input": true,
+          "ref": {
+            "elementId": "p-households",
+            "elementType": "Parameter",
+            "property": "value",
+            "year": 2028
+          }
+        },
+        {
+          "year": 2029,
+          "value": 3600,
+          "input": true,
+          "ref": {
+            "elementId": "p-households",
+            "elementType": "Parameter",
+            "property": "value",
+            "year": 2029
+          }
+        },
+        {
+          "year": 2030,
+          "value": 4400,
+          "input": true,
+          "ref": {
+            "elementId": "p-households",
+            "elementType": "Parameter",
+            "property": "value",
+            "year": 2030
+          }
+        },
+        {
+          "year": 2031,
+          "value": 5000,
+          "input": true,
+          "ref": {
+            "elementId": "p-households",
+            "elementType": "Parameter",
+            "property": "value",
+            "year": 2031
+          }
+        }
+      ],
+      "value": null
+    },
+    {
+      "id": "p-kw",
+      "name": "Flexible power per household",
+      "unit": "kW",
+      "input": true,
+      "owner": "va-hh-battery",
+      "visibleTo": [
+        "act-aggregator",
+        "ms-households"
+      ],
+      "note": null,
+      "perYear": false,
+      "values": null,
+      "value": {
+        "value": 5.0,
+        "input": true,
+        "ref": {
+          "elementId": "p-kw",
+          "elementType": "Parameter",
+          "property": "value"
+        }
+      }
+    },
+    {
+      "id": "p-avail",
+      "name": "Pool availability",
+      "unit": "%",
+      "input": true,
+      "owner": "va-agg-operate",
+      "visibleTo": [
+        "act-aggregator"
+      ],
+      "note": null,
+      "perYear": false,
+      "values": null,
+      "value": {
+        "value": 0.9,
+        "input": true,
+        "ref": {
+          "elementId": "p-avail",
+          "elementType": "Parameter",
+          "property": "value"
+        }
+      }
+    },
+    {
+      "id": "p-share-fcr",
+      "name": "Share of pool sold as FCR",
+      "unit": "%",
+      "input": true,
+      "owner": "vt-01",
+      "visibleTo": [
+        "act-aggregator",
+        "act-tso"
+      ],
+      "note": null,
+      "perYear": false,
+      "values": null,
+      "value": {
+        "value": 0.75,
+        "input": true,
+        "ref": {
+          "elementId": "p-share-fcr",
+          "elementType": "Parameter",
+          "property": "value"
+        }
+      }
+    },
+    {
+      "id": "p-share-cong",
+      "name": "Share of pool sold as congestion relief",
+      "unit": "%",
+      "input": true,
+      "owner": "vt-03",
+      "visibleTo": [
+        "act-aggregator",
+        "act-dso"
+      ],
+      "note": null,
+      "perYear": false,
+      "values": null,
+      "value": {
+        "value": 0.25,
+        "input": true,
+        "ref": {
+          "elementId": "p-share-cong",
+          "elementType": "Parameter",
+          "property": "value"
+        }
+      }
+    },
+    {
+      "id": "p-fcr-price",
+      "name": "FCR capacity price",
+      "unit": "EUR/MW/yr",
+      "input": true,
+      "owner": "vt-02",
+      "visibleTo": [
+        "act-aggregator",
+        "act-tso"
+      ],
+      "note": "Falls as more batteries enter the FCR market",
+      "perYear": true,
+      "values": [
+        {
+          "year": 2027,
+          "value": 98000,
+          "input": true,
+          "ref": {
+            "elementId": "p-fcr-price",
+            "elementType": "Parameter",
+            "property": "value",
+            "year": 2027
+          }
+        },
+        {
+          "year": 2028,
+          "value": 92000,
+          "input": true,
+          "ref": {
+            "elementId": "p-fcr-price",
+            "elementType": "Parameter",
+            "property": "value",
+            "year": 2028
+          }
+        },
+        {
+          "year": 2029,
+          "value": 86000,
+          "input": true,
+          "ref": {
+            "elementId": "p-fcr-price",
+            "elementType": "Parameter",
+            "property": "value",
+            "year": 2029
+          }
+        },
+        {
+          "year": 2030,
+          "value": 81000,
+          "input": true,
+          "ref": {
+            "elementId": "p-fcr-price",
+            "elementType": "Parameter",
+            "property": "value",
+            "year": 2030
+          }
+        },
+        {
+          "year": 2031,
+          "value": 77000,
+          "input": true,
+          "ref": {
+            "elementId": "p-fcr-price",
+            "elementType": "Parameter",
+            "property": "value",
+            "year": 2031
+          }
+        }
+      ],
+      "value": null
+    },
+    {
+      "id": "p-cong-price",
+      "name": "Congestion relief price",
+      "unit": "EUR/MW/yr",
+      "input": true,
+      "owner": "vt-04",
+      "visibleTo": [
+        "act-aggregator",
+        "act-dso"
+      ],
+      "note": null,
+      "perYear": false,
+      "values": null,
+      "value": {
+        "value": 38000,
+        "input": true,
+        "ref": {
+          "elementId": "p-cong-price",
+          "elementType": "Parameter",
+          "property": "value"
+        }
+      }
+    },
+    {
+      "id": "p-fee",
+      "name": "Portfolio balancing fee",
+      "unit": "EUR/household/yr",
+      "input": true,
+      "owner": "vt-06",
+      "visibleTo": [
+        "act-aggregator",
+        "act-supplier"
+      ],
+      "note": null,
+      "perYear": false,
+      "values": null,
+      "value": {
+        "value": 45,
+        "input": true,
+        "ref": {
+          "elementId": "p-fee",
+          "elementType": "Parameter",
+          "property": "value"
+        }
+      }
+    },
+    {
+      "id": "p-remun",
+      "name": "Flexibility remuneration",
+      "unit": "EUR/household/yr",
+      "input": true,
+      "owner": "vt-08",
+      "visibleTo": [
+        "act-aggregator",
+        "ms-households"
+      ],
+      "note": null,
+      "perYear": false,
+      "values": null,
+      "value": {
+        "value": 110,
+        "input": true,
+        "ref": {
+          "elementId": "p-remun",
+          "elementType": "Parameter",
+          "property": "value"
+        }
+      }
+    },
+    {
+      "id": "p-capex-agg",
+      "name": "VPP platform investment",
+      "unit": "EUR",
+      "input": true,
+      "owner": "va-agg-operate",
+      "visibleTo": [
+        "act-aggregator"
+      ],
+      "note": "In 2027",
+      "perYear": false,
+      "values": null,
+      "value": {
+        "value": 450000,
+        "input": true,
+        "ref": {
+          "elementId": "p-capex-agg",
+          "elementType": "Parameter",
+          "property": "value"
+        }
+      }
+    },
+    {
+      "id": "p-opex-fix",
+      "name": "Platform fixed expenses",
+      "unit": "EUR/yr",
+      "input": true,
+      "owner": "va-agg-operate",
+      "visibleTo": [
+        "act-aggregator"
+      ],
+      "note": null,
+      "perYear": false,
+      "values": null,
+      "value": {
+        "value": 180000,
+        "input": true,
+        "ref": {
+          "elementId": "p-opex-fix",
+          "elementType": "Parameter",
+          "property": "value"
+        }
+      }
+    },
+    {
+      "id": "p-opex-var",
+      "name": "Telemetry and gateway expenses",
+      "unit": "EUR/household/yr",
+      "input": true,
+      "owner": "va-agg-operate",
+      "visibleTo": [
+        "act-aggregator"
+      ],
+      "note": null,
+      "perYear": false,
+      "values": null,
+      "value": {
+        "value": 14,
+        "input": true,
+        "ref": {
+          "elementId": "p-opex-var",
+          "elementType": "Parameter",
+          "property": "value"
+        }
+      }
+    },
+    {
+      "id": "p-capex-sup",
+      "name": "Portfolio integration investment",
+      "unit": "EUR",
+      "input": true,
+      "owner": "va-sup-balance",
+      "visibleTo": [
+        "act-supplier"
+      ],
+      "note": "In 2027",
+      "perYear": false,
+      "values": null,
+      "value": {
+        "value": 60000,
+        "input": true,
+        "ref": {
+          "elementId": "p-capex-sup",
+          "elementType": "Parameter",
+          "property": "value"
+        }
+      }
+    },
+    {
+      "id": "p-avoid-imb",
+      "name": "Avoided imbalance cost",
+      "unit": "EUR/household/yr",
+      "input": true,
+      "owner": "va-sup-balance",
+      "visibleTo": [
+        "act-supplier"
+      ],
+      "note": null,
+      "perYear": false,
+      "values": null,
+      "value": {
+        "value": 80,
+        "input": true,
+        "ref": {
+          "elementId": "p-avoid-imb",
+          "elementType": "Parameter",
+          "property": "value"
+        }
+      }
+    },
+    {
+      "id": "p-avoid-res",
+      "name": "Avoided conventional reserve cost",
+      "unit": "EUR/MW/yr",
+      "input": true,
+      "owner": "va-tso-reserve",
+      "visibleTo": [
+        "act-tso"
+      ],
+      "note": null,
+      "perYear": false,
+      "values": null,
+      "value": {
+        "value": 112000,
+        "input": true,
+        "ref": {
+          "elementId": "p-avoid-res",
+          "elementType": "Parameter",
+          "property": "value"
+        }
+      }
+    },
+    {
+      "id": "p-avoid-grid",
+      "name": "Deferred grid reinforcement",
+      "unit": "EUR/MW/yr",
+      "input": true,
+      "owner": "va-dso-grid",
+      "visibleTo": [
+        "act-dso"
+      ],
+      "note": null,
+      "perYear": false,
+      "values": null,
+      "value": {
+        "value": 70000,
+        "input": true,
+        "ref": {
+          "elementId": "p-avoid-grid",
+          "elementType": "Parameter",
+          "property": "value"
+        }
+      }
+    },
+    {
+      "id": "p-wear",
+      "name": "Battery wear cost",
+      "unit": "EUR/household/yr",
+      "input": true,
+      "owner": "va-hh-battery",
+      "visibleTo": [
+        "ms-households"
+      ],
+      "note": null,
+      "perYear": false,
+      "values": null,
+      "value": {
+        "value": 22,
+        "input": true,
+        "ref": {
+          "elementId": "p-wear",
+          "elementType": "Parameter",
+          "property": "value"
+        }
+      }
+    }
+  ],
+  "results": {
+    "act-supplier": {
+      "lines": [
+        {
+          "label": "Avoided imbalance cost",
+          "kind": "revenue",
+          "elementId": "va-sup-balance",
+          "elementType": "ValueActivity",
+          "property": "avoidedCost",
+          "formula": "p-households × p-avoid-imb",
+          "values": [
+            {
+              "year": 2027,
+              "value": 120000,
+              "input": false,
+              "ref": {
+                "elementId": "va-sup-balance",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 208000,
+              "input": false,
+              "ref": {
+                "elementId": "va-sup-balance",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 288000,
+              "input": false,
+              "ref": {
+                "elementId": "va-sup-balance",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 352000,
+              "input": false,
+              "ref": {
+                "elementId": "va-sup-balance",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 400000,
+              "input": false,
+              "ref": {
+                "elementId": "va-sup-balance",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        {
+          "label": "Portfolio balancing fee",
+          "kind": "expense",
+          "elementId": "vt-06",
+          "elementType": "ValueTransfer",
+          "property": "money",
+          "formula": "p-households × p-fee",
+          "values": [
+            {
+              "year": 2027,
+              "value": 67500,
+              "input": false,
+              "ref": {
+                "elementId": "vt-06",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 117000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-06",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 162000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-06",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 198000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-06",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 225000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-06",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        {
+          "label": "Portfolio integration",
+          "kind": "investment",
+          "elementId": "va-sup-balance",
+          "elementType": "ValueActivity",
+          "property": "investment",
+          "formula": "p-capex-sup (2027 only)",
+          "values": [
+            {
+              "year": 2027,
+              "value": 60000,
+              "input": false,
+              "ref": {
+                "elementId": "va-sup-balance",
+                "elementType": "ValueActivity",
+                "property": "investment",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "va-sup-balance",
+                "elementType": "ValueActivity",
+                "property": "investment",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "va-sup-balance",
+                "elementType": "ValueActivity",
+                "property": "investment",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "va-sup-balance",
+                "elementType": "ValueActivity",
+                "property": "investment",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "va-sup-balance",
+                "elementType": "ValueActivity",
+                "property": "investment",
+                "year": 2031
+              }
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "revenue": {
+          "formula": "sum of revenue lines",
+          "values": [
+            {
+              "year": 2027,
+              "value": 120000,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.revenue",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 208000,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.revenue",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 288000,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.revenue",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 352000,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.revenue",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 400000,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.revenue",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "expenses": {
+          "formula": "sum of expense lines",
+          "values": [
+            {
+              "year": 2027,
+              "value": 67500,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.expenses",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 117000,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.expenses",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 162000,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.expenses",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 198000,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.expenses",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 225000,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.expenses",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "investment": {
+          "formula": "sum of investment lines",
+          "values": [
+            {
+              "year": 2027,
+              "value": 60000,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.investment",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.investment",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.investment",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.investment",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.investment",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "netCashFlow": {
+          "formula": "revenue − expenses − investment",
+          "values": [
+            {
+              "year": 2027,
+              "value": -7500,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.net",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 91000,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.net",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 126000,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.net",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 154000,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.net",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 175000,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.net",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "discountedCashFlow": {
+          "formula": "net ÷ (1 + p-discount)^(year − 2027)",
+          "values": [
+            {
+              "year": 2027,
+              "value": -7500.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.discounted",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 84259.26,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.discounted",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 108024.69,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.discounted",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 122250.17,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.discounted",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 128630.22,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.discounted",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "cumulativeNpv": {
+          "formula": "running sum of discounted cash flow",
+          "values": [
+            {
+              "year": 2027,
+              "value": -7500.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 76759.26,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 184783.95,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 307034.12,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 435664.34,
+              "input": false,
+              "ref": {
+                "elementId": "act-supplier",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2031
+              }
+            }
+          ]
+        }
+      },
+      "npv": {
+        "value": 435664.34,
+        "input": false,
+        "formula": "sum of discounted cash flow 2027–2031",
+        "ref": {
+          "elementId": "act-supplier",
+          "elementType": "ElementaryActor",
+          "property": "npv"
+        }
+      }
+    },
+    "act-aggregator": {
+      "lines": [
+        {
+          "label": "FCR capacity payment",
+          "kind": "revenue",
+          "elementId": "vt-02",
+          "elementType": "ValueTransfer",
+          "property": "money",
+          "formula": "vt-01.quantity × p-fcr-price",
+          "values": [
+            {
+              "year": 2027,
+              "value": 496125.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-02",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 807300.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-02",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 1044900.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-02",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 1202850.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-02",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 1299375.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-02",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        {
+          "label": "Congestion relief payment",
+          "kind": "revenue",
+          "elementId": "vt-04",
+          "elementType": "ValueTransfer",
+          "property": "money",
+          "formula": "vt-03.quantity × p-cong-price",
+          "values": [
+            {
+              "year": 2027,
+              "value": 64125.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-04",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 111150.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-04",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 153900.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-04",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 188100.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-04",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 213750.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-04",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        {
+          "label": "Portfolio balancing fee",
+          "kind": "revenue",
+          "elementId": "vt-06",
+          "elementType": "ValueTransfer",
+          "property": "money",
+          "formula": "p-households × p-fee",
+          "values": [
+            {
+              "year": 2027,
+              "value": 67500,
+              "input": false,
+              "ref": {
+                "elementId": "vt-06",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 117000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-06",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 162000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-06",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 198000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-06",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 225000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-06",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        {
+          "label": "Flexibility remuneration",
+          "kind": "expense",
+          "elementId": "vt-08",
+          "elementType": "ValueTransfer",
+          "property": "money",
+          "formula": "p-households × p-remun",
+          "values": [
+            {
+              "year": 2027,
+              "value": 165000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-08",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 286000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-08",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 396000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-08",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 484000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-08",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 550000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-08",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        {
+          "label": "Platform fixed expenses",
+          "kind": "expense",
+          "elementId": "va-agg-operate",
+          "elementType": "ValueActivity",
+          "property": "fixedExpenses",
+          "formula": "p-opex-fix",
+          "values": [
+            {
+              "year": 2027,
+              "value": 180000,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "fixedExpenses",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 180000,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "fixedExpenses",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 180000,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "fixedExpenses",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 180000,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "fixedExpenses",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 180000,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "fixedExpenses",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        {
+          "label": "Telemetry and gateways",
+          "kind": "expense",
+          "elementId": "va-agg-operate",
+          "elementType": "ValueActivity",
+          "property": "variableExpenses",
+          "formula": "p-households × p-opex-var",
+          "values": [
+            {
+              "year": 2027,
+              "value": 21000,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "variableExpenses",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 36400,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "variableExpenses",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 50400,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "variableExpenses",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 61600,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "variableExpenses",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 70000,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "variableExpenses",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        {
+          "label": "Platform investment",
+          "kind": "investment",
+          "elementId": "va-agg-operate",
+          "elementType": "ValueActivity",
+          "property": "investment",
+          "formula": "p-capex-agg (2027 only)",
+          "values": [
+            {
+              "year": 2027,
+              "value": 450000,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "investment",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "investment",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "investment",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "investment",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "va-agg-operate",
+                "elementType": "ValueActivity",
+                "property": "investment",
+                "year": 2031
+              }
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "revenue": {
+          "formula": "sum of revenue lines",
+          "values": [
+            {
+              "year": 2027,
+              "value": 627750.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.revenue",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 1035450.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.revenue",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 1360800.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.revenue",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 1588950.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.revenue",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 1738125.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.revenue",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "expenses": {
+          "formula": "sum of expense lines",
+          "values": [
+            {
+              "year": 2027,
+              "value": 366000,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.expenses",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 502400,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.expenses",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 626400,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.expenses",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 725600,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.expenses",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 800000,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.expenses",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "investment": {
+          "formula": "sum of investment lines",
+          "values": [
+            {
+              "year": 2027,
+              "value": 450000,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.investment",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.investment",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.investment",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.investment",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.investment",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "netCashFlow": {
+          "formula": "revenue − expenses − investment",
+          "values": [
+            {
+              "year": 2027,
+              "value": -188250.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.net",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 533050.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.net",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 734400.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.net",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 863350.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.net",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 938125.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.net",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "discountedCashFlow": {
+          "formula": "net ÷ (1 + p-discount)^(year − 2027)",
+          "values": [
+            {
+              "year": 2027,
+              "value": -188250.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.discounted",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 493564.81,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.discounted",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 629629.63,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.discounted",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 685355.07,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.discounted",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 689549.88,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.discounted",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "cumulativeNpv": {
+          "formula": "running sum of discounted cash flow",
+          "values": [
+            {
+              "year": 2027,
+              "value": -188250.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 305314.81,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 934944.44,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 1620299.51,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 2309849.39,
+              "input": false,
+              "ref": {
+                "elementId": "act-aggregator",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2031
+              }
+            }
+          ]
+        }
+      },
+      "npv": {
+        "value": 2309849.39,
+        "input": false,
+        "formula": "sum of discounted cash flow 2027–2031",
+        "ref": {
+          "elementId": "act-aggregator",
+          "elementType": "ElementaryActor",
+          "property": "npv"
+        }
+      }
+    },
+    "act-tso": {
+      "lines": [
+        {
+          "label": "Avoided conventional reserve cost",
+          "kind": "revenue",
+          "elementId": "va-tso-reserve",
+          "elementType": "ValueActivity",
+          "property": "avoidedCost",
+          "formula": "vt-01.quantity × p-avoid-res",
+          "values": [
+            {
+              "year": 2027,
+              "value": 567000.0,
+              "input": false,
+              "ref": {
+                "elementId": "va-tso-reserve",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 982800.0,
+              "input": false,
+              "ref": {
+                "elementId": "va-tso-reserve",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 1360800.0,
+              "input": false,
+              "ref": {
+                "elementId": "va-tso-reserve",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 1663200.0,
+              "input": false,
+              "ref": {
+                "elementId": "va-tso-reserve",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 1890000.0,
+              "input": false,
+              "ref": {
+                "elementId": "va-tso-reserve",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        {
+          "label": "FCR capacity payment",
+          "kind": "expense",
+          "elementId": "vt-02",
+          "elementType": "ValueTransfer",
+          "property": "money",
+          "formula": "vt-01.quantity × p-fcr-price",
+          "values": [
+            {
+              "year": 2027,
+              "value": 496125.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-02",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 807300.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-02",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 1044900.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-02",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 1202850.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-02",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 1299375.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-02",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2031
+              }
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "revenue": {
+          "formula": "sum of revenue lines",
+          "values": [
+            {
+              "year": 2027,
+              "value": 567000.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.revenue",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 982800.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.revenue",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 1360800.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.revenue",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 1663200.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.revenue",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 1890000.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.revenue",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "expenses": {
+          "formula": "sum of expense lines",
+          "values": [
+            {
+              "year": 2027,
+              "value": 496125.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.expenses",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 807300.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.expenses",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 1044900.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.expenses",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 1202850.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.expenses",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 1299375.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.expenses",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "investment": {
+          "formula": "sum of investment lines",
+          "values": [
+            {
+              "year": 2027,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.investment",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.investment",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.investment",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.investment",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.investment",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "netCashFlow": {
+          "formula": "revenue − expenses − investment",
+          "values": [
+            {
+              "year": 2027,
+              "value": 70875.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.net",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 175500.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.net",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 315900.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.net",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 460350.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.net",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 590625.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.net",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "discountedCashFlow": {
+          "formula": "net ÷ (1 + p-discount)^(year − 2027)",
+          "values": [
+            {
+              "year": 2027,
+              "value": 70875.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.discounted",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 162500.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.discounted",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 270833.33,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.discounted",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 365440.67,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.discounted",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 434127.01,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.discounted",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "cumulativeNpv": {
+          "formula": "running sum of discounted cash flow",
+          "values": [
+            {
+              "year": 2027,
+              "value": 70875.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 233375.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 504208.33,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 869649.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 1303776.01,
+              "input": false,
+              "ref": {
+                "elementId": "act-tso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2031
+              }
+            }
+          ]
+        }
+      },
+      "npv": {
+        "value": 1303776.01,
+        "input": false,
+        "formula": "sum of discounted cash flow 2027–2031",
+        "ref": {
+          "elementId": "act-tso",
+          "elementType": "ElementaryActor",
+          "property": "npv"
+        }
+      }
+    },
+    "act-dso": {
+      "lines": [
+        {
+          "label": "Deferred grid reinforcement",
+          "kind": "revenue",
+          "elementId": "va-dso-grid",
+          "elementType": "ValueActivity",
+          "property": "avoidedCost",
+          "formula": "vt-03.quantity × p-avoid-grid",
+          "values": [
+            {
+              "year": 2027,
+              "value": 118125.0,
+              "input": false,
+              "ref": {
+                "elementId": "va-dso-grid",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 204750.0,
+              "input": false,
+              "ref": {
+                "elementId": "va-dso-grid",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 283500.0,
+              "input": false,
+              "ref": {
+                "elementId": "va-dso-grid",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 346500.0,
+              "input": false,
+              "ref": {
+                "elementId": "va-dso-grid",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 393750.0,
+              "input": false,
+              "ref": {
+                "elementId": "va-dso-grid",
+                "elementType": "ValueActivity",
+                "property": "avoidedCost",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        {
+          "label": "Congestion relief payment",
+          "kind": "expense",
+          "elementId": "vt-04",
+          "elementType": "ValueTransfer",
+          "property": "money",
+          "formula": "vt-03.quantity × p-cong-price",
+          "values": [
+            {
+              "year": 2027,
+              "value": 64125.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-04",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 111150.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-04",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 153900.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-04",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 188100.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-04",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 213750.0,
+              "input": false,
+              "ref": {
+                "elementId": "vt-04",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2031
+              }
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "revenue": {
+          "formula": "sum of revenue lines",
+          "values": [
+            {
+              "year": 2027,
+              "value": 118125.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.revenue",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 204750.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.revenue",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 283500.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.revenue",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 346500.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.revenue",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 393750.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.revenue",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "expenses": {
+          "formula": "sum of expense lines",
+          "values": [
+            {
+              "year": 2027,
+              "value": 64125.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.expenses",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 111150.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.expenses",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 153900.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.expenses",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 188100.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.expenses",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 213750.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.expenses",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "investment": {
+          "formula": "sum of investment lines",
+          "values": [
+            {
+              "year": 2027,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.investment",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.investment",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.investment",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.investment",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.investment",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "netCashFlow": {
+          "formula": "revenue − expenses − investment",
+          "values": [
+            {
+              "year": 2027,
+              "value": 54000.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.net",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 93600.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.net",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 129600.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.net",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 158400.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.net",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 180000.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.net",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "discountedCashFlow": {
+          "formula": "net ÷ (1 + p-discount)^(year − 2027)",
+          "values": [
+            {
+              "year": 2027,
+              "value": 54000.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.discounted",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 86666.67,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.discounted",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 111111.11,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.discounted",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 125743.03,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.discounted",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 132305.37,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.discounted",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "cumulativeNpv": {
+          "formula": "running sum of discounted cash flow",
+          "values": [
+            {
+              "year": 2027,
+              "value": 54000.0,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 140666.67,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 251777.78,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 377520.81,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 509826.18,
+              "input": false,
+              "ref": {
+                "elementId": "act-dso",
+                "elementType": "ElementaryActor",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2031
+              }
+            }
+          ]
+        }
+      },
+      "npv": {
+        "value": 509826.18,
+        "input": false,
+        "formula": "sum of discounted cash flow 2027–2031",
+        "ref": {
+          "elementId": "act-dso",
+          "elementType": "ElementaryActor",
+          "property": "npv"
+        }
+      }
+    },
+    "ms-households": {
+      "lines": [
+        {
+          "label": "Flexibility remuneration",
+          "kind": "revenue",
+          "elementId": "vt-08",
+          "elementType": "ValueTransfer",
+          "property": "money",
+          "formula": "p-households × p-remun",
+          "values": [
+            {
+              "year": 2027,
+              "value": 165000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-08",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 286000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-08",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 396000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-08",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 484000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-08",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 550000,
+              "input": false,
+              "ref": {
+                "elementId": "vt-08",
+                "elementType": "ValueTransfer",
+                "property": "money",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        {
+          "label": "Battery wear",
+          "kind": "expense",
+          "elementId": "va-hh-battery",
+          "elementType": "ValueActivity",
+          "property": "variableExpenses",
+          "formula": "p-households × p-wear",
+          "values": [
+            {
+              "year": 2027,
+              "value": 33000,
+              "input": false,
+              "ref": {
+                "elementId": "va-hh-battery",
+                "elementType": "ValueActivity",
+                "property": "variableExpenses",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 57200,
+              "input": false,
+              "ref": {
+                "elementId": "va-hh-battery",
+                "elementType": "ValueActivity",
+                "property": "variableExpenses",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 79200,
+              "input": false,
+              "ref": {
+                "elementId": "va-hh-battery",
+                "elementType": "ValueActivity",
+                "property": "variableExpenses",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 96800,
+              "input": false,
+              "ref": {
+                "elementId": "va-hh-battery",
+                "elementType": "ValueActivity",
+                "property": "variableExpenses",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 110000,
+              "input": false,
+              "ref": {
+                "elementId": "va-hh-battery",
+                "elementType": "ValueActivity",
+                "property": "variableExpenses",
+                "year": 2031
+              }
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "revenue": {
+          "formula": "sum of revenue lines",
+          "values": [
+            {
+              "year": 2027,
+              "value": 165000,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.revenue",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 286000,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.revenue",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 396000,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.revenue",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 484000,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.revenue",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 550000,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.revenue",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "expenses": {
+          "formula": "sum of expense lines",
+          "values": [
+            {
+              "year": 2027,
+              "value": 33000,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.expenses",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 57200,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.expenses",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 79200,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.expenses",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 96800,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.expenses",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 110000,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.expenses",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "investment": {
+          "formula": "sum of investment lines",
+          "values": [
+            {
+              "year": 2027,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.investment",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.investment",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.investment",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.investment",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 0,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.investment",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "netCashFlow": {
+          "formula": "revenue − expenses − investment",
+          "values": [
+            {
+              "year": 2027,
+              "value": 132000,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.net",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 228800,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.net",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 316800,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.net",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 387200,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.net",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 440000,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.net",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "discountedCashFlow": {
+          "formula": "net ÷ (1 + p-discount)^(year − 2027)",
+          "values": [
+            {
+              "year": 2027,
+              "value": 132000.0,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.discounted",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 211851.85,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.discounted",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 271604.94,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.discounted",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 307371.84,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.discounted",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 323413.14,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.discounted",
+                "year": 2031
+              }
+            }
+          ]
+        },
+        "cumulativeNpv": {
+          "formula": "running sum of discounted cash flow",
+          "values": [
+            {
+              "year": 2027,
+              "value": 132000.0,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2027
+              }
+            },
+            {
+              "year": 2028,
+              "value": 343851.85,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2028
+              }
+            },
+            {
+              "year": 2029,
+              "value": 615456.79,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2029
+              }
+            },
+            {
+              "year": 2030,
+              "value": 922828.63,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2030
+              }
+            },
+            {
+              "year": 2031,
+              "value": 1246241.77,
+              "input": false,
+              "ref": {
+                "elementId": "ms-households",
+                "elementType": "MarketSegment",
+                "property": "cashFlow.cumulativeNpv",
+                "year": 2031
+              }
+            }
+          ]
+        }
+      },
+      "npv": {
+        "value": 1246241.77,
+        "input": false,
+        "formula": "sum of discounted cash flow 2027–2031",
+        "ref": {
+          "elementId": "ms-households",
+          "elementType": "MarketSegment",
+          "property": "npv"
+        }
+      }
+    }
+  }
+}

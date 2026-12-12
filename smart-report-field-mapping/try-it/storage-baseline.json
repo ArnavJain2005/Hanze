@@ -1,0 +1,33 @@
+{
+  "schema": "srg-series/1",
+  "name": "Battery commissioning",
+  "currency": "EUR",
+  "periods": [
+    "Baseline"
+  ],
+  "participants": [
+    {
+      "id": "storage",
+      "name": "Battery operator",
+      "role": "Operator",
+      "metrics": [
+        {
+          "key": "dispatch",
+          "label": "Energy dispatched",
+          "unit": "MWh",
+          "values": [
+            0
+          ]
+        },
+        {
+          "key": "income",
+          "label": "Service revenue",
+          "unit": "EUR",
+          "values": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

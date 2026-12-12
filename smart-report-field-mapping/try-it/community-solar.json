@@ -1,0 +1,56 @@
+{
+  "schema": "srg-series/1",
+  "name": "Community solar pilot",
+  "currency": "EUR",
+  "periods": [
+    "2027",
+    "2028",
+    "2029"
+  ],
+  "participants": [
+    {
+      "id": "roof-coop",
+      "name": "Roof cooperative",
+      "role": "Generator",
+      "metrics": [
+        {
+          "key": "net",
+          "label": "Net value",
+          "unit": "EUR",
+          "values": [
+            -10500,
+            2150,
+            4950
+          ]
+        },
+        {
+          "key": "energy",
+          "label": "Energy delivered",
+          "unit": "MWh",
+          "values": [
+            72.5,
+            81.2,
+            84.4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subscriber",
+      "name": "Subscriber group",
+      "role": "Customer",
+      "metrics": [
+        {
+          "key": "saving",
+          "label": "Bill savings",
+          "unit": "EUR",
+          "values": [
+            0,
+            880,
+            1260
+          ]
+        }
+      ]
+    }
+  ]
+}

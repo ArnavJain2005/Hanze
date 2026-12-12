@@ -1,0 +1,6 @@
+{
+  "schema":"srg-map/1","title":"Partner operating results","collection":"$/ledger[]",
+  "owner":"/partnerCode","name":"/displayName","period":"/fiscalYear","dimension":"",
+  "measures":[{"field":"/performance/balanceAfterFees","label":"Balance after fees","unit":"EUR","unitField":"","scale":"asStored"},
+              {"field":"/performance/yieldMWh","label":"Energy delivered","unit":"MWh","unitField":"","scale":"asStored"}]
+}

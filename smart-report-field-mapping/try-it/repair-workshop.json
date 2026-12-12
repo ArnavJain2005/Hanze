@@ -1,0 +1,48 @@
+{
+  "schema": "srg-series/1",
+  "name": "Café repair workshop",
+  "currency": "EUR",
+  "periods": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun"
+  ],
+  "participants": [
+    {
+      "id": "workshop",
+      "name": "Atelier René",
+      "role": "Service provider",
+      "metrics": [
+        {
+          "key": "jobs",
+          "label": "Repairs completed",
+          "unit": "repairs",
+          "values": [
+            0,
+            13,
+            17,
+            21,
+            16,
+            25
+          ]
+        },
+        {
+          "key": "reuse",
+          "label": "Parts reused",
+          "unit": "%",
+          "values": [
+            0,
+            0.24,
+            0.37,
+            0.5,
+            0.625,
+            0.72
+          ]
+        }
+      ]
+    }
+  ]
+}

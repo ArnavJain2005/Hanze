@@ -1,0 +1,9 @@
+{
+  "exportVersion": "finance-2028",
+  "ledger": [
+    {"partnerCode":"COOP-71","displayName":"Cedar cooperative","fiscalYear":2027,"performance":{"balanceAfterFees":"-1420.50","yieldMWh":48.2}},
+    {"partnerCode":"COOP-71","displayName":"Cedar cooperative","fiscalYear":2028,"performance":{"balanceAfterFees":"3150.75","yieldMWh":63.1}},
+    {"partnerCode":"LAB-25","displayName":"Harbour lab","fiscalYear":2027,"performance":{"balanceAfterFees":"650.25","yieldMWh":12.7}},
+    {"partnerCode":"LAB-25","displayName":"Harbour lab","fiscalYear":2028,"performance":{"balanceAfterFees":"802.50","yieldMWh":16.3}}
+  ]
+}

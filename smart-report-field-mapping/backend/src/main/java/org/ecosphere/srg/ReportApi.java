@@ -1,0 +1,145 @@
+package org.ecosphere.srg;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.concurrent.Semaphore;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.*;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+@RestController
+@RequestMapping("/api")
+final class ReportApi {
+  record Participant(String id, String name, String role) {}
+
+  record Inspection(
+      String name,
+      String profile,
+      List<String> sections,
+      List<MeasureOption> measures,
+      List<Participant> actors,
+      List<String> notes,
+      JsonNode mapping) {}
+
+  record MeasureOption(String key, String label) {}
+
+  private final Inputs inputs;
+  private final Renderer renderer;
+  private final PdfService pdf;
+  private final ReportStore store;
+  private final Semaphore capacity = new Semaphore(2);
+  private final int modelLimit, templateLimit;
+
+  ReportApi(
+      Inputs inputs,
+      Renderer renderer,
+      PdfService pdf,
+      ReportStore store,
+      @Value("${srg.max-model-bytes}") int ml,
+      @Value("${srg.max-template-bytes}") int tl) {
+    this.inputs = inputs;
+    this.renderer = renderer;
+    this.pdf = pdf;
+    this.store = store;
+    modelLimit = ml;
+    templateLimit = tl;
+  }
+
+  private byte[] bytes(MultipartFile file, int limit) throws IOException {
+    if (file.getSize() > limit)
+      throw new Problem(413, "UPLOAD_LIMIT", "Upload exceeds the " + limit + " byte limit.");
+    return file.getBytes();
+  }
+
+  @PostMapping(path = "/fields", consumes = "multipart/form-data")
+  List<RecordDiscovery.Group> fields(@RequestParam MultipartFile model) throws IOException {
+    return new RecordDiscovery(inputs.json(bytes(model, modelLimit))).describe();
+  }
+
+  @PostMapping(path = "/inspect", consumes = "multipart/form-data")
+  Inspection inspect(
+      @RequestParam MultipartFile model, @RequestParam(required = false) String mapping)
+      throws IOException {
+    var loaded = inputs.loaded(bytes(model, modelLimit), mapping);
+    var m = loaded.adapter();
+    var view = m.project(m.selection(null));
+    var options = new LinkedHashMap<String, MeasureOption>();
+    for (var table : view.blocks().getOrDefault("metrics", List.of()))
+      for (var row : table.rows()) {
+        var key = row.measureKey();
+        options.putIfAbsent(key, new MeasureOption(key, row.label()));
+      }
+    var plan = loaded.plan();
+    return new Inspection(
+        m.name(),
+        m.profile(),
+        view.blocks().keySet().stream().sorted().toList(),
+        List.copyOf(options.values()),
+        m.actors().stream().map(a -> new Participant(a.id(), a.name(), a.role())).toList(),
+        plan == null ? List.of() : plan.notes(),
+        plan == null ? null : plan.mapping(inputs.mapper));
+  }
+
+  @PostMapping(path = "/reports", consumes = "multipart/form-data")
+  ReportStore.Ready generate(
+      @RequestParam MultipartFile model,
+      @RequestParam MultipartFile template,
+      @RequestParam(required = false) String actors,
+      @RequestParam(required = false) String mapping,
+      @RequestParam(defaultValue = "en-GB") String locale)
+      throws IOException {
+    if (!capacity.tryAcquire())
+      throw new Problem(429, "BUSY", "Two reports are already generating. Try again shortly.");
+    try {
+      var m = inputs.model(bytes(model, modelLimit), mapping);
+      var selected = m.selection(actorIds(actors));
+      var html =
+          renderer.render(
+              m.project(selected),
+              Inputs.utf8(bytes(template, templateLimit)),
+              locale,
+              selected.size() == m.actors().size() ? model.getOriginalFilename() : "Uploaded JSON");
+      m.checkDisclosure(selected, html);
+      var data = pdf.convert(html);
+      return store.save(html.getBytes(StandardCharsets.UTF_8), data);
+    } finally {
+      capacity.release();
+    }
+  }
+
+  private List<String> actorIds(String raw) {
+    if (raw == null) return null;
+    Problem.require(raw.length() <= 4000, "Actor selection is too long.");
+    var n = inputs.json(raw.getBytes(StandardCharsets.UTF_8));
+    Problem.require(n.isArray() && n.size() <= 32, "Pass actor IDs as a JSON array.");
+    var ids = new ArrayList<String>();
+    for (JsonNode v : n) {
+      Problem.require(v.isTextual(), "Each actor ID must be text.");
+      ids.add(v.textValue());
+    }
+    return ids;
+  }
+
+  @GetMapping("/reports/{id}/html")
+  ResponseEntity<byte[]> html(@PathVariable UUID id) {
+    return ResponseEntity.ok()
+        .header(
+            "Content-Security-Policy",
+            "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:;"
+                + " frame-ancestors 'self'; base-uri 'none'; form-action 'none'")
+        .header("X-Content-Type-Options", "nosniff")
+        .contentType(MediaType.parseMediaType("text/html;charset=UTF-8"))
+        .body(store.get(id).html());
+  }
+
+  @GetMapping("/reports/{id}/pdf")
+  ResponseEntity<byte[]> pdf(@PathVariable UUID id) {
+    return ResponseEntity.ok()
+        .contentType(MediaType.APPLICATION_PDF)
+        .header("Content-Disposition", "attachment; filename=\"smart-report.pdf\"")
+        .body(store.get(id).pdf());
+  }
+}

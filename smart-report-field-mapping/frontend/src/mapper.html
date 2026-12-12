@@ -1,0 +1,24 @@
+@if(map){
+<fieldset [disabled]="busy"><legend class="sr">Check how the file is read</legend>
+<section class="card"><h2>What each column means</h2><p class="hint">The app has filled in these answers from your file. Compare them with the example value beside each name. Change an answer only if it does not match your file.</p>
+<label>Which rows hold the figures?<select aria-label="Which rows hold the figures" [value]="group.path" (change)="choose($any($event.target).value)">@for(g of groups;track g.path){<option [selected]="group.path===g.path" [value]="g.path">{{rows(g)}}</option>}</select></label>
+<label>Report name<input [value]="map.title" maxlength="110" (input)="map.title=$any($event.target).value"></label>
+<label>Who or what does each row describe?<select aria-label="Who or what does each row describe" [value]="map.owner" (change)="map.owner=$any($event.target).value;ifUnusedName()"><option value="">Nothing in particular</option><option value="@dataset">The whole file is one report</option>@for(f of scalar;track f.key){<option [selected]="map.owner===f.key" [value]="f.key">{{describe(f)}}</option>}</select></label>
+<label>Which column gives the time period?<select aria-label="Which column gives the time period" [value]="map.period" (change)="map.period=$any($event.target).value"><option value="">No period (one moment in time)</option>@for(f of periodOptions;track f.key){<option [selected]="map.period===f.key" [value]="f.key">{{describe(f)}}</option>}</select></label>
+<details><summary>More choices</summary>
+<label>Full name shown in the report<select aria-label="Full name shown in the report" [disabled]="map.owner==='@dataset'" [value]="map.name" (change)="map.name=$any($event.target).value"><option value="">Use the same value as above</option>@for(f of scalar;track f.key){<option [selected]="map.name===f.key" [value]="f.key">{{describe(f)}}</option>}</select></label>
+<label>Column that names each figure<select aria-label="Column that names each figure" [value]="map.dimension" (change)="map.dimension=$any($event.target).value"><option value="">Each number column is a figure</option>@for(f of scalar;track f.key){<option [selected]="map.dimension===f.key" [value]="f.key">{{describe(f)}}</option>}</select></label></details>
+@if(sparse.length){<p class="hint">These columns appear in only some rows, so the report skips those rows: @for(f of sparse;track f.key){{{name(f.key)}} ({{f.present}} of {{group.count}}){{$last?'':', '}}}.</p>}</section>
+<section class="card"><h2>Which figures belong in the report?</h2>
+<p class="hint">Check the name and the unit of each number. A figure you remove does not appear in the report.</p>
+@for(m of map.measures;track m.field;let i=$index){
+<div class="mapping-measure"><div class="row"><strong>{{name(m.field)}}</strong><button (click)="map.measures.splice(i,1)">Remove</button></div>
+<label>Name shown in the report<input maxlength="100" [value]="m.label" (input)="m.label=$any($event.target).value"></label>
+@if(unitOptions.length){<label>Unit comes from<select aria-label="Unit comes from" [value]="m.unitField" (change)="m.unitField=$any($event.target).value"><option value="">Type one unit below</option>@for(f of unitOptions;track f.key){<option [selected]="m.unitField===f.key" [value]="f.key">{{describe(f)}}</option>}</select></label>}
+@if(!m.unitField){<label>Unit<input maxlength="60" placeholder="e.g. EUR, MWh, jobs" [value]="m.unit" (input)="m.unit=$any($event.target).value"></label>}
+@if(m.unit==='%' || m.unitField){<label>How the number is stored<select aria-label="How the number is stored" [value]="m.scale" (change)="m.scale=$any($event.target).value"><option value="asStored">72 means 72</option><option value="fraction">0.72 means 72%</option></select></label>}</div>}
+@if(remaining.length){<label>Add another figure<select aria-label="Add another figure" (change)="add($any($event.target).value);$any($event.target).value=''"><option value="">Choose a number column</option>@for(f of remaining;track f.key){<option [value]="f.key">{{describe(f)}}</option>}</select></label>}</section>
+<div class="actions"><button class="primary" [disabled]="!valid" (click)="confirm.emit(map)">Use these choices</button>
+<button [disabled]="!valid" (click)="save()">Save choices to a file</button>
+<label class="picker">Load saved choices<input type="file" accept=".json" (change)="load($event)"></label></div>
+@if(message){<p role="status">{{message}}</p>}</fieldset>}

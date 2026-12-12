@@ -1,0 +1,11 @@
+# HVAC operating statement
+${modelName} · ${period}
+## Participants
+{{> actors}}
+## Revenue, expenses and net value
+The figures cover one contract period. Segment results include net value per member.
+{{> period}}
+## Activity detail
+{{> activities}}
+## Model inputs
+{{> inputs}}

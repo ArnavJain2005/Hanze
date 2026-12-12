@@ -1,0 +1,7 @@
+# Partner operating results
+${modelName} · ${period}
+How do balance after fees and energy delivered compare across the partners?
+## Participants
+{{> actors}}
+## Reported metrics
+{{> metrics}}

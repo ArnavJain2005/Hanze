@@ -1,0 +1,98 @@
+import type { Group, Mapping } from "./mapping";
+export interface Participant {
+  id: string;
+  name: string;
+  role: string;
+}
+export interface Inspection {
+  name: string;
+  profile: "vpp" | "hvac" | "series" | "mapped";
+  sections: string[];
+  measures: { key: string; label: string }[];
+  actors: Participant[];
+  notes?: string[];
+  mapping?: Mapping;
+}
+export interface Receipt {
+  id: string;
+  expiresAt: string;
+}
+
+export class RequestError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+    readonly code = "",
+  ) {
+    super(message);
+  }
+}
+
+async function checked(url: string, init?: RequestInit): Promise<Response> {
+  const response = await fetch(url, { ...init, cache: "no-store" });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new RequestError(
+      response.status,
+      typeof body.message === "string"
+        ? body.message
+        : "The request failed. Check that the local server is running.",
+      body.code,
+    );
+  }
+  return response;
+}
+export async function fields(file: File): Promise<Group[]> {
+  const form = new FormData();
+  form.append("model", file);
+  return (await checked("/api/fields", { method: "POST", body: form })).json();
+}
+export async function inspect(
+  file: File,
+  mapping?: Mapping,
+): Promise<Inspection> {
+  const form = new FormData();
+  form.append("model", file);
+  if (mapping) form.append("mapping", JSON.stringify(mapping));
+  return (await checked("/api/inspect", { method: "POST", body: form })).json();
+}
+export function reportForm(
+  model: File,
+  template: File,
+  actors: string[],
+  locale: string,
+  mapping?: Mapping,
+): FormData {
+  const form = new FormData();
+  form.append("model", model);
+  form.append("template", template);
+  form.append("actors", JSON.stringify(actors));
+  form.append("locale", locale);
+  if (mapping) form.append("mapping", JSON.stringify(mapping));
+  return form;
+}
+export async function generate(
+  model: File,
+  template: File,
+  actors: string[],
+  locale: string,
+  mapping?: Mapping,
+): Promise<Receipt> {
+  return (
+    await checked("/api/reports", {
+      method: "POST",
+      body: reportForm(model, template, actors, locale, mapping),
+    })
+  ).json();
+}
+export function reportUrl(id: string, part: "pdf" | "html"): string {
+  if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id))
+    throw new Error("Invalid report ID from the server.");
+  return "/api/reports/" + id + "/" + part;
+}
+export async function reportPdf(id: string): Promise<Blob> {
+  const res = await checked(reportUrl(id, "pdf"));
+  if (res.headers.get("Content-Type")?.split(";")[0] !== "application/pdf")
+    throw new Error("The server returned an unexpected PDF format.");
+  return res.blob();
+}

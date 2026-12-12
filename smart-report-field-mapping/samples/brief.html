@@ -1,0 +1,236 @@
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"/>
+<title>Virtual Power Plant business case (mock) | Smart Report</title>
+<style>
+@page {size:A4; margin:16mm 14mm 17mm; @bottom-left {content:"SMART REPORT GENERATOR";font-family:ReportSans,sans-serif;font-size:8pt;color:#596b66} @bottom-right {content:"Page " counter(page) " of " counter(pages);font-family:ReportSans,sans-serif;font-size:8pt;color:#596b66}}
+* {box-sizing:border-box} body{margin:0 auto;max-width:920px;color:#1c322e;font:10pt/1.45 ReportSans,Arial,sans-serif;background:white}
+@media screen {body{padding:24px 22px 48px} a:focus{outline:2px solid #a83d16} :target{background:#fff0c9}}
+h1,h2,h3{page-break-after:avoid;line-height:1.2} h1{font-size:26pt;margin:16pt 0 7pt;color:#113c33} h2{border-top:2px solid #2a6555;padding-top:9pt;margin:18pt 0 8pt;font-size:17pt}
+h3{font-size:11pt;margin:10pt 0 5pt}p{margin:4pt 0 8pt}.kicker{color:#48695e;font-size:8pt;letter-spacing:1px} .note{color:#49605a;font-size:9pt}
+table{border-collapse:collapse;width:100%;table-layout:fixed;margin:0 0 12pt;-fs-table-paginate:paginate}
+td,th{padding:5pt 4pt;text-align:left;vertical-align:middle;border-bottom:1px solid #d5e1db;word-wrap:break-word}
+thead{display:table-header-group;background:#e4eee9;color:#244c42} tr{page-break-inside:avoid}
+.numeric{font-size:8pt;text-align:right}.num{color:#1c5045;text-decoration:none}.input{background:#fbf2de}.ref{font-size:6pt;color:#49645b;white-space:nowrap}
+.label{width:29%}.logo{width:23px;height:23px;vertical-align:middle;margin-right:7px}
+.spark{width:100px;height:24px;display:block;margin-top:4px}
+.appendix{page-break-before:always}.source{font-size:8.5pt}.source th:first-child{width:10%}.source th:last-child{width:35%}.quiet{color:#52665f}
+.trace-open,.trace-panel,.source-toggle,.source-index-label{display:none}
+@media screen {
+ @supports selector(:popover-open){
+ .source-toggle,.source-index-label{display:inline-block;cursor:pointer}.source-index-label{font-size:11pt;margin-left:6px}.source-toggle:not(:checked)~.source-list{display:none}
+ .numeric a.num{display:none}.trace-open{display:inline;color:#18533f;background:transparent;border:0;border-bottom:1px dotted #46735c;padding:2px 0;font:inherit;cursor:pointer}.trace-open.input{background:#fbf2de}
+ .trace-panel:popover-open{display:block;position:fixed;inset:auto 12px 12px auto;margin:0;width:min(380px,calc(100% - 24px));max-height:82vh;overflow:auto;border:1px solid #719786;border-radius:12px;padding:18px;background:#fff;color:#203a30;text-align:left;font:14px/1.45 Arial,sans-serif;box-shadow:0 4px 30px #193d3638;overflow-wrap:anywhere}
+ .trace-panel dl{display:grid;grid-template-columns:90px 1fr;gap:5px}.trace-panel dt{color:#506358}.trace-panel dd{margin:0}.trace-panel button{cursor:pointer;padding:6px 12px}
+ }}
+</style></head><body><div class="kicker">SMART REPORT GENERATOR</div><p class="note">Fictional VPP model · supplied mock results</p>
+<h1>Investment brief</h1>
+<p>Virtual Power Plant business case (mock) · 2027–2031</p>
+<h2>Value over the full period</h2>
+
+<h3>Full-period value</h3>
+
+<table><thead><tr><th class="label" scope="col">Item</th><th scope="col" class="numeric">EUR</th></tr></thead><tbody>
+<tr><td>NordStroom Energie</td>
+<td class="numeric"><a class="num" data-source="act-supplier" data-property="npv" data-period="" title="act-supplier · npv " href="#S1"><span>435,664.34</span> <span class="ref">S1</span></a><button type="button" class="trace-open" popovertarget="trace-S1-0-0-0-npv" aria-label="View source for 435,664.34 EUR">435,664.34</button>
+<div class="trace-panel" id="trace-S1-0-0-0-npv" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Full-period value · NordStroom Energie</p><p><strong>435,664.34 EUR</strong> · No separate year on this value</p>
+<dl><dt>Stored value</dt><dd>435664.34</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-supplier</dd><dt>Property</dt><dd>npv</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>sum of discounted cash flow 2027–2031</dd></dl>
+<button type="button" popovertarget="trace-S1-0-0-0-npv" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>FlexPool VPP</td>
+<td class="numeric"><a class="num" data-source="act-aggregator" data-property="npv" data-period="" title="act-aggregator · npv " href="#S2"><span>2,309,849.39</span> <span class="ref">S2</span></a><button type="button" class="trace-open" popovertarget="trace-S2-0-1-0-npv" aria-label="View source for 2,309,849.39 EUR">2,309,849.39</button>
+<div class="trace-panel" id="trace-S2-0-1-0-npv" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Full-period value · FlexPool VPP</p><p><strong>2,309,849.39 EUR</strong> · No separate year on this value</p>
+<dl><dt>Stored value</dt><dd>2309849.39</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-aggregator</dd><dt>Property</dt><dd>npv</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>sum of discounted cash flow 2027–2031</dd></dl>
+<button type="button" popovertarget="trace-S2-0-1-0-npv" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>GridNational TSO</td>
+<td class="numeric"><a class="num" data-source="act-tso" data-property="npv" data-period="" title="act-tso · npv " href="#S3"><span>1,303,776.01</span> <span class="ref">S3</span></a><button type="button" class="trace-open" popovertarget="trace-S3-0-2-0-npv" aria-label="View source for 1,303,776.01 EUR">1,303,776.01</button>
+<div class="trace-panel" id="trace-S3-0-2-0-npv" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Full-period value · GridNational TSO</p><p><strong>1,303,776.01 EUR</strong> · No separate year on this value</p>
+<dl><dt>Stored value</dt><dd>1303776.01</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-tso</dd><dt>Property</dt><dd>npv</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>sum of discounted cash flow 2027–2031</dd></dl>
+<button type="button" popovertarget="trace-S3-0-2-0-npv" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>Regionet DSO</td>
+<td class="numeric"><a class="num" data-source="act-dso" data-property="npv" data-period="" title="act-dso · npv " href="#S4"><span>509,826.18</span> <span class="ref">S4</span></a><button type="button" class="trace-open" popovertarget="trace-S4-0-3-0-npv" aria-label="View source for 509,826.18 EUR">509,826.18</button>
+<div class="trace-panel" id="trace-S4-0-3-0-npv" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Full-period value · Regionet DSO</p><p><strong>509,826.18 EUR</strong> · No separate year on this value</p>
+<dl><dt>Stored value</dt><dd>509826.18</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-dso</dd><dt>Property</dt><dd>npv</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>sum of discounted cash flow 2027–2031</dd></dl>
+<button type="button" popovertarget="trace-S4-0-3-0-npv" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>Prosumer households</td>
+<td class="numeric"><a class="num" data-source="ms-households" data-property="npv" data-period="" title="ms-households · npv " href="#S5"><span>1,246,241.77</span> <span class="ref">S5</span></a><button type="button" class="trace-open" popovertarget="trace-S5-0-4-0-npv" aria-label="View source for 1,246,241.77 EUR">1,246,241.77</button>
+<div class="trace-panel" id="trace-S5-0-4-0-npv" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Full-period value · Prosumer households</p><p><strong>1,246,241.77 EUR</strong> · No separate year on this value</p>
+<dl><dt>Stored value</dt><dd>1246241.77</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>ms-households</dd><dt>Property</dt><dd>npv</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>sum of discounted cash flow 2027–2031</dd></dl>
+<button type="button" popovertarget="trace-S5-0-4-0-npv" popovertargetaction="hide">Back to figure</button></div></td></tr>
+</tbody></table>
+<h2>Annual net cash flow</h2>
+
+<h3>Net cash flow · EUR</h3>
+
+<table><thead><tr><th class="label" scope="col">Item</th><th scope="col" class="numeric">2027</th><th scope="col" class="numeric">2028</th><th scope="col" class="numeric">2029</th><th scope="col" class="numeric">2030</th><th scope="col" class="numeric">2031</th></tr></thead><tbody>
+<tr><td>NordStroom Energie</td>
+<td class="numeric"><a class="num" data-source="act-supplier" data-property="cashFlow.net" data-period="2027" title="act-supplier · cashFlow.net 2027" href="#S6"><span>-7,500</span> <span class="ref">S6</span></a><button type="button" class="trace-open" popovertarget="trace-S6-0-0-0-cash" aria-label="View source for -7,500 EUR">-7,500</button>
+<div class="trace-panel" id="trace-S6-0-0-0-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · NordStroom Energie</p><p><strong>-7,500 EUR</strong> · 2027</p>
+<dl><dt>Stored value</dt><dd>-7500</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-supplier</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S6-0-0-0-cash" popovertargetaction="hide">Back to figure</button></div></td><td class="numeric"><a class="num" data-source="act-supplier" data-property="cashFlow.net" data-period="2028" title="act-supplier · cashFlow.net 2028" href="#S6"><span>91,000</span> <span class="ref">S6</span></a><button type="button" class="trace-open" popovertarget="trace-S6-0-0-1-cash" aria-label="View source for 91,000 EUR">91,000</button>
+<div class="trace-panel" id="trace-S6-0-0-1-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · NordStroom Energie</p><p><strong>91,000 EUR</strong> · 2028</p>
+<dl><dt>Stored value</dt><dd>91000</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-supplier</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S6-0-0-1-cash" popovertargetaction="hide">Back to figure</button></div></td><td class="numeric"><a class="num" data-source="act-supplier" data-property="cashFlow.net" data-period="2029" title="act-supplier · cashFlow.net 2029" href="#S6"><span>126,000</span> <span class="ref">S6</span></a><button type="button" class="trace-open" popovertarget="trace-S6-0-0-2-cash" aria-label="View source for 126,000 EUR">126,000</button>
+<div class="trace-panel" id="trace-S6-0-0-2-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · NordStroom Energie</p><p><strong>126,000 EUR</strong> · 2029</p>
+<dl><dt>Stored value</dt><dd>126000</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-supplier</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S6-0-0-2-cash" popovertargetaction="hide">Back to figure</button></div></td><td class="numeric"><a class="num" data-source="act-supplier" data-property="cashFlow.net" data-period="2030" title="act-supplier · cashFlow.net 2030" href="#S6"><span>154,000</span> <span class="ref">S6</span></a><button type="button" class="trace-open" popovertarget="trace-S6-0-0-3-cash" aria-label="View source for 154,000 EUR">154,000</button>
+<div class="trace-panel" id="trace-S6-0-0-3-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · NordStroom Energie</p><p><strong>154,000 EUR</strong> · 2030</p>
+<dl><dt>Stored value</dt><dd>154000</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-supplier</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S6-0-0-3-cash" popovertargetaction="hide">Back to figure</button></div></td><td class="numeric"><a class="num" data-source="act-supplier" data-property="cashFlow.net" data-period="2031" title="act-supplier · cashFlow.net 2031" href="#S6"><span>175,000</span> <span class="ref">S6</span></a><button type="button" class="trace-open" popovertarget="trace-S6-0-0-4-cash" aria-label="View source for 175,000 EUR">175,000</button>
+<div class="trace-panel" id="trace-S6-0-0-4-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · NordStroom Energie</p><p><strong>175,000 EUR</strong> · 2031</p>
+<dl><dt>Stored value</dt><dd>175000</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-supplier</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S6-0-0-4-cash" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>FlexPool VPP</td>
+<td class="numeric"><a class="num" data-source="act-aggregator" data-property="cashFlow.net" data-period="2027" title="act-aggregator · cashFlow.net 2027" href="#S7"><span>-188,250</span> <span class="ref">S7</span></a><button type="button" class="trace-open" popovertarget="trace-S7-0-1-0-cash" aria-label="View source for -188,250 EUR">-188,250</button>
+<div class="trace-panel" id="trace-S7-0-1-0-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · FlexPool VPP</p><p><strong>-188,250 EUR</strong> · 2027</p>
+<dl><dt>Stored value</dt><dd>-188250</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-aggregator</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S7-0-1-0-cash" popovertargetaction="hide">Back to figure</button></div></td><td class="numeric"><a class="num" data-source="act-aggregator" data-property="cashFlow.net" data-period="2028" title="act-aggregator · cashFlow.net 2028" href="#S7"><span>533,050</span> <span class="ref">S7</span></a><button type="button" class="trace-open" popovertarget="trace-S7-0-1-1-cash" aria-label="View source for 533,050 EUR">533,050</button>
+<div class="trace-panel" id="trace-S7-0-1-1-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · FlexPool VPP</p><p><strong>533,050 EUR</strong> · 2028</p>
+<dl><dt>Stored value</dt><dd>533050</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-aggregator</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S7-0-1-1-cash" popovertargetaction="hide">Back to figure</button></div></td><td class="numeric"><a class="num" data-source="act-aggregator" data-property="cashFlow.net" data-period="2029" title="act-aggregator · cashFlow.net 2029" href="#S7"><span>734,400</span> <span class="ref">S7</span></a><button type="button" class="trace-open" popovertarget="trace-S7-0-1-2-cash" aria-label="View source for 734,400 EUR">734,400</button>
+<div class="trace-panel" id="trace-S7-0-1-2-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · FlexPool VPP</p><p><strong>734,400 EUR</strong> · 2029</p>
+<dl><dt>Stored value</dt><dd>734400</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-aggregator</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S7-0-1-2-cash" popovertargetaction="hide">Back to figure</button></div></td><td class="numeric"><a class="num" data-source="act-aggregator" data-property="cashFlow.net" data-period="2030" title="act-aggregator · cashFlow.net 2030" href="#S7"><span>863,350</span> <span class="ref">S7</span></a><button type="button" class="trace-open" popovertarget="trace-S7-0-1-3-cash" aria-label="View source for 863,350 EUR">863,350</button>
+<div class="trace-panel" id="trace-S7-0-1-3-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · FlexPool VPP</p><p><strong>863,350 EUR</strong> · 2030</p>
+<dl><dt>Stored value</dt><dd>863350</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-aggregator</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S7-0-1-3-cash" popovertargetaction="hide">Back to figure</button></div></td><td class="numeric"><a class="num" data-source="act-aggregator" data-property="cashFlow.net" data-period="2031" title="act-aggregator · cashFlow.net 2031" href="#S7"><span>938,125</span> <span class="ref">S7</span></a><button type="button" class="trace-open" popovertarget="trace-S7-0-1-4-cash" aria-label="View source for 938,125 EUR">938,125</button>
+<div class="trace-panel" id="trace-S7-0-1-4-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · FlexPool VPP</p><p><strong>938,125 EUR</strong> · 2031</p>
+<dl><dt>Stored value</dt><dd>938125</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-aggregator</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S7-0-1-4-cash" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>GridNational TSO</td>
+<td class="numeric"><a class="num" data-source="act-tso" data-property="cashFlow.net" data-period="2027" title="act-tso · cashFlow.net 2027" href="#S8"><span>70,875</span> <span class="ref">S8</span></a><button type="button" class="trace-open" popovertarget="trace-S8-0-2-0-cash" aria-label="View source for 70,875 EUR">70,875</button>
+<div class="trace-panel" id="trace-S8-0-2-0-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · GridNational TSO</p><p><strong>70,875 EUR</strong> · 2027</p>
+<dl><dt>Stored value</dt><dd>70875</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-tso</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S8-0-2-0-cash" popovertargetaction="hide">Back to figure</button></div></td><td class="numeric"><a class="num" data-source="act-tso" data-property="cashFlow.net" data-period="2028" title="act-tso · cashFlow.net 2028" href="#S8"><span>175,500</span> <span class="ref">S8</span></a><button type="button" class="trace-open" popovertarget="trace-S8-0-2-1-cash" aria-label="View source for 175,500 EUR">175,500</button>
+<div class="trace-panel" id="trace-S8-0-2-1-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · GridNational TSO</p><p><strong>175,500 EUR</strong> · 2028</p>
+<dl><dt>Stored value</dt><dd>175500</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-tso</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S8-0-2-1-cash" popovertargetaction="hide">Back to figure</button></div></td><td class="numeric"><a class="num" data-source="act-tso" data-property="cashFlow.net" data-period="2029" title="act-tso · cashFlow.net 2029" href="#S8"><span>315,900</span> <span class="ref">S8</span></a><button type="button" class="trace-open" popovertarget="trace-S8-0-2-2-cash" aria-label="View source for 315,900 EUR">315,900</button>
+<div class="trace-panel" id="trace-S8-0-2-2-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · GridNational TSO</p><p><strong>315,900 EUR</strong> · 2029</p>
+<dl><dt>Stored value</dt><dd>315900</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-tso</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S8-0-2-2-cash" popovertargetaction="hide">Back to figure</button></div></td><td class="numeric"><a class="num" data-source="act-tso" data-property="cashFlow.net" data-period="2030" title="act-tso · cashFlow.net 2030" href="#S8"><span>460,350</span> <span class="ref">S8</span></a><button type="button" class="trace-open" popovertarget="trace-S8-0-2-3-cash" aria-label="View source for 460,350 EUR">460,350</button>
+<div class="trace-panel" id="trace-S8-0-2-3-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · GridNational TSO</p><p><strong>460,350 EUR</strong> · 2030</p>
+<dl><dt>Stored value</dt><dd>460350</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-tso</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S8-0-2-3-cash" popovertargetaction="hide">Back to figure</button></div></td><td class="numeric"><a class="num" data-source="act-tso" data-property="cashFlow.net" data-period="2031" title="act-tso · cashFlow.net 2031" href="#S8"><span>590,625</span> <span class="ref">S8</span></a><button type="button" class="trace-open" popovertarget="trace-S8-0-2-4-cash" aria-label="View source for 590,625 EUR">590,625</button>
+<div class="trace-panel" id="trace-S8-0-2-4-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · GridNational TSO</p><p><strong>590,625 EUR</strong> · 2031</p>
+<dl><dt>Stored value</dt><dd>590625</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-tso</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S8-0-2-4-cash" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>Regionet DSO</td>
+<td class="numeric"><a class="num" data-source="act-dso" data-property="cashFlow.net" data-period="2027" title="act-dso · cashFlow.net 2027" href="#S9"><span>54,000</span> <span class="ref">S9</span></a><button type="button" class="trace-open" popovertarget="trace-S9-0-3-0-cash" aria-label="View source for 54,000 EUR">54,000</button>
+<div class="trace-panel" id="trace-S9-0-3-0-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · Regionet DSO</p><p><strong>54,000 EUR</strong> · 2027</p>
+<dl><dt>Stored value</dt><dd>54000</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-dso</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S9-0-3-0-cash" popovertargetaction="hide">Back to figure</button></div></td><td class="numeric"><a class="num" data-source="act-dso" data-property="cashFlow.net" data-period="2028" title="act-dso · cashFlow.net 2028" href="#S9"><span>93,600</span> <span class="ref">S9</span></a><button type="button" class="trace-open" popovertarget="trace-S9-0-3-1-cash" aria-label="View source for 93,600 EUR">93,600</button>
+<div class="trace-panel" id="trace-S9-0-3-1-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · Regionet DSO</p><p><strong>93,600 EUR</strong> · 2028</p>
+<dl><dt>Stored value</dt><dd>93600</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-dso</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S9-0-3-1-cash" popovertargetaction="hide">Back to figure</button></div></td><td class="numeric"><a class="num" data-source="act-dso" data-property="cashFlow.net" data-period="2029" title="act-dso · cashFlow.net 2029" href="#S9"><span>129,600</span> <span class="ref">S9</span></a><button type="button" class="trace-open" popovertarget="trace-S9-0-3-2-cash" aria-label="View source for 129,600 EUR">129,600</button>
+<div class="trace-panel" id="trace-S9-0-3-2-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · Regionet DSO</p><p><strong>129,600 EUR</strong> · 2029</p>
+<dl><dt>Stored value</dt><dd>129600</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-dso</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S9-0-3-2-cash" popovertargetaction="hide">Back to figure</button></div></td><td class="numeric"><a class="num" data-source="act-dso" data-property="cashFlow.net" data-period="2030" title="act-dso · cashFlow.net 2030" href="#S9"><span>158,400</span> <span class="ref">S9</span></a><button type="button" class="trace-open" popovertarget="trace-S9-0-3-3-cash" aria-label="View source for 158,400 EUR">158,400</button>
+<div class="trace-panel" id="trace-S9-0-3-3-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · Regionet DSO</p><p><strong>158,400 EUR</strong> · 2030</p>
+<dl><dt>Stored value</dt><dd>158400</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-dso</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S9-0-3-3-cash" popovertargetaction="hide">Back to figure</button></div></td><td class="numeric"><a class="num" data-source="act-dso" data-property="cashFlow.net" data-period="2031" title="act-dso · cashFlow.net 2031" href="#S9"><span>180,000</span> <span class="ref">S9</span></a><button type="button" class="trace-open" popovertarget="trace-S9-0-3-4-cash" aria-label="View source for 180,000 EUR">180,000</button>
+<div class="trace-panel" id="trace-S9-0-3-4-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · Regionet DSO</p><p><strong>180,000 EUR</strong> · 2031</p>
+<dl><dt>Stored value</dt><dd>180000</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>act-dso</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S9-0-3-4-cash" popovertargetaction="hide">Back to figure</button></div></td></tr><tr><td>Prosumer households</td>
+<td class="numeric"><a class="num" data-source="ms-households" data-property="cashFlow.net" data-period="2027" title="ms-households · cashFlow.net 2027" href="#S10"><span>132,000</span> <span class="ref">S10</span></a><button type="button" class="trace-open" popovertarget="trace-S10-0-4-0-cash" aria-label="View source for 132,000 EUR">132,000</button>
+<div class="trace-panel" id="trace-S10-0-4-0-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · Prosumer households</p><p><strong>132,000 EUR</strong> · 2027</p>
+<dl><dt>Stored value</dt><dd>132000</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>ms-households</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S10-0-4-0-cash" popovertargetaction="hide">Back to figure</button></div></td><td class="numeric"><a class="num" data-source="ms-households" data-property="cashFlow.net" data-period="2028" title="ms-households · cashFlow.net 2028" href="#S10"><span>228,800</span> <span class="ref">S10</span></a><button type="button" class="trace-open" popovertarget="trace-S10-0-4-1-cash" aria-label="View source for 228,800 EUR">228,800</button>
+<div class="trace-panel" id="trace-S10-0-4-1-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · Prosumer households</p><p><strong>228,800 EUR</strong> · 2028</p>
+<dl><dt>Stored value</dt><dd>228800</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>ms-households</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S10-0-4-1-cash" popovertargetaction="hide">Back to figure</button></div></td><td class="numeric"><a class="num" data-source="ms-households" data-property="cashFlow.net" data-period="2029" title="ms-households · cashFlow.net 2029" href="#S10"><span>316,800</span> <span class="ref">S10</span></a><button type="button" class="trace-open" popovertarget="trace-S10-0-4-2-cash" aria-label="View source for 316,800 EUR">316,800</button>
+<div class="trace-panel" id="trace-S10-0-4-2-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · Prosumer households</p><p><strong>316,800 EUR</strong> · 2029</p>
+<dl><dt>Stored value</dt><dd>316800</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>ms-households</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S10-0-4-2-cash" popovertargetaction="hide">Back to figure</button></div></td><td class="numeric"><a class="num" data-source="ms-households" data-property="cashFlow.net" data-period="2030" title="ms-households · cashFlow.net 2030" href="#S10"><span>387,200</span> <span class="ref">S10</span></a><button type="button" class="trace-open" popovertarget="trace-S10-0-4-3-cash" aria-label="View source for 387,200 EUR">387,200</button>
+<div class="trace-panel" id="trace-S10-0-4-3-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · Prosumer households</p><p><strong>387,200 EUR</strong> · 2030</p>
+<dl><dt>Stored value</dt><dd>387200</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>ms-households</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S10-0-4-3-cash" popovertargetaction="hide">Back to figure</button></div></td><td class="numeric"><a class="num" data-source="ms-households" data-property="cashFlow.net" data-period="2031" title="ms-households · cashFlow.net 2031" href="#S10"><span>440,000</span> <span class="ref">S10</span></a><button type="button" class="trace-open" popovertarget="trace-S10-0-4-4-cash" aria-label="View source for 440,000 EUR">440,000</button>
+<div class="trace-panel" id="trace-S10-0-4-4-cash" popover="auto" role="region" aria-label="Figure source">
+<b>Figure source</b><p>Net cash flow · EUR · Prosumer households</p><p><strong>440,000 EUR</strong> · 2031</p>
+<dl><dt>Stored value</dt><dd>440000</dd><dt>File</dt><dd>vpp.json</dd><dt>Element</dt><dd>ms-households</dd><dt>Property</dt><dd>cashFlow.net</dd>
+
+<dt>Source type</dt><dd>Result</dd><dt>Formula</dt><dd>revenue − expenses − investment</dd></dl>
+<button type="button" popovertarget="trace-S10-0-4-4-cash" popovertargetaction="hide">Back to figure</button></div></td></tr>
+</tbody></table>
+<div class="appendix"><input type="checkbox" class="source-toggle" id="source-toggle"/><label for="source-toggle" class="source-index-label">Show full source index</label><div class="source-list"><h2>Sources</h2><p class="note">Match the S reference beside a value to its element and property below. For yearly figures, use the year at the top of the value’s column. Gold shading marks model inputs.</p>
+<table class="source"><thead><tr><th scope="col">Ref.</th><th scope="col">Element and property</th><th scope="col">Source detail</th></tr></thead><tbody>
+<tr id="S1"><td>S1</td><td><b>npv</b><br/>act-supplier</td><td>Result · EUR<br/>sum of discounted cash flow 2027–2031</td></tr><tr id="S2"><td>S2</td><td><b>npv</b><br/>act-aggregator</td><td>Result · EUR<br/>sum of discounted cash flow 2027–2031</td></tr><tr id="S3"><td>S3</td><td><b>npv</b><br/>act-tso</td><td>Result · EUR<br/>sum of discounted cash flow 2027–2031</td></tr><tr id="S4"><td>S4</td><td><b>npv</b><br/>act-dso</td><td>Result · EUR<br/>sum of discounted cash flow 2027–2031</td></tr><tr id="S5"><td>S5</td><td><b>npv</b><br/>ms-households</td><td>Result · EUR<br/>sum of discounted cash flow 2027–2031</td></tr><tr id="S6"><td>S6</td><td><b>cashFlow.net</b><br/>act-supplier</td><td>Result · EUR<br/>revenue − expenses − investment</td></tr><tr id="S7"><td>S7</td><td><b>cashFlow.net</b><br/>act-aggregator</td><td>Result · EUR<br/>revenue − expenses − investment</td></tr><tr id="S8"><td>S8</td><td><b>cashFlow.net</b><br/>act-tso</td><td>Result · EUR<br/>revenue − expenses − investment</td></tr><tr id="S9"><td>S9</td><td><b>cashFlow.net</b><br/>act-dso</td><td>Result · EUR<br/>revenue − expenses − investment</td></tr><tr id="S10"><td>S10</td><td><b>cashFlow.net</b><br/>ms-households</td><td>Result · EUR<br/>revenue − expenses − investment</td></tr>
+</tbody></table></div></div></body></html>
