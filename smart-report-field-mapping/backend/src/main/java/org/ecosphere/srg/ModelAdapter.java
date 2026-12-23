@@ -5,6 +5,36 @@ import java.util.*;
 
 record Actor(String id, String name, String role, String logo) {}
 
+record ValueGraph(String title, List<Node> nodes, List<Edge> edges) {
+  record Node(String id, String name, String role, boolean segment, List<String> activities) {
+    Node {
+      activities = List.copyOf(activities);
+    }
+  }
+
+  record Edge(String fromId, String toId, String label) {}
+
+  ValueGraph {
+    nodes = List.copyOf(nodes);
+    edges = List.copyOf(edges);
+  }
+
+  static ValueGraph fromActors(String title, List<Actor> actors) {
+    var nodes =
+        actors.stream()
+            .map(
+                a ->
+                    new Node(
+                        a.id(),
+                        a.name(),
+                        a.role(),
+                        "Market segment".equalsIgnoreCase(a.role()),
+                        List.of()))
+            .toList();
+    return new ValueGraph(title, nodes, List.of());
+  }
+}
+
 record Cell(
     String element,
     String property,
@@ -68,12 +98,24 @@ record ReportView(
     String period,
     String note,
     List<Actor> actors,
-    Map<String, List<Table>> blocks) {
+    Map<String, List<Table>> blocks,
+    ValueGraph graph) {
+  ReportView(
+      String name,
+      String currency,
+      String period,
+      String note,
+      List<Actor> actors,
+      Map<String, List<Table>> blocks) {
+    this(name, currency, period, note, actors, blocks, ValueGraph.fromActors(name, actors));
+  }
+
   ReportView {
     actors = List.copyOf(actors);
     var copy = new LinkedHashMap<String, List<Table>>();
     blocks.forEach((k, v) -> copy.put(k, List.copyOf(v)));
     blocks = Collections.unmodifiableMap(copy);
+    graph = graph == null ? ValueGraph.fromActors(name, actors) : graph;
   }
 }
 

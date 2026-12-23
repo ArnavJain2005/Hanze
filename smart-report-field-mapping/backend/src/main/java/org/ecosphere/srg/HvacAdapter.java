@@ -15,6 +15,8 @@ import java.util.regex.Pattern;
  * file supplies instead of failing when one expected name is absent.
  */
 final class HvacAdapter implements ModelAdapter {
+    private record RawTransfer(String fromActorId, String toActorId, String valueObject) {}
+
     private static final String BASE = "nl.thevalueengineers.ecosphere.e3value.metamodel.";
     static final String MODEL = BASE + "modelelement.Model";
     private static final Pattern CURRENCY_CODE = Pattern.compile("\\(([A-Za-z]{2,5})\\)");
@@ -23,6 +25,10 @@ final class HvacAdapter implements ModelAdapter {
     private final Map<String, JsonNode> index = new LinkedHashMap<>();
     private final Map<String, String> formulaOwners = new HashMap<>();
     private final List<Actor> actors = new ArrayList<>();
+    private final Set<String> segmentIds = new HashSet<>();
+    private final Map<String, List<String>> actorActivityNames = new LinkedHashMap<>();
+    private final Map<String, String> activityOwnerMap = new HashMap<>();
+    private final List<RawTransfer> transfers = new ArrayList<>();
     private final Map<String, List<Row>> balances = new LinkedHashMap<>(),
             assumptions = new LinkedHashMap<>();
     private final Map<String, List<Table>> activities = new LinkedHashMap<>();
@@ -45,6 +51,7 @@ final class HvacAdapter implements ModelAdapter {
             boolean segment = type.equals(BASE + "e3value.MarketSegment");
             if (!segment && !type.equals(BASE + "e3value.Actor")) continue;
             var id = token(e, "id");
+            if (segment) segmentIds.add(id);
             var actor = new Actor(id, str(e, "name"), segment ? "Market segment" : "Actor", "");
             actors.add(actor);
             require(actors.size() <= 32, "Too many report actors.");
@@ -61,22 +68,128 @@ final class HvacAdapter implements ModelAdapter {
             }
             assumptions.put(id, inputs);
             var details = new ArrayList<Table>();
+            var actNames = new ArrayList<String>();
             for (var ref : array(e, "performsValueActivity", 64)) {
                 var activity = resolve(ref);
+                String actId = token(activity, "id");
                 require(
                         (BASE + "e3value.ValueActivity").equals(activity.path("@type").asText())
-                                && activityOwners.add(token(activity, "id")),
+                                && activityOwners.add(actId),
                         "Activity must have exactly one reporting owner.");
+                String actName = str(activity, "name");
+                actNames.add(actName);
+                activityOwnerMap.put(actId, id);
                 var f2 = formulas(activity);
                 details.add(
                         new Table(
-                                str(activity, "name") + " · " + actor.name(),
+                                actName + " · " + actor.name(),
                                 List.of(currency),
-                                results(activity, f2, false, str(activity, "name"))));
+                                results(activity, f2, false, actName)));
             }
+            actorActivityNames.put(id, List.copyOf(actNames));
             activities.put(id, details);
         }
         require(!actors.isEmpty(), "No actors or market segments found in this export.");
+        extractTransfers();
+    }
+
+    private void extractTransfers() {
+        Set<String> actorIdSet = new HashSet<>();
+        actors.forEach(a -> actorIdSet.add(a.id()));
+        Map<String, String> portValueObject = new HashMap<>();
+        Map<String, String> portContainer = new HashMap<>();
+        Map<String, String> transferSrcPort = new HashMap<>();
+        Map<String, String> transferDstPort = new HashMap<>();
+
+        for (var e : index.values()) {
+            String type = e.path("@type").asText();
+            if ((BASE + "e3value.ValueObject").equals(type)) {
+                String voName = cleanLabel(e.path("name").asText(""));
+                if (voName.isEmpty()) continue;
+                var ports = e.path("ofValuePort");
+                if (ports.isArray()) {
+                    for (var p : ports) {
+                        String pid = refId(p);
+                        if (pid != null) portValueObject.putIfAbsent(pid, voName);
+                    }
+                }
+            } else if (type.endsWith(".ValueInterface")) {
+                String containerId = refId(e.path("assignedToContainer"));
+                if (containerId == null) continue;
+                var offerings = e.path("consistsOfValueOffering");
+                if (offerings.isArray()) {
+                    for (var offRef : offerings) {
+                        var off = resolveOptional(offRef);
+                        if (off == null) continue;
+                        var ports = off.path("consistsOfValuePort");
+                        if (ports.isArray()) {
+                            for (var pRef : ports) {
+                                String pid = refId(pRef);
+                                if (pid != null) portContainer.put(pid, containerId);
+                            }
+                        }
+                    }
+                }
+            } else if ((BASE + "e3value.ValuePort").equals(type)) {
+                String pid = e.path("id").asText("");
+                if (pid.isEmpty()) continue;
+                var srcTransfers = e.path("ofSourceValueTransfer");
+                if (srcTransfers.isArray()) {
+                    for (var vt : srcTransfers) {
+                        String vtid = refId(vt);
+                        if (vtid != null) transferSrcPort.putIfAbsent(vtid, pid);
+                    }
+                }
+                var dstTransfers = e.path("ofDestinationValueTransfer");
+                if (dstTransfers.isArray()) {
+                    for (var vt : dstTransfers) {
+                        String vtid = refId(vt);
+                        if (vtid != null) transferDstPort.putIfAbsent(vtid, pid);
+                    }
+                }
+            }
+        }
+
+        for (var e : index.values()) {
+            if (!(BASE + "e3value.ValueTransfer").equals(e.path("@type").asText())) continue;
+            String vtid = e.path("id").asText("");
+            String sp = transferSrcPort.get(vtid);
+            String dp = transferDstPort.get(vtid);
+            if (sp == null || dp == null) continue;
+            String sc = portContainer.get(sp);
+            String dc = portContainer.get(dp);
+            if (sc == null || dc == null) continue;
+            String fromActor = activityOwnerMap.getOrDefault(sc, sc);
+            String toActor = activityOwnerMap.getOrDefault(dc, dc);
+            if (fromActor.equals(toActor)) continue;
+            if (!actorIdSet.contains(fromActor) || !actorIdSet.contains(toActor)) continue;
+            String vo = portValueObject.getOrDefault(sp, portValueObject.getOrDefault(dp, ""));
+            if (vo.isEmpty()) vo = cleanLabel(e.path("name").asText(""));
+            if (vo.isEmpty()) vo = "Value exchange";
+            transfers.add(new RawTransfer(fromActor, toActor, vo));
+        }
+    }
+
+    private static String refId(JsonNode ref) {
+        if (ref == null || ref.isMissingNode() || ref.isNull()) return null;
+        if (ref.isTextual()) {
+            String s = ref.textValue();
+            return s.isBlank() ? null : s;
+        }
+        if (ref.isObject() && ref.path("id").isTextual()) {
+            String s = ref.path("id").textValue();
+            return s.isBlank() ? null : s;
+        }
+        return null;
+    }
+
+    private JsonNode resolveOptional(JsonNode ref) {
+        String id = refId(ref);
+        return id == null ? null : index.get(id);
+    }
+
+    private static String cleanLabel(String s) {
+        return s == null ? "" : s.replaceAll("\\s+", " ").strip();
     }
 
     private static String plural(String unit) {
@@ -198,6 +311,7 @@ final class HvacAdapter implements ModelAdapter {
         List<Table> totals = new ArrayList<>(),
                 details = new ArrayList<>(),
                 inputs = new ArrayList<>();
+        var graphNodes = new ArrayList<ValueGraph.Node>();
         for (var a : shown) {
             totals.add(new Table(a.name(), List.of(currency), balances.get(a.id())));
             details.addAll(activities.get(a.id()));
@@ -213,13 +327,35 @@ final class HvacAdapter implements ModelAdapter {
                                                     row.cells()))
                             .toList();
             inputs.add(new Table(a.name(), List.of("Input value"), rows));
+            graphNodes.add(
+                    new ValueGraph.Node(
+                            a.id(),
+                            a.name(),
+                            a.role(),
+                            segmentIds.contains(a.id()),
+                            actorActivityNames.getOrDefault(a.id(), List.of())));
         }
+        var graphEdges = new LinkedHashSet<ValueGraph.Edge>();
+        boolean needsOther = false;
+        for (var t : transfers) {
+            boolean fromIn = selected.contains(t.fromActorId());
+            boolean toIn = selected.contains(t.toActorId());
+            if (!fromIn && !toIn) continue;
+            String from = fromIn ? t.fromActorId() : "__other__";
+            String to = toIn ? t.toActorId() : "__other__";
+            if (!fromIn || !toIn) needsOther = true;
+            graphEdges.add(new ValueGraph.Edge(from, to, t.valueObject()));
+        }
+        if (needsOther)
+            graphNodes.add(new ValueGraph.Node("__other__", "Other party", "External", false, List.of()));
+        String viewTitle = shown.size() == actors.size() ? name : "Selected actor report";
         return new ReportView(
-                shown.size() == actors.size() ? name : "Selected actor report",
+                viewTitle,
                 currency,
                 span,
                 "Graph export · supplied results treated as mock",
                 shown,
-                Map.of("period", totals, "activities", details, "inputs", inputs));
+                Map.of("period", totals, "activities", details, "inputs", inputs),
+                new ValueGraph(viewTitle, graphNodes, List.copyOf(graphEdges)));
     }
 }

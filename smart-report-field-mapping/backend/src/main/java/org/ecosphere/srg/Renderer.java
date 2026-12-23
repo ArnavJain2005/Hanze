@@ -51,10 +51,12 @@ final class Renderer {
     format.setRoundingMode(RoundingMode.HALF_UP);
     var sources = new LinkedHashMap<Source, Map<String, Object>>();
     var blocks = new LinkedHashMap<String, Object>();
+    var activeBlocks = new LinkedHashMap<String, List<Table>>();
     int count = 0;
     for (var block : plan.blocks()) {
       if (block.equals("actors")) continue;
       var parts = new ArrayList<Object>();
+      var keptTables = new ArrayList<Table>();
       for (var t : v.blocks().get(block)) {
         if (block.equals("metrics") && !plan.measures().isEmpty()) {
           var rows =
@@ -65,13 +67,25 @@ final class Renderer {
         count += t.rows().size() * t.columns().size() + 1;
         Problem.require(
             count <= 3000, "Too many report cells. Choose a shorter template or fewer actors.");
+        keptTables.add(t);
         parts.addAll(table(t, sources, format, block.equals("trend")));
       }
       Problem.require(
           !block.equals("metrics") || plan.measures().isEmpty() || !parts.isEmpty(),
           "None of the chosen measures are available for these participants.");
       blocks.put(block, parts);
+      activeBlocks.put(block, List.copyOf(keptTables));
     }
+    var visuals =
+        Visuals.build(v, activeBlocks, plan.blocks(), format).stream()
+            .map(
+                vis ->
+                    Map.of(
+                        "title", vis.title(),
+                        "caption", vis.caption(),
+                        "image", vis.image(),
+                        "alt", vis.alt()))
+            .toList();
     var data = new HashMap<String, Object>();
     String file =
         filename == null ? "Uploaded JSON" : filename.replace('\\', '/').replaceFirst("^.*/", "");
@@ -82,6 +96,7 @@ final class Renderer {
     data.put("note", v.note());
     data.put("literals", plan.literals());
     data.put("blocks", blocks);
+    data.put("visuals", visuals);
     data.put(
         "actors",
         v.actors().stream()
