@@ -111,7 +111,8 @@ class ValidationTest {
         var v = m.project(m.selection(null));
         String html = new Renderer(1200000).render(v, "# Curve\n{{> trend}}", "en-GB");
         assertTrue(html.contains("class=\"spark\""));
-        assertFalse(html.contains("NaN"));
+        // Image data is random-looking text, so check only what a reader sees.
+        assertFalse(html.replaceAll("data:image/png;base64,[A-Za-z0-9+/=]+", "").contains("NaN"));
         assertThrows(UnsupportedOperationException.class, () -> v.blocks().clear());
         assertThrows(UnsupportedOperationException.class, () -> v.actors().clear());
     }

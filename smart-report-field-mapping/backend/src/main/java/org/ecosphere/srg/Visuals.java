@@ -22,18 +22,18 @@ final class Visuals {
 
   private record DirKey(String from, String to) {}
 
-  private record SeriesData(String name, double[] values, String unit) {}
+  record SeriesData(String name, double[] values, String unit) {}
 
-  private record BarItem(String label, double value, String formatted) {}
+  record BarItem(String label, double value, String formatted) {}
 
-  private static final int WIDTH = 1120;
-  private static final Color BG = Color.WHITE;
-  private static final Color PANEL_BG = new Color(247, 250, 249);
-  private static final Color BORDER = new Color(205, 220, 214);
-  private static final Color GRID = new Color(224, 234, 230);
-  private static final Color AXIS = new Color(128, 148, 141);
-  private static final Color INK = new Color(24, 48, 43);
-  private static final Color MUTED = new Color(84, 106, 99);
+  static final int WIDTH = 1120;
+  static final Color BG = Color.WHITE;
+  static final Color PANEL_BG = new Color(247, 250, 249);
+  static final Color BORDER = new Color(205, 220, 214);
+  static final Color GRID = new Color(224, 234, 230);
+  static final Color AXIS = new Color(128, 148, 141);
+  static final Color INK = new Color(24, 48, 43);
+  static final Color MUTED = new Color(84, 106, 99);
   private static final Color TEAL = new Color(28, 103, 88);
   private static final Color TEAL_DARK = new Color(17, 60, 51);
   private static final Color TEAL_SOFT = new Color(233, 243, 239);
@@ -66,11 +66,11 @@ final class Visuals {
     return new Font(Font.SANS_SERIF, fallbackStyle, 14);
   }
 
-  private static Font regular(float size) {
+  static Font regular(float size) {
     return BASE_REGULAR.deriveFont(Font.PLAIN, size);
   }
 
-  private static Font bold(float size) {
+  static Font bold(float size) {
     return BASE_BOLD.deriveFont(Font.BOLD, size);
   }
 
@@ -84,6 +84,10 @@ final class Visuals {
       out.add(e3valueDiagram(view.graph()));
     }
     out.addAll(selectCharts(activeBlocks, blockOrder, format));
+    // Dated results bring their own chart data; a chart appears only with its section.
+    for (var chart : view.charts()) {
+      if (blockOrder.contains(chart.block())) out.add(CashCharts.draw(chart, format));
+    }
     return List.copyOf(out);
   }
 
@@ -435,6 +439,7 @@ final class Visuals {
   }
 
   private static double displayDouble(Cell c) {
+    if (c.value() == null) return Double.NaN;
     var n = c.fractionalPercent() ? c.value().movePointRight(2) : c.value();
     return n.doubleValue();
   }
@@ -1018,7 +1023,7 @@ final class Visuals {
   // 4. Grouped Bar Chart Renderer (e.g., HVAC Revenue / Expenses / Net Value)
   // ---------------------------------------------------------------------------
 
-  private static String renderGroupedBars(
+  static String renderGroupedBars(
       List<String> categories, List<SeriesData> series, String unit) {
     int height = 430;
     var img = new BufferedImage(WIDTH, height, BufferedImage.TYPE_INT_RGB);
@@ -1030,6 +1035,7 @@ final class Visuals {
       double minVal = 0, maxVal = 0;
       for (var s : series) {
         for (double v : s.values()) {
+          if (Double.isNaN(v)) continue;
           minVal = Math.min(minVal, v);
           maxVal = Math.max(maxVal, v);
         }
@@ -1083,6 +1089,7 @@ final class Visuals {
         double groupStart = left + c * groupSlot + (groupSlot - groupW) / 2.0;
         for (int s = 0; s < serCount; s++) {
           double v = series.get(s).values()[c];
+          if (Double.isNaN(v)) continue; // a missing result leaves a gap, never a zero bar
           int valY = mapY(v, minVal, maxVal, top, plotH);
           int bx = (int) Math.round(groupStart + s * (barW + barGap));
           int bw = (int) Math.round(barW);
@@ -1122,7 +1129,7 @@ final class Visuals {
   // 5. Horizontal Diverging Bar Chart Renderer (NPV, single-actor, mapped)
   // ---------------------------------------------------------------------------
 
-  private static String renderHorizontalBars(List<BarItem> items, String unit) {
+  static String renderHorizontalBars(List<BarItem> items, String unit) {
     int rowH = 44;
     int top = 34, bottomPad = 36;
     int height = Math.max(210, top + items.size() * rowH + bottomPad);
@@ -1215,7 +1222,7 @@ final class Visuals {
   // 6. Shared drawing helpers
   // ---------------------------------------------------------------------------
 
-  private static Graphics2D createGraphics(BufferedImage img) {
+  static Graphics2D createGraphics(BufferedImage img) {
     var g = img.createGraphics();
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     g.setRenderingHint(
@@ -1246,22 +1253,22 @@ final class Visuals {
     }
   }
 
-  private static int mapY(double v, double minVal, double maxVal, int top, int plotH) {
+  static int mapY(double v, double minVal, double maxVal, int top, int plotH) {
     double span = maxVal == minVal ? 1.0 : maxVal - minVal;
     return (int) Math.round(top + (maxVal - v) / span * plotH);
   }
 
-  private static int mapX(double v, double minVal, double maxVal, int left, int plotW) {
+  static int mapX(double v, double minVal, double maxVal, int left, int plotW) {
     double span = maxVal == minVal ? 1.0 : maxVal - minVal;
     return (int) Math.round(left + (v - minVal) / span * plotW);
   }
 
-  private static void drawCenteredString(Graphics2D g, String s, int centerX, int baselineY) {
+  static void drawCenteredString(Graphics2D g, String s, int centerX, int baselineY) {
     int w = g.getFontMetrics().stringWidth(s);
     g.drawString(s, centerX - w / 2, baselineY);
   }
 
-  private static List<String> wrapText(FontMetrics fm, String text, int maxW, int maxLines) {
+  static List<String> wrapText(FontMetrics fm, String text, int maxW, int maxLines) {
     String clean = text == null ? "" : text.replaceAll("\\s+", " ").strip();
     if (clean.isEmpty()) return List.of("");
     var words = clean.split(" ");
@@ -1297,13 +1304,13 @@ final class Visuals {
     return lines;
   }
 
-  private static String truncate(String s, int max) {
+  static String truncate(String s, int max) {
     if (s == null) return "";
     String clean = s.replaceAll("\\s+", " ").strip();
     return clean.length() <= max ? clean : clean.substring(0, Math.max(1, max - 1)) + "…";
   }
 
-  private static String formatCompact(double v) {
+  static String formatCompact(double v) {
     double abs = Math.abs(v);
     String sign = v < 0 ? "-" : "";
     if (abs >= 1_000_000_000d) return sign + stripZero(abs / 1_000_000_000d) + "B";
@@ -1319,7 +1326,7 @@ final class Visuals {
     return s.endsWith(".0") ? s.substring(0, s.length() - 2) : s;
   }
 
-  private static String toDataUri(BufferedImage img) {
+  static String toDataUri(BufferedImage img) {
     try (var out = new ByteArrayOutputStream()) {
       ImageIO.write(img, "png", out);
       return "data:image/png;base64," + Base64.getEncoder().encodeToString(out.toByteArray());

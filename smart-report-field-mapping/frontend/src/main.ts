@@ -39,6 +39,52 @@ class Workspace implements OnDestroy {
     metrics: string[];
   };
   goal = "summary";
+  listings: api.Listing[] = [];
+  entry = "";
+  focus = "";
+  rate = "";
+  readonly kinds: Record<string, string> = {
+    single: "One contract period",
+    evaluation: "Several contract periods",
+    ledger: "Dated payments only",
+  };
+  /** Only participants in the report can lead the cash flow sections. */
+  get cashViews() {
+    return (this.info?.cashViews ?? []).filter((v) =>
+      this.selected.has(v.actorId),
+    );
+  }
+  get cashRates() {
+    return this.cashViews.find((v) => v.actorId === this.focus)?.rates ?? [];
+  }
+  actorName(id: string) {
+    return this.info?.actors.find((a) => a.id === id)?.name ?? id;
+  }
+  setFocus(id: string) {
+    this.resetReport();
+    this.focus = id;
+    this.rate = ""; // rates differ per participant, so start at the own rate
+  }
+  setRate(key: string) {
+    this.resetReport();
+    this.rate = key;
+  }
+  private keepFocusSelected() {
+    if (!this.cashViews.some((v) => v.actorId === this.focus))
+      this.setFocus(this.cashViews[0]?.actorId ?? "");
+  }
+  async openEntry(entry: string) {
+    const f = this.model;
+    if (!f) return;
+    await this.run("Opening the result…", async () => {
+      this.resetReport();
+      this.accept(await api.inspect(f, undefined, entry), f, entry);
+    });
+  }
+  otherResult() {
+    this.resetReport();
+    this.step = 1;
+  }
   get goals() {
     const sections = this.info?.sections || [];
     return [
@@ -47,7 +93,7 @@ class Workspace implements OnDestroy {
         ? [{ id: "compare", text: "Compare participants side by side" }]
         : []),
       ...(sections.some((k) =>
-        ["assumptions", "inputs", "financials"].includes(k),
+        ["assumptions", "inputs", "financials", "payments"].includes(k),
       )
         ? [{ id: "detail", text: "Explain each figure" }]
         : []),
@@ -57,7 +103,7 @@ class Workspace implements OnDestroy {
     this.goal = id;
     const sections = this.info?.sections || [];
     const result = sections.find((k) =>
-      ["npv", "metrics", "period"].includes(k),
+      ["npv", "metrics", "period", "indicators", "statement"].includes(k),
     );
     const preferred =
       id === "detail"
@@ -71,21 +117,25 @@ class Workspace implements OnDestroy {
             "financials",
             "activities",
             "inputs",
+            ...this.cashSections,
           ]
         : id === "compare"
-          ? ["actors", result, "cash"]
+          ? ["actors", result, "cash", "returns", "comparison"]
           : [result];
-    this.order = preferred.filter(
+    this.order = [...new Set(preferred)].filter(
       (k): k is string => !!k && (k === "actors" || sections.includes(k)),
     );
     this.resetReport();
   }
-  accept(info: api.Inspection, f: File) {
+  accept(info: api.Inspection, f: File, entry = "") {
+    this.entry = entry;
     this.info = info;
     this.model = f;
     this.planNotes = info.notes ?? [];
     if (info.mapping) this.mapping = structuredClone(info.mapping);
     this.selected = new Set(info.actors.map((a) => a.id));
+    this.focus = info.cashViews?.[0]?.actorId ?? "";
+    this.rate = "";
     this.chosenMetrics = new Set(info.measures.map((m) => m.key));
     this.intro = "";
     this.uploadedLayout = undefined;
@@ -166,6 +216,14 @@ class Workspace implements OnDestroy {
     activities: "Activities",
     inputs: "Numbers you entered",
     metrics: "Figures from your file",
+    statement: "Income and costs",
+    timeline: "Which model variant applies when",
+    payments: "Every payment and its value today",
+    balances: "Running cash balance",
+    indicators: "Investment results",
+    rates: "Value at each interest rate",
+    returns: "Each participant at its own rate",
+    comparison: "Compared with the other results",
   };
   get available() {
     return ["actors", ...(this.info?.sections ?? [])].filter(
@@ -231,6 +289,17 @@ class Workspace implements OnDestroy {
     if (!f) return;
     await this.run("Checking model…", async () => {
       this.resetReport();
+      this.listings = [];
+      this.entry = "";
+      if (/\.zip$/i.test(f.name)) {
+        this.listings = await api.catalogue(f);
+        this.model = f;
+        this.groups = [];
+        this.mapping = undefined;
+        this.info = undefined;
+        this.step = 1;
+        return;
+      }
       try {
         const info = await api.inspect(f);
         this.groups = [];
@@ -333,6 +402,16 @@ class Workspace implements OnDestroy {
     this.resetReport();
     this.make();
   }
+  private readonly cashSections = [
+    "indicators",
+    "statement",
+    "balances",
+    "payments",
+    "rates",
+    "timeline",
+    "returns",
+    "comparison",
+  ];
   readonly allSections = [
     "actors",
     "npv",
@@ -345,6 +424,7 @@ class Workspace implements OnDestroy {
     "assumptions",
     "activities",
     "inputs",
+    ...this.cashSections,
   ];
   buildLayout() {
     this.resetReport();
@@ -352,7 +432,7 @@ class Workspace implements OnDestroy {
     if (!this.order.length) {
       this.order = [
         this.info?.sections.find((k) =>
-          ["npv", "metrics", "period"].includes(k),
+          ["npv", "metrics", "period", "indicators", "statement"].includes(k),
         ) ?? "actors",
       ];
     }
@@ -396,10 +476,12 @@ class Workspace implements OnDestroy {
     this.resetReport();
     if (this.selected.has(id)) this.selected.delete(id);
     else this.selected.add(id);
+    this.keepFocusSelected();
   }
   selectAll() {
     this.resetReport();
     this.selected = new Set(this.info?.actors.map((a) => a.id) ?? []);
+    this.keepFocusSelected();
   }
   setLocale(value: string) {
     this.resetReport();
@@ -421,6 +503,7 @@ class Workspace implements OnDestroy {
         [...this.selected],
         this.locale,
         this.mapping,
+        { entry: this.entry, focus: this.focus, rate: this.rate },
       );
       this.pdfUrl = URL.createObjectURL(await api.reportPdf(ready.id));
       this.frame = this.sanitizer.bypassSecurityTrustResourceUrl(

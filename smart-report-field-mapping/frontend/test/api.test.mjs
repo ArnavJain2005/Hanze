@@ -21,3 +21,13 @@ test("preview and download are siblings under a validated receipt ID", () => {
   assert.equal(reportUrl(id, "pdf"), "/api/reports/" + id + "/pdf");
   assert.throws(() => reportUrl("incorrect/id", "html"));
 });
+test("the chosen result, participant and rate travel with the request", () => {
+  const f = new File([], "results.zip");
+  const view = { entry: "a/one.json", focus: "actor-1", rate: "0.05" };
+  const form = reportForm(f, f, ["actor-1"], "en-GB", undefined, view);
+  assert.equal(form.get("entry"), "a/one.json");
+  assert.equal(form.get("focus"), "actor-1");
+  assert.equal(form.get("rate"), "0.05");
+  const plain = reportForm(f, f, ["actor-1"], "en-GB", undefined, { rate: "" });
+  for (const key of ["entry", "focus", "rate"]) assert.equal(plain.has(key), false);
+});

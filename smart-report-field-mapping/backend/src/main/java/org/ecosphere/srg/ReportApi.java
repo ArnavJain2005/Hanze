@@ -22,7 +22,8 @@ final class ReportApi {
       List<MeasureOption> measures,
       List<Participant> actors,
       List<String> notes,
-      JsonNode mapping) {}
+      JsonNode mapping,
+      List<CashView> cashViews) {}
 
   record MeasureOption(String key, String label) {}
 
@@ -59,11 +60,18 @@ final class ReportApi {
     return new RecordDiscovery(inputs.json(bytes(model, modelLimit))).describe();
   }
 
+  @PostMapping(path = "/catalogue", consumes = "multipart/form-data")
+  List<ResultArchive.Listing> catalogue(@RequestParam MultipartFile model) throws IOException {
+    return ResultArchive.read(bytes(model, modelLimit), inputs).listing();
+  }
+
   @PostMapping(path = "/inspect", consumes = "multipart/form-data")
   Inspection inspect(
-      @RequestParam MultipartFile model, @RequestParam(required = false) String mapping)
+      @RequestParam MultipartFile model,
+      @RequestParam(required = false) String mapping,
+      @RequestParam(required = false) String entry)
       throws IOException {
-    var loaded = inputs.loaded(bytes(model, modelLimit), mapping);
+    var loaded = inputs.loaded(bytes(model, modelLimit), mapping, entry);
     var m = loaded.adapter();
     var view = m.project(m.selection(null));
     var options = new LinkedHashMap<String, MeasureOption>();
@@ -79,8 +87,9 @@ final class ReportApi {
         view.blocks().keySet().stream().sorted().toList(),
         List.copyOf(options.values()),
         m.actors().stream().map(a -> new Participant(a.id(), a.name(), a.role())).toList(),
-        plan == null ? List.of() : plan.notes(),
-        plan == null ? null : plan.mapping(inputs.mapper));
+        plan == null ? m.notes() : plan.notes(),
+        plan == null ? null : plan.mapping(inputs.mapper),
+        m.cashViews());
   }
 
   @PostMapping(path = "/reports", consumes = "multipart/form-data")
@@ -89,19 +98,24 @@ final class ReportApi {
       @RequestParam MultipartFile template,
       @RequestParam(required = false) String actors,
       @RequestParam(required = false) String mapping,
+      @RequestParam(required = false) String entry,
+      @RequestParam(required = false) String focus,
+      @RequestParam(required = false) String rate,
       @RequestParam(defaultValue = "en-GB") String locale)
       throws IOException {
     if (!capacity.tryAcquire())
       throw new Problem(429, "BUSY", "Two reports are already generating. Try again shortly.");
     try {
-      var m = inputs.model(bytes(model, modelLimit), mapping);
+      var m =
+          inputs.loaded(bytes(model, modelLimit), mapping, entry).adapter().choose(focus, rate);
+      String source = entry == null || entry.isBlank() ? model.getOriginalFilename() : entry;
       var selected = m.selection(actorIds(actors));
       var html =
           renderer.render(
               m.project(selected),
               Inputs.utf8(bytes(template, templateLimit)),
               locale,
-              selected.size() == m.actors().size() ? model.getOriginalFilename() : "Uploaded JSON");
+              selected.size() == m.actors().size() ? source : "Uploaded JSON");
       m.checkDisclosure(selected, html);
       var data = pdf.convert(html);
       return store.save(html.getBytes(StandardCharsets.UTF_8), data);

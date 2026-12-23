@@ -19,6 +19,10 @@ Every generated report automatically includes a **Visualizations** section right
    - **Horizontal diverging bar chart** for cross-participant `npv` comparisons, single-period mapped/series participant comparisons, or a single participant's multi-measure breakdown (same unit).
 3. **Relevance gate**: If a report contains only a single scalar value or non-comparable mixed units, no chart is forced—only the simple e3value diagram is shown.
 
+## Cash flow charts
+
+Ecosphere cash flow results bring five charts of their own: running balance, results per period, NPV by interest rate, variant timeline and evaluation comparison. Each one appears only when its section is in the report. See [CASH-FLOW.md](CASH-FLOW.md).
+
 ## 3. Security, determinism, and PDF compatibility
 
 All diagrams and charts are rendered deterministically in Java2D using the bundled `DejaVuSans` fonts and embedded as `data:image/png;base64,...` images. This keeps the strict `Content-Security-Policy` (`default-src 'none'; img-src data:;`) and `PdfWorker` external resource whitelist intact while producing identical visuals in both the browser preview and the downloaded A4 PDF.

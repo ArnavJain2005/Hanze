@@ -1,6 +1,6 @@
 # Pick a test file
 
-The eight data examples use mock results. On the first screen choose a data JSON. Files ending in **.mapping.json** belong in the **Load saved mapping** picker after the data file has been opened. Choose **Build a layout** or upload a compatible .srg.
+All data examples use mock results. For cash flow charts, choose **cash-flow-results.zip**, open one of its five results and choose **Make my report now**. **cash-flow-ledger.json** is one of those results on its own. On the first screen choose a data JSON. Files ending in **.mapping.json** belong in the **Load saved mapping** picker after the data file has been opened. Choose **Build a layout** or upload a compatible .srg.
 
 | JSON file | Template to upload | What to look for |
 |---|---|---|

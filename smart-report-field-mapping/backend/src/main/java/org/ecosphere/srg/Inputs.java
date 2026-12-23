@@ -6,6 +6,8 @@ import com.fasterxml.jackson.databind.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import static org.ecosphere.srg.Problem.require;
+
 import java.math.BigDecimal;
 import java.nio.*;
 import java.nio.charset.*;
@@ -72,7 +74,20 @@ final class Inputs {
     }
 
     Loaded loaded(byte[] bytes, String mapping) {
+        return loaded(bytes, mapping, null);
+    }
+
+    /** A ZIP holds several results: entry names the one to report, the others allow comparison. */
+    Loaded loaded(byte[] bytes, String mapping, String entry) {
+        if (ResultArchive.isZip(bytes))
+            return new Loaded(ResultArchive.read(bytes, this).adapter(entry, this), null);
+        require(entry == null || entry.isBlank(), "Choose a result only when you upload a ZIP.");
         var n = json(bytes);
+        if (n.path("reporting").isObject()) return new Loaded(new ReportingAdapter(n), null);
+        require(
+                !(n.path("reports").isArray() && n.has("reportVersion")),
+                "This is only the list of results. Upload the whole ZIP, or one of the files it"
+                        + " names.");
         if ("srg-series/1".equals(n.path("schema").textValue()))
             return new Loaded(new SeriesAdapter(n), null);
         if ("srg-mock-e3value/0.1".equals(n.path("schema").textValue()))

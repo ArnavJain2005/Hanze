@@ -1,5 +1,7 @@
 # Verification record
 
+**23 December 2026, cash flow version:** 117 Java tests, 11 frontend tests and both browser checks passed on Linux with Java 21. The record below describes the earlier version.
+
 The packaged app was run as a local Java 21 process on Linux. The Angular build and Java build used the supplied project files, the npm lockfile and a clean Maven package. Tests reached the normal multipart endpoints and the browser's actual Download PDF control.
 
 | Check | Observed result |

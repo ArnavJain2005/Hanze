@@ -6,12 +6,30 @@ export interface Participant {
 }
 export interface Inspection {
   name: string;
-  profile: "vpp" | "hvac" | "series" | "mapped";
+  profile: "vpp" | "hvac" | "series" | "mapped" | "reporting";
   sections: string[];
   measures: { key: string; label: string }[];
   actors: Participant[];
   notes?: string[];
   mapping?: Mapping;
+  cashViews?: CashView[];
+}
+/** Interest rates one participant can be shown at. An empty key means the own rate. */
+export interface CashView {
+  actorId: string;
+  rates: { key: string; label: string }[];
+}
+/** One result inside an uploaded ZIP. */
+export interface Listing {
+  entry: string;
+  label: string;
+  kind: string;
+}
+/** Which result, participant and interest rate the report shows. */
+export interface ViewChoice {
+  entry?: string;
+  focus?: string;
+  rate?: string;
 }
 export interface Receipt {
   id: string;
@@ -47,13 +65,22 @@ export async function fields(file: File): Promise<Group[]> {
   form.append("model", file);
   return (await checked("/api/fields", { method: "POST", body: form })).json();
 }
+export async function catalogue(file: File): Promise<Listing[]> {
+  const form = new FormData();
+  form.append("model", file);
+  return (
+    await checked("/api/catalogue", { method: "POST", body: form })
+  ).json();
+}
 export async function inspect(
   file: File,
   mapping?: Mapping,
+  entry?: string,
 ): Promise<Inspection> {
   const form = new FormData();
   form.append("model", file);
   if (mapping) form.append("mapping", JSON.stringify(mapping));
+  if (entry) form.append("entry", entry);
   return (await checked("/api/inspect", { method: "POST", body: form })).json();
 }
 export function reportForm(
@@ -62,6 +89,7 @@ export function reportForm(
   actors: string[],
   locale: string,
   mapping?: Mapping,
+  view: ViewChoice = {},
 ): FormData {
   const form = new FormData();
   form.append("model", model);
@@ -69,6 +97,9 @@ export function reportForm(
   form.append("actors", JSON.stringify(actors));
   form.append("locale", locale);
   if (mapping) form.append("mapping", JSON.stringify(mapping));
+  if (view.entry) form.append("entry", view.entry);
+  if (view.focus) form.append("focus", view.focus);
+  if (view.rate) form.append("rate", view.rate);
   return form;
 }
 export async function generate(
@@ -77,11 +108,12 @@ export async function generate(
   actors: string[],
   locale: string,
   mapping?: Mapping,
+  view: ViewChoice = {},
 ): Promise<Receipt> {
   return (
     await checked("/api/reports", {
       method: "POST",
-      body: reportForm(model, template, actors, locale, mapping),
+      body: reportForm(model, template, actors, locale, mapping, view),
     })
   ).json();
 }

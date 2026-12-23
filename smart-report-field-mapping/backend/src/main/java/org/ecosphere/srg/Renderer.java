@@ -149,7 +149,7 @@ final class Renderer {
                   c.formula(),
                   c.input(),
                   c.unit(),
-                  c.pointer());
+                  shared(c.pointer()));
           var entry =
               sources.computeIfAbsent(
                   key,
@@ -171,11 +171,12 @@ final class Renderer {
                           k.unit,
                           "pointer",
                           k.pointer));
-          var number = c.fractionalPercent() ? c.value().movePointRight(2) : c.value();
           values.add(
               Map.of(
                   "source",
                   entry,
+                  "pointer",
+                  c.pointer(),
                   "raw",
                   c.raw(),
                   "ref",
@@ -183,7 +184,7 @@ final class Renderer {
                   "period",
                   c.period(),
                   "text",
-                  format.format(number),
+                  text(c, format),
                   "input",
                   c.input(),
                   "element",
@@ -212,6 +213,23 @@ final class Renderer {
               chart && start == 0));
     }
     return parts;
+  }
+
+  /** One source line covers a whole list, such as all payments; the card keeps the exact row. */
+  private static String shared(String pointer) {
+    return pointer.contains("/reporting/")
+        ? pointer.replaceAll("/(events|balances|periods|alternatives)/[0-9]+", "/$1/*")
+        : pointer;
+  }
+
+  static String text(Cell c, DecimalFormat format) {
+    if (c.value() == null) return c.raw();
+    var number = c.fractionalPercent() ? c.value().movePointRight(2) : c.value();
+    if (c.decimals() == Cell.AUTO) return format.format(number);
+    var fixed = (DecimalFormat) format.clone();
+    fixed.setMinimumFractionDigits(c.decimals());
+    fixed.setMaximumFractionDigits(c.decimals());
+    return fixed.format(number);
   }
 
   static String escape(String s) {

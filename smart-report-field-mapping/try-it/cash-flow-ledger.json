@@ -1,0 +1,1984 @@
+{
+ "reporting": {
+  "reportVersion": "1.1",
+  "currency": "EUR",
+  "rateUnit": "effective annual decimal",
+  "dayCount": "ACT_365_FIXED",
+  "mock": true,
+  "evaluation": "Cargo bike purchase",
+  "path": null,
+  "markets": [],
+  "periods": [],
+  "actors": [
+   {
+    "actorId": "act-workshop",
+    "name": "Repair workshop",
+    "role": "actor",
+    "activePeriods": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "valuationDate": "2027-01-01",
+    "rateSource": "INTEREST",
+    "appliedAnnualRate": 0.05,
+    "base": {
+     "rate": 0.05,
+     "events": [
+      {
+       "kind": "initialInvestment",
+       "amount": -5000,
+       "period": 0,
+       "discountFactor": 1.0,
+       "presentValue": -5000.0,
+       "date": "2027-01-01",
+       "elapsedDays": 0,
+       "cumulativeNominal": -5000.0,
+       "cumulativePV": -5000.0,
+       "gap": 0.0
+      },
+      {
+       "kind": "operating",
+       "amount": 1000,
+       "period": 1,
+       "discountFactor": 0.9523809523809523,
+       "presentValue": 952.38095238,
+       "date": "2028-01-01",
+       "elapsedDays": 365,
+       "cumulativeNominal": -4000.0,
+       "cumulativePV": -4047.61904762,
+       "gap": 47.61904762
+      },
+      {
+       "kind": "operating",
+       "amount": 1000,
+       "period": 2,
+       "discountFactor": 0.9069082424045399,
+       "presentValue": 906.9082424,
+       "date": "2029-01-01",
+       "elapsedDays": 731,
+       "cumulativeNominal": -3000.0,
+       "cumulativePV": -3140.71080521,
+       "gap": 140.71080521
+      },
+      {
+       "kind": "operating",
+       "amount": 1000,
+       "period": 3,
+       "discountFactor": 0.8637221356233714,
+       "presentValue": 863.72213562,
+       "date": "2030-01-01",
+       "elapsedDays": 1096,
+       "cumulativeNominal": -2000.0,
+       "cumulativePV": -2276.98866959,
+       "gap": 276.98866959
+      },
+      {
+       "kind": "operating",
+       "amount": 1000,
+       "period": 4,
+       "discountFactor": 0.8225925101174965,
+       "presentValue": 822.59251012,
+       "date": "2031-01-01",
+       "elapsedDays": 1461,
+       "cumulativeNominal": -1000.0,
+       "cumulativePV": -1454.39615947,
+       "gap": 454.39615947
+      },
+      {
+       "kind": "operating",
+       "amount": 1000,
+       "period": 5,
+       "discountFactor": 0.7834214382071395,
+       "presentValue": 783.42143821,
+       "date": "2032-01-01",
+       "elapsedDays": 1826,
+       "cumulativeNominal": 0.0,
+       "cumulativePV": -670.97472127,
+       "gap": 670.97472127
+      },
+      {
+       "kind": "operating",
+       "amount": 1000,
+       "period": 6,
+       "discountFactor": 0.7460159275657974,
+       "presentValue": 746.01592757,
+       "date": "2033-01-01",
+       "elapsedDays": 2192,
+       "cumulativeNominal": 1000.0,
+       "cumulativePV": 75.0412063,
+       "gap": 924.9587937
+      },
+      {
+       "kind": "operating",
+       "amount": 1000,
+       "period": 7,
+       "discountFactor": 0.7104913595864737,
+       "presentValue": 710.49135959,
+       "date": "2034-01-01",
+       "elapsedDays": 2557,
+       "cumulativeNominal": 2000.0,
+       "cumulativePV": 785.53256589,
+       "gap": 1214.46743411
+      }
+     ],
+     "balances": [
+      {
+       "date": "2027-01-01",
+       "elapsedDays": 0,
+       "cumulativeNominal": -5000.0,
+       "cumulativePV": -5000.0,
+       "gap": 0.0
+      },
+      {
+       "date": "2028-01-01",
+       "elapsedDays": 365,
+       "cumulativeNominal": -4000.0,
+       "cumulativePV": -4047.61904762,
+       "gap": 47.61904762
+      },
+      {
+       "date": "2029-01-01",
+       "elapsedDays": 731,
+       "cumulativeNominal": -3000.0,
+       "cumulativePV": -3140.71080521,
+       "gap": 140.71080521
+      },
+      {
+       "date": "2030-01-01",
+       "elapsedDays": 1096,
+       "cumulativeNominal": -2000.0,
+       "cumulativePV": -2276.98866959,
+       "gap": 276.98866959
+      },
+      {
+       "date": "2031-01-01",
+       "elapsedDays": 1461,
+       "cumulativeNominal": -1000.0,
+       "cumulativePV": -1454.39615947,
+       "gap": 454.39615947
+      },
+      {
+       "date": "2032-01-01",
+       "elapsedDays": 1826,
+       "cumulativeNominal": 0.0,
+       "cumulativePV": -670.97472127,
+       "gap": 670.97472127
+      },
+      {
+       "date": "2033-01-01",
+       "elapsedDays": 2192,
+       "cumulativeNominal": 1000.0,
+       "cumulativePV": 75.0412063,
+       "gap": 924.9587937
+      },
+      {
+       "date": "2034-01-01",
+       "elapsedDays": 2557,
+       "cumulativeNominal": 2000.0,
+       "cumulativePV": 785.53256589,
+       "gap": 1214.46743411
+      }
+     ],
+     "indicators": {
+      "totalInvestment": 5000,
+      "netCashFlow": 2000.0,
+      "npv": 785.53256589,
+      "irr": 0.09188623770922431,
+      "irrStatus": "UNIQUE",
+      "roi": 0.4,
+      "profitabilityIndex": 1.157106513177154,
+      "capitalRatioStatus": "AVAILABLE",
+      "maximumFunding": 5000.0,
+      "payback": {
+       "status": "AVAILABLE",
+       "date": "2032-01-01",
+       "days": 1826
+      },
+      "discountedPayback": {
+       "status": "AVAILABLE",
+       "date": "2033-01-01",
+       "days": 2192
+      }
+     },
+     "npvProfile": [
+      {
+       "rate": 0.0,
+       "npv": 2000.0
+      },
+      {
+       "rate": 0.02,
+       "npv": 1471.59773821
+      },
+      {
+       "rate": 0.04,
+       "npv": 1001.34652354
+      },
+      {
+       "rate": 0.06,
+       "npv": 581.42226881
+      },
+      {
+       "rate": 0.08,
+       "npv": 205.21179152
+      },
+      {
+       "rate": 0.09188623770922431,
+       "npv": 0.0
+      },
+      {
+       "rate": 0.1,
+       "npv": -132.89620716
+      },
+      {
+       "rate": 0.12,
+       "npv": -437.68067484
+      },
+      {
+       "rate": 0.14,
+       "npv": -713.22631167
+      },
+      {
+       "rate": 0.16,
+       "npv": -963.0365449
+      },
+      {
+       "rate": 0.18,
+       "npv": -1190.12632184
+      },
+      {
+       "rate": 0.2,
+       "npv": -1397.09862483
+      },
+      {
+       "rate": 0.22,
+       "npv": -1586.20780285
+      },
+      {
+       "rate": 0.24,
+       "npv": -1759.41218292
+      },
+      {
+       "rate": 0.26,
+       "npv": -1918.41793069
+      },
+      {
+       "rate": 0.28,
+       "npv": -2064.71574101
+      },
+      {
+       "rate": 0.3,
+       "npv": -2199.61163251
+      },
+      {
+       "rate": 0.32,
+       "npv": -2324.25287655
+      },
+      {
+       "rate": 0.34,
+       "npv": -2439.64989758
+      },
+      {
+       "rate": 0.36,
+       "npv": -2546.6948266
+      },
+      {
+       "rate": 0.38,
+       "npv": -2646.17726534
+      },
+      {
+       "rate": 0.4,
+       "npv": -2738.7977186
+      },
+      {
+       "rate": 0.42,
+       "npv": -2825.17907133
+      },
+      {
+       "rate": 0.44,
+       "npv": -2905.87642147
+      },
+      {
+       "rate": 0.46,
+       "npv": -2981.3855259
+      },
+      {
+       "rate": 0.48,
+       "npv": -3052.15007378
+      },
+      {
+       "rate": 0.5,
+       "npv": -3118.56796535
+      },
+      {
+       "rate": 0.52,
+       "npv": -3180.99674523
+      },
+      {
+       "rate": 0.54,
+       "npv": -3239.75831519
+      },
+      {
+       "rate": 0.56,
+       "npv": -3295.14303109
+      },
+      {
+       "rate": 0.58,
+       "npv": -3347.41327239
+      },
+      {
+       "rate": 0.6,
+       "npv": -3396.80655896
+      },
+      {
+       "rate": 0.62,
+       "npv": -3443.53827816
+      },
+      {
+       "rate": 0.64,
+       "npv": -3487.80407595
+      },
+      {
+       "rate": 0.66,
+       "npv": -3529.78195753
+      },
+      {
+       "rate": 0.68,
+       "npv": -3569.6341365
+      },
+      {
+       "rate": 0.7,
+       "npv": -3607.50866557
+      },
+      {
+       "rate": 0.72,
+       "npv": -3643.54087749
+      },
+      {
+       "rate": 0.74,
+       "npv": -3677.85466046
+      },
+      {
+       "rate": 0.76,
+       "npv": -3710.56358915
+      },
+      {
+       "rate": 0.78,
+       "npv": -3741.77192923
+      },
+      {
+       "rate": 0.8,
+       "npv": -3771.57553126
+      },
+      {
+       "rate": 0.82,
+       "npv": -3800.06262732
+      },
+      {
+       "rate": 0.84,
+       "npv": -3827.31454215
+      },
+      {
+       "rate": 0.86,
+       "npv": -3853.40632896
+      },
+      {
+       "rate": 0.88,
+       "npv": -3878.40733873
+      },
+      {
+       "rate": 0.9,
+       "npv": -3902.38173084
+      },
+      {
+       "rate": 0.92,
+       "npv": -3925.38893159
+      },
+      {
+       "rate": 0.94,
+       "npv": -3947.48404667
+      },
+      {
+       "rate": 0.96,
+       "npv": -3968.71823264
+      },
+      {
+       "rate": 0.98,
+       "npv": -3989.13903195
+      },
+      {
+       "rate": 1.0,
+       "npv": -4008.79067555
+      }
+     ]
+    },
+    "alternatives": [
+     {
+      "rate": 0,
+      "events": [
+       {
+        "kind": "initialInvestment",
+        "amount": -5000,
+        "period": 0,
+        "discountFactor": 1.0,
+        "presentValue": -5000.0,
+        "date": "2027-01-01",
+        "elapsedDays": 0,
+        "cumulativeNominal": -5000.0,
+        "cumulativePV": -5000.0,
+        "gap": 0.0
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 1,
+        "discountFactor": 1.0,
+        "presentValue": 1000.0,
+        "date": "2028-01-01",
+        "elapsedDays": 365,
+        "cumulativeNominal": -4000.0,
+        "cumulativePV": -4000.0,
+        "gap": 0.0
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 2,
+        "discountFactor": 1.0,
+        "presentValue": 1000.0,
+        "date": "2029-01-01",
+        "elapsedDays": 731,
+        "cumulativeNominal": -3000.0,
+        "cumulativePV": -3000.0,
+        "gap": 0.0
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 3,
+        "discountFactor": 1.0,
+        "presentValue": 1000.0,
+        "date": "2030-01-01",
+        "elapsedDays": 1096,
+        "cumulativeNominal": -2000.0,
+        "cumulativePV": -2000.0,
+        "gap": 0.0
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 4,
+        "discountFactor": 1.0,
+        "presentValue": 1000.0,
+        "date": "2031-01-01",
+        "elapsedDays": 1461,
+        "cumulativeNominal": -1000.0,
+        "cumulativePV": -1000.0,
+        "gap": 0.0
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 5,
+        "discountFactor": 1.0,
+        "presentValue": 1000.0,
+        "date": "2032-01-01",
+        "elapsedDays": 1826,
+        "cumulativeNominal": 0.0,
+        "cumulativePV": 0.0,
+        "gap": 0.0
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 6,
+        "discountFactor": 1.0,
+        "presentValue": 1000.0,
+        "date": "2033-01-01",
+        "elapsedDays": 2192,
+        "cumulativeNominal": 1000.0,
+        "cumulativePV": 1000.0,
+        "gap": 0.0
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 7,
+        "discountFactor": 1.0,
+        "presentValue": 1000.0,
+        "date": "2034-01-01",
+        "elapsedDays": 2557,
+        "cumulativeNominal": 2000.0,
+        "cumulativePV": 2000.0,
+        "gap": 0.0
+       }
+      ],
+      "balances": [
+       {
+        "date": "2027-01-01",
+        "elapsedDays": 0,
+        "cumulativeNominal": -5000.0,
+        "cumulativePV": -5000.0,
+        "gap": 0.0
+       },
+       {
+        "date": "2028-01-01",
+        "elapsedDays": 365,
+        "cumulativeNominal": -4000.0,
+        "cumulativePV": -4000.0,
+        "gap": 0.0
+       },
+       {
+        "date": "2029-01-01",
+        "elapsedDays": 731,
+        "cumulativeNominal": -3000.0,
+        "cumulativePV": -3000.0,
+        "gap": 0.0
+       },
+       {
+        "date": "2030-01-01",
+        "elapsedDays": 1096,
+        "cumulativeNominal": -2000.0,
+        "cumulativePV": -2000.0,
+        "gap": 0.0
+       },
+       {
+        "date": "2031-01-01",
+        "elapsedDays": 1461,
+        "cumulativeNominal": -1000.0,
+        "cumulativePV": -1000.0,
+        "gap": 0.0
+       },
+       {
+        "date": "2032-01-01",
+        "elapsedDays": 1826,
+        "cumulativeNominal": 0.0,
+        "cumulativePV": 0.0,
+        "gap": 0.0
+       },
+       {
+        "date": "2033-01-01",
+        "elapsedDays": 2192,
+        "cumulativeNominal": 1000.0,
+        "cumulativePV": 1000.0,
+        "gap": 0.0
+       },
+       {
+        "date": "2034-01-01",
+        "elapsedDays": 2557,
+        "cumulativeNominal": 2000.0,
+        "cumulativePV": 2000.0,
+        "gap": 0.0
+       }
+      ],
+      "indicators": {
+       "totalInvestment": 5000,
+       "netCashFlow": 2000.0,
+       "npv": 2000.0,
+       "irr": 0.09188623770922431,
+       "irrStatus": "UNIQUE",
+       "roi": 0.4,
+       "profitabilityIndex": 1.4,
+       "capitalRatioStatus": "AVAILABLE",
+       "maximumFunding": 5000.0,
+       "payback": {
+        "status": "AVAILABLE",
+        "date": "2032-01-01",
+        "days": 1826
+       },
+       "discountedPayback": {
+        "status": "AVAILABLE",
+        "date": "2032-01-01",
+        "days": 1826
+       }
+      },
+      "npvProfile": [
+       {
+        "rate": 0.0,
+        "npv": 2000.0
+       },
+       {
+        "rate": 0.02,
+        "npv": 1471.59773821
+       },
+       {
+        "rate": 0.04,
+        "npv": 1001.34652354
+       },
+       {
+        "rate": 0.06,
+        "npv": 581.42226881
+       },
+       {
+        "rate": 0.08,
+        "npv": 205.21179152
+       },
+       {
+        "rate": 0.09188623770922431,
+        "npv": 0.0
+       },
+       {
+        "rate": 0.1,
+        "npv": -132.89620716
+       },
+       {
+        "rate": 0.12,
+        "npv": -437.68067484
+       },
+       {
+        "rate": 0.14,
+        "npv": -713.22631167
+       },
+       {
+        "rate": 0.16,
+        "npv": -963.0365449
+       },
+       {
+        "rate": 0.18,
+        "npv": -1190.12632184
+       },
+       {
+        "rate": 0.2,
+        "npv": -1397.09862483
+       },
+       {
+        "rate": 0.22,
+        "npv": -1586.20780285
+       },
+       {
+        "rate": 0.24,
+        "npv": -1759.41218292
+       },
+       {
+        "rate": 0.26,
+        "npv": -1918.41793069
+       },
+       {
+        "rate": 0.28,
+        "npv": -2064.71574101
+       },
+       {
+        "rate": 0.3,
+        "npv": -2199.61163251
+       },
+       {
+        "rate": 0.32,
+        "npv": -2324.25287655
+       },
+       {
+        "rate": 0.34,
+        "npv": -2439.64989758
+       },
+       {
+        "rate": 0.36,
+        "npv": -2546.6948266
+       },
+       {
+        "rate": 0.38,
+        "npv": -2646.17726534
+       },
+       {
+        "rate": 0.4,
+        "npv": -2738.7977186
+       },
+       {
+        "rate": 0.42,
+        "npv": -2825.17907133
+       },
+       {
+        "rate": 0.44,
+        "npv": -2905.87642147
+       },
+       {
+        "rate": 0.46,
+        "npv": -2981.3855259
+       },
+       {
+        "rate": 0.48,
+        "npv": -3052.15007378
+       },
+       {
+        "rate": 0.5,
+        "npv": -3118.56796535
+       },
+       {
+        "rate": 0.52,
+        "npv": -3180.99674523
+       },
+       {
+        "rate": 0.54,
+        "npv": -3239.75831519
+       },
+       {
+        "rate": 0.56,
+        "npv": -3295.14303109
+       },
+       {
+        "rate": 0.58,
+        "npv": -3347.41327239
+       },
+       {
+        "rate": 0.6,
+        "npv": -3396.80655896
+       },
+       {
+        "rate": 0.62,
+        "npv": -3443.53827816
+       },
+       {
+        "rate": 0.64,
+        "npv": -3487.80407595
+       },
+       {
+        "rate": 0.66,
+        "npv": -3529.78195753
+       },
+       {
+        "rate": 0.68,
+        "npv": -3569.6341365
+       },
+       {
+        "rate": 0.7,
+        "npv": -3607.50866557
+       },
+       {
+        "rate": 0.72,
+        "npv": -3643.54087749
+       },
+       {
+        "rate": 0.74,
+        "npv": -3677.85466046
+       },
+       {
+        "rate": 0.76,
+        "npv": -3710.56358915
+       },
+       {
+        "rate": 0.78,
+        "npv": -3741.77192923
+       },
+       {
+        "rate": 0.8,
+        "npv": -3771.57553126
+       },
+       {
+        "rate": 0.82,
+        "npv": -3800.06262732
+       },
+       {
+        "rate": 0.84,
+        "npv": -3827.31454215
+       },
+       {
+        "rate": 0.86,
+        "npv": -3853.40632896
+       },
+       {
+        "rate": 0.88,
+        "npv": -3878.40733873
+       },
+       {
+        "rate": 0.9,
+        "npv": -3902.38173084
+       },
+       {
+        "rate": 0.92,
+        "npv": -3925.38893159
+       },
+       {
+        "rate": 0.94,
+        "npv": -3947.48404667
+       },
+       {
+        "rate": 0.96,
+        "npv": -3968.71823264
+       },
+       {
+        "rate": 0.98,
+        "npv": -3989.13903195
+       },
+       {
+        "rate": 1.0,
+        "npv": -4008.79067555
+       }
+      ]
+     },
+     {
+      "rate": 0.04,
+      "events": [
+       {
+        "kind": "initialInvestment",
+        "amount": -5000,
+        "period": 0,
+        "discountFactor": 1.0,
+        "presentValue": -5000.0,
+        "date": "2027-01-01",
+        "elapsedDays": 0,
+        "cumulativeNominal": -5000.0,
+        "cumulativePV": -5000.0,
+        "gap": 0.0
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 1,
+        "discountFactor": 0.9615384615384615,
+        "presentValue": 961.53846154,
+        "date": "2028-01-01",
+        "elapsedDays": 365,
+        "cumulativeNominal": -4000.0,
+        "cumulativePV": -4038.46153846,
+        "gap": 38.46153846
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 2,
+        "discountFactor": 0.9244568710838905,
+        "presentValue": 924.45687108,
+        "date": "2029-01-01",
+        "elapsedDays": 731,
+        "cumulativeNominal": -3000.0,
+        "cumulativePV": -3114.00466738,
+        "gap": 114.00466738
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 3,
+        "discountFactor": 0.888900837580664,
+        "presentValue": 888.90083758,
+        "date": "2030-01-01",
+        "elapsedDays": 1096,
+        "cumulativeNominal": -2000.0,
+        "cumulativePV": -2225.1038298,
+        "gap": 225.1038298
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 4,
+        "discountFactor": 0.8547123438275616,
+        "presentValue": 854.71234383,
+        "date": "2031-01-01",
+        "elapsedDays": 1461,
+        "cumulativeNominal": -1000.0,
+        "cumulativePV": -1370.39148597,
+        "gap": 370.39148597
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 5,
+        "discountFactor": 0.8218387921418859,
+        "presentValue": 821.83879214,
+        "date": "2032-01-01",
+        "elapsedDays": 1826,
+        "cumulativeNominal": 0.0,
+        "cumulativePV": -548.55269383,
+        "gap": 548.55269383
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 6,
+        "discountFactor": 0.7901446990516059,
+        "presentValue": 790.14469905,
+        "date": "2033-01-01",
+        "elapsedDays": 2192,
+        "cumulativeNominal": 1000.0,
+        "cumulativePV": 241.59200522,
+        "gap": 758.40799478
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 7,
+        "discountFactor": 0.7597545183188519,
+        "presentValue": 759.75451832,
+        "date": "2034-01-01",
+        "elapsedDays": 2557,
+        "cumulativeNominal": 2000.0,
+        "cumulativePV": 1001.34652354,
+        "gap": 998.65347646
+       }
+      ],
+      "balances": [
+       {
+        "date": "2027-01-01",
+        "elapsedDays": 0,
+        "cumulativeNominal": -5000.0,
+        "cumulativePV": -5000.0,
+        "gap": 0.0
+       },
+       {
+        "date": "2028-01-01",
+        "elapsedDays": 365,
+        "cumulativeNominal": -4000.0,
+        "cumulativePV": -4038.46153846,
+        "gap": 38.46153846
+       },
+       {
+        "date": "2029-01-01",
+        "elapsedDays": 731,
+        "cumulativeNominal": -3000.0,
+        "cumulativePV": -3114.00466738,
+        "gap": 114.00466738
+       },
+       {
+        "date": "2030-01-01",
+        "elapsedDays": 1096,
+        "cumulativeNominal": -2000.0,
+        "cumulativePV": -2225.1038298,
+        "gap": 225.1038298
+       },
+       {
+        "date": "2031-01-01",
+        "elapsedDays": 1461,
+        "cumulativeNominal": -1000.0,
+        "cumulativePV": -1370.39148597,
+        "gap": 370.39148597
+       },
+       {
+        "date": "2032-01-01",
+        "elapsedDays": 1826,
+        "cumulativeNominal": 0.0,
+        "cumulativePV": -548.55269383,
+        "gap": 548.55269383
+       },
+       {
+        "date": "2033-01-01",
+        "elapsedDays": 2192,
+        "cumulativeNominal": 1000.0,
+        "cumulativePV": 241.59200522,
+        "gap": 758.40799478
+       },
+       {
+        "date": "2034-01-01",
+        "elapsedDays": 2557,
+        "cumulativeNominal": 2000.0,
+        "cumulativePV": 1001.34652354,
+        "gap": 998.65347646
+       }
+      ],
+      "indicators": {
+       "totalInvestment": 5000,
+       "netCashFlow": 2000.0,
+       "npv": 1001.34652354,
+       "irr": 0.09188623770922431,
+       "irrStatus": "UNIQUE",
+       "roi": 0.4,
+       "profitabilityIndex": 1.2002693047085842,
+       "capitalRatioStatus": "AVAILABLE",
+       "maximumFunding": 5000.0,
+       "payback": {
+        "status": "AVAILABLE",
+        "date": "2032-01-01",
+        "days": 1826
+       },
+       "discountedPayback": {
+        "status": "AVAILABLE",
+        "date": "2033-01-01",
+        "days": 2192
+       }
+      },
+      "npvProfile": [
+       {
+        "rate": 0.0,
+        "npv": 2000.0
+       },
+       {
+        "rate": 0.02,
+        "npv": 1471.59773821
+       },
+       {
+        "rate": 0.04,
+        "npv": 1001.34652354
+       },
+       {
+        "rate": 0.06,
+        "npv": 581.42226881
+       },
+       {
+        "rate": 0.08,
+        "npv": 205.21179152
+       },
+       {
+        "rate": 0.09188623770922431,
+        "npv": 0.0
+       },
+       {
+        "rate": 0.1,
+        "npv": -132.89620716
+       },
+       {
+        "rate": 0.12,
+        "npv": -437.68067484
+       },
+       {
+        "rate": 0.14,
+        "npv": -713.22631167
+       },
+       {
+        "rate": 0.16,
+        "npv": -963.0365449
+       },
+       {
+        "rate": 0.18,
+        "npv": -1190.12632184
+       },
+       {
+        "rate": 0.2,
+        "npv": -1397.09862483
+       },
+       {
+        "rate": 0.22,
+        "npv": -1586.20780285
+       },
+       {
+        "rate": 0.24,
+        "npv": -1759.41218292
+       },
+       {
+        "rate": 0.26,
+        "npv": -1918.41793069
+       },
+       {
+        "rate": 0.28,
+        "npv": -2064.71574101
+       },
+       {
+        "rate": 0.3,
+        "npv": -2199.61163251
+       },
+       {
+        "rate": 0.32,
+        "npv": -2324.25287655
+       },
+       {
+        "rate": 0.34,
+        "npv": -2439.64989758
+       },
+       {
+        "rate": 0.36,
+        "npv": -2546.6948266
+       },
+       {
+        "rate": 0.38,
+        "npv": -2646.17726534
+       },
+       {
+        "rate": 0.4,
+        "npv": -2738.7977186
+       },
+       {
+        "rate": 0.42,
+        "npv": -2825.17907133
+       },
+       {
+        "rate": 0.44,
+        "npv": -2905.87642147
+       },
+       {
+        "rate": 0.46,
+        "npv": -2981.3855259
+       },
+       {
+        "rate": 0.48,
+        "npv": -3052.15007378
+       },
+       {
+        "rate": 0.5,
+        "npv": -3118.56796535
+       },
+       {
+        "rate": 0.52,
+        "npv": -3180.99674523
+       },
+       {
+        "rate": 0.54,
+        "npv": -3239.75831519
+       },
+       {
+        "rate": 0.56,
+        "npv": -3295.14303109
+       },
+       {
+        "rate": 0.58,
+        "npv": -3347.41327239
+       },
+       {
+        "rate": 0.6,
+        "npv": -3396.80655896
+       },
+       {
+        "rate": 0.62,
+        "npv": -3443.53827816
+       },
+       {
+        "rate": 0.64,
+        "npv": -3487.80407595
+       },
+       {
+        "rate": 0.66,
+        "npv": -3529.78195753
+       },
+       {
+        "rate": 0.68,
+        "npv": -3569.6341365
+       },
+       {
+        "rate": 0.7,
+        "npv": -3607.50866557
+       },
+       {
+        "rate": 0.72,
+        "npv": -3643.54087749
+       },
+       {
+        "rate": 0.74,
+        "npv": -3677.85466046
+       },
+       {
+        "rate": 0.76,
+        "npv": -3710.56358915
+       },
+       {
+        "rate": 0.78,
+        "npv": -3741.77192923
+       },
+       {
+        "rate": 0.8,
+        "npv": -3771.57553126
+       },
+       {
+        "rate": 0.82,
+        "npv": -3800.06262732
+       },
+       {
+        "rate": 0.84,
+        "npv": -3827.31454215
+       },
+       {
+        "rate": 0.86,
+        "npv": -3853.40632896
+       },
+       {
+        "rate": 0.88,
+        "npv": -3878.40733873
+       },
+       {
+        "rate": 0.9,
+        "npv": -3902.38173084
+       },
+       {
+        "rate": 0.92,
+        "npv": -3925.38893159
+       },
+       {
+        "rate": 0.94,
+        "npv": -3947.48404667
+       },
+       {
+        "rate": 0.96,
+        "npv": -3968.71823264
+       },
+       {
+        "rate": 0.98,
+        "npv": -3989.13903195
+       },
+       {
+        "rate": 1.0,
+        "npv": -4008.79067555
+       }
+      ]
+     },
+     {
+      "rate": 0.06,
+      "events": [
+       {
+        "kind": "initialInvestment",
+        "amount": -5000,
+        "period": 0,
+        "discountFactor": 1.0,
+        "presentValue": -5000.0,
+        "date": "2027-01-01",
+        "elapsedDays": 0,
+        "cumulativeNominal": -5000.0,
+        "cumulativePV": -5000.0,
+        "gap": 0.0
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 1,
+        "discountFactor": 0.9433962264150942,
+        "presentValue": 943.39622642,
+        "date": "2028-01-01",
+        "elapsedDays": 365,
+        "cumulativeNominal": -4000.0,
+        "cumulativePV": -4056.60377358,
+        "gap": 56.60377358
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 2,
+        "discountFactor": 0.8898543715715077,
+        "presentValue": 889.85437157,
+        "date": "2029-01-01",
+        "elapsedDays": 731,
+        "cumulativeNominal": -3000.0,
+        "cumulativePV": -3166.74940201,
+        "gap": 166.74940201
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 3,
+        "discountFactor": 0.8394852561995356,
+        "presentValue": 839.4852562,
+        "date": "2030-01-01",
+        "elapsedDays": 1096,
+        "cumulativeNominal": -2000.0,
+        "cumulativePV": -2327.26414581,
+        "gap": 327.26414581
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 4,
+        "discountFactor": 0.7919672228297505,
+        "presentValue": 791.96722283,
+        "date": "2031-01-01",
+        "elapsedDays": 1461,
+        "cumulativeNominal": -1000.0,
+        "cumulativePV": -1535.29692298,
+        "gap": 535.29692298
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 5,
+        "discountFactor": 0.7471388894620287,
+        "presentValue": 747.13888946,
+        "date": "2032-01-01",
+        "elapsedDays": 1826,
+        "cumulativeNominal": 0.0,
+        "cumulativePV": -788.15803352,
+        "gap": 788.15803352
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 6,
+        "discountFactor": 0.7047354953763999,
+        "presentValue": 704.73549538,
+        "date": "2033-01-01",
+        "elapsedDays": 2192,
+        "cumulativeNominal": 1000.0,
+        "cumulativePV": -83.42253815,
+        "gap": 1083.42253815
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 7,
+        "discountFactor": 0.6648448069588678,
+        "presentValue": 664.84480696,
+        "date": "2034-01-01",
+        "elapsedDays": 2557,
+        "cumulativeNominal": 2000.0,
+        "cumulativePV": 581.42226881,
+        "gap": 1418.57773119
+       }
+      ],
+      "balances": [
+       {
+        "date": "2027-01-01",
+        "elapsedDays": 0,
+        "cumulativeNominal": -5000.0,
+        "cumulativePV": -5000.0,
+        "gap": 0.0
+       },
+       {
+        "date": "2028-01-01",
+        "elapsedDays": 365,
+        "cumulativeNominal": -4000.0,
+        "cumulativePV": -4056.60377358,
+        "gap": 56.60377358
+       },
+       {
+        "date": "2029-01-01",
+        "elapsedDays": 731,
+        "cumulativeNominal": -3000.0,
+        "cumulativePV": -3166.74940201,
+        "gap": 166.74940201
+       },
+       {
+        "date": "2030-01-01",
+        "elapsedDays": 1096,
+        "cumulativeNominal": -2000.0,
+        "cumulativePV": -2327.26414581,
+        "gap": 327.26414581
+       },
+       {
+        "date": "2031-01-01",
+        "elapsedDays": 1461,
+        "cumulativeNominal": -1000.0,
+        "cumulativePV": -1535.29692298,
+        "gap": 535.29692298
+       },
+       {
+        "date": "2032-01-01",
+        "elapsedDays": 1826,
+        "cumulativeNominal": 0.0,
+        "cumulativePV": -788.15803352,
+        "gap": 788.15803352
+       },
+       {
+        "date": "2033-01-01",
+        "elapsedDays": 2192,
+        "cumulativeNominal": 1000.0,
+        "cumulativePV": -83.42253815,
+        "gap": 1083.42253815
+       },
+       {
+        "date": "2034-01-01",
+        "elapsedDays": 2557,
+        "cumulativeNominal": 2000.0,
+        "cumulativePV": 581.42226881,
+        "gap": 1418.57773119
+       }
+      ],
+      "indicators": {
+       "totalInvestment": 5000,
+       "netCashFlow": 2000.0,
+       "npv": 581.42226881,
+       "irr": 0.09188623770922431,
+       "irrStatus": "UNIQUE",
+       "roi": 0.4,
+       "profitabilityIndex": 1.1162844537626369,
+       "capitalRatioStatus": "AVAILABLE",
+       "maximumFunding": 5000.0,
+       "payback": {
+        "status": "AVAILABLE",
+        "date": "2032-01-01",
+        "days": 1826
+       },
+       "discountedPayback": {
+        "status": "AVAILABLE",
+        "date": "2034-01-01",
+        "days": 2557
+       }
+      },
+      "npvProfile": [
+       {
+        "rate": 0.0,
+        "npv": 2000.0
+       },
+       {
+        "rate": 0.02,
+        "npv": 1471.59773821
+       },
+       {
+        "rate": 0.04,
+        "npv": 1001.34652354
+       },
+       {
+        "rate": 0.06,
+        "npv": 581.42226881
+       },
+       {
+        "rate": 0.08,
+        "npv": 205.21179152
+       },
+       {
+        "rate": 0.09188623770922431,
+        "npv": 0.0
+       },
+       {
+        "rate": 0.1,
+        "npv": -132.89620716
+       },
+       {
+        "rate": 0.12,
+        "npv": -437.68067484
+       },
+       {
+        "rate": 0.14,
+        "npv": -713.22631167
+       },
+       {
+        "rate": 0.16,
+        "npv": -963.0365449
+       },
+       {
+        "rate": 0.18,
+        "npv": -1190.12632184
+       },
+       {
+        "rate": 0.2,
+        "npv": -1397.09862483
+       },
+       {
+        "rate": 0.22,
+        "npv": -1586.20780285
+       },
+       {
+        "rate": 0.24,
+        "npv": -1759.41218292
+       },
+       {
+        "rate": 0.26,
+        "npv": -1918.41793069
+       },
+       {
+        "rate": 0.28,
+        "npv": -2064.71574101
+       },
+       {
+        "rate": 0.3,
+        "npv": -2199.61163251
+       },
+       {
+        "rate": 0.32,
+        "npv": -2324.25287655
+       },
+       {
+        "rate": 0.34,
+        "npv": -2439.64989758
+       },
+       {
+        "rate": 0.36,
+        "npv": -2546.6948266
+       },
+       {
+        "rate": 0.38,
+        "npv": -2646.17726534
+       },
+       {
+        "rate": 0.4,
+        "npv": -2738.7977186
+       },
+       {
+        "rate": 0.42,
+        "npv": -2825.17907133
+       },
+       {
+        "rate": 0.44,
+        "npv": -2905.87642147
+       },
+       {
+        "rate": 0.46,
+        "npv": -2981.3855259
+       },
+       {
+        "rate": 0.48,
+        "npv": -3052.15007378
+       },
+       {
+        "rate": 0.5,
+        "npv": -3118.56796535
+       },
+       {
+        "rate": 0.52,
+        "npv": -3180.99674523
+       },
+       {
+        "rate": 0.54,
+        "npv": -3239.75831519
+       },
+       {
+        "rate": 0.56,
+        "npv": -3295.14303109
+       },
+       {
+        "rate": 0.58,
+        "npv": -3347.41327239
+       },
+       {
+        "rate": 0.6,
+        "npv": -3396.80655896
+       },
+       {
+        "rate": 0.62,
+        "npv": -3443.53827816
+       },
+       {
+        "rate": 0.64,
+        "npv": -3487.80407595
+       },
+       {
+        "rate": 0.66,
+        "npv": -3529.78195753
+       },
+       {
+        "rate": 0.68,
+        "npv": -3569.6341365
+       },
+       {
+        "rate": 0.7,
+        "npv": -3607.50866557
+       },
+       {
+        "rate": 0.72,
+        "npv": -3643.54087749
+       },
+       {
+        "rate": 0.74,
+        "npv": -3677.85466046
+       },
+       {
+        "rate": 0.76,
+        "npv": -3710.56358915
+       },
+       {
+        "rate": 0.78,
+        "npv": -3741.77192923
+       },
+       {
+        "rate": 0.8,
+        "npv": -3771.57553126
+       },
+       {
+        "rate": 0.82,
+        "npv": -3800.06262732
+       },
+       {
+        "rate": 0.84,
+        "npv": -3827.31454215
+       },
+       {
+        "rate": 0.86,
+        "npv": -3853.40632896
+       },
+       {
+        "rate": 0.88,
+        "npv": -3878.40733873
+       },
+       {
+        "rate": 0.9,
+        "npv": -3902.38173084
+       },
+       {
+        "rate": 0.92,
+        "npv": -3925.38893159
+       },
+       {
+        "rate": 0.94,
+        "npv": -3947.48404667
+       },
+       {
+        "rate": 0.96,
+        "npv": -3968.71823264
+       },
+       {
+        "rate": 0.98,
+        "npv": -3989.13903195
+       },
+       {
+        "rate": 1.0,
+        "npv": -4008.79067555
+       }
+      ]
+     },
+     {
+      "rate": 0.08,
+      "events": [
+       {
+        "kind": "initialInvestment",
+        "amount": -5000,
+        "period": 0,
+        "discountFactor": 1.0,
+        "presentValue": -5000.0,
+        "date": "2027-01-01",
+        "elapsedDays": 0,
+        "cumulativeNominal": -5000.0,
+        "cumulativePV": -5000.0,
+        "gap": 0.0
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 1,
+        "discountFactor": 0.9259259259259258,
+        "presentValue": 925.92592593,
+        "date": "2028-01-01",
+        "elapsedDays": 365,
+        "cumulativeNominal": -4000.0,
+        "cumulativePV": -4074.07407407,
+        "gap": 74.07407407
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 2,
+        "discountFactor": 0.8571580676099618,
+        "presentValue": 857.15806761,
+        "date": "2029-01-01",
+        "elapsedDays": 731,
+        "cumulativeNominal": -3000.0,
+        "cumulativePV": -3216.91600646,
+        "gap": 216.91600646
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 3,
+        "discountFactor": 0.7936648774166314,
+        "presentValue": 793.66487742,
+        "date": "2030-01-01",
+        "elapsedDays": 1096,
+        "cumulativeNominal": -2000.0,
+        "cumulativePV": -2423.25112905,
+        "gap": 423.25112905
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 4,
+        "discountFactor": 0.7348748864968809,
+        "presentValue": 734.8748865,
+        "date": "2031-01-01",
+        "elapsedDays": 1461,
+        "cumulativeNominal": -1000.0,
+        "cumulativePV": -1688.37624255,
+        "gap": 688.37624255
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 5,
+        "discountFactor": 0.6804397097193341,
+        "presentValue": 680.43970972,
+        "date": "2032-01-01",
+        "elapsedDays": 1826,
+        "cumulativeNominal": 0.0,
+        "cumulativePV": -1007.93653283,
+        "gap": 1007.93653283
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 6,
+        "discountFactor": 0.6299039376447565,
+        "presentValue": 629.90393764,
+        "date": "2033-01-01",
+        "elapsedDays": 2192,
+        "cumulativeNominal": 1000.0,
+        "cumulativePV": -378.03259519,
+        "gap": 1378.03259519
+       },
+       {
+        "kind": "operating",
+        "amount": 1000,
+        "period": 7,
+        "discountFactor": 0.5832443867081079,
+        "presentValue": 583.24438671,
+        "date": "2034-01-01",
+        "elapsedDays": 2557,
+        "cumulativeNominal": 2000.0,
+        "cumulativePV": 205.21179152,
+        "gap": 1794.78820848
+       }
+      ],
+      "balances": [
+       {
+        "date": "2027-01-01",
+        "elapsedDays": 0,
+        "cumulativeNominal": -5000.0,
+        "cumulativePV": -5000.0,
+        "gap": 0.0
+       },
+       {
+        "date": "2028-01-01",
+        "elapsedDays": 365,
+        "cumulativeNominal": -4000.0,
+        "cumulativePV": -4074.07407407,
+        "gap": 74.07407407
+       },
+       {
+        "date": "2029-01-01",
+        "elapsedDays": 731,
+        "cumulativeNominal": -3000.0,
+        "cumulativePV": -3216.91600646,
+        "gap": 216.91600646
+       },
+       {
+        "date": "2030-01-01",
+        "elapsedDays": 1096,
+        "cumulativeNominal": -2000.0,
+        "cumulativePV": -2423.25112905,
+        "gap": 423.25112905
+       },
+       {
+        "date": "2031-01-01",
+        "elapsedDays": 1461,
+        "cumulativeNominal": -1000.0,
+        "cumulativePV": -1688.37624255,
+        "gap": 688.37624255
+       },
+       {
+        "date": "2032-01-01",
+        "elapsedDays": 1826,
+        "cumulativeNominal": 0.0,
+        "cumulativePV": -1007.93653283,
+        "gap": 1007.93653283
+       },
+       {
+        "date": "2033-01-01",
+        "elapsedDays": 2192,
+        "cumulativeNominal": 1000.0,
+        "cumulativePV": -378.03259519,
+        "gap": 1378.03259519
+       },
+       {
+        "date": "2034-01-01",
+        "elapsedDays": 2557,
+        "cumulativeNominal": 2000.0,
+        "cumulativePV": 205.21179152,
+        "gap": 1794.78820848
+       }
+      ],
+      "indicators": {
+       "totalInvestment": 5000,
+       "netCashFlow": 2000.0,
+       "npv": 205.21179152,
+       "irr": 0.09188623770922431,
+       "irrStatus": "UNIQUE",
+       "roi": 0.4,
+       "profitabilityIndex": 1.0410423583043196,
+       "capitalRatioStatus": "AVAILABLE",
+       "maximumFunding": 5000.0,
+       "payback": {
+        "status": "AVAILABLE",
+        "date": "2032-01-01",
+        "days": 1826
+       },
+       "discountedPayback": {
+        "status": "AVAILABLE",
+        "date": "2034-01-01",
+        "days": 2557
+       }
+      },
+      "npvProfile": [
+       {
+        "rate": 0.0,
+        "npv": 2000.0
+       },
+       {
+        "rate": 0.02,
+        "npv": 1471.59773821
+       },
+       {
+        "rate": 0.04,
+        "npv": 1001.34652354
+       },
+       {
+        "rate": 0.06,
+        "npv": 581.42226881
+       },
+       {
+        "rate": 0.08,
+        "npv": 205.21179152
+       },
+       {
+        "rate": 0.09188623770922431,
+        "npv": 0.0
+       },
+       {
+        "rate": 0.1,
+        "npv": -132.89620716
+       },
+       {
+        "rate": 0.12,
+        "npv": -437.68067484
+       },
+       {
+        "rate": 0.14,
+        "npv": -713.22631167
+       },
+       {
+        "rate": 0.16,
+        "npv": -963.0365449
+       },
+       {
+        "rate": 0.18,
+        "npv": -1190.12632184
+       },
+       {
+        "rate": 0.2,
+        "npv": -1397.09862483
+       },
+       {
+        "rate": 0.22,
+        "npv": -1586.20780285
+       },
+       {
+        "rate": 0.24,
+        "npv": -1759.41218292
+       },
+       {
+        "rate": 0.26,
+        "npv": -1918.41793069
+       },
+       {
+        "rate": 0.28,
+        "npv": -2064.71574101
+       },
+       {
+        "rate": 0.3,
+        "npv": -2199.61163251
+       },
+       {
+        "rate": 0.32,
+        "npv": -2324.25287655
+       },
+       {
+        "rate": 0.34,
+        "npv": -2439.64989758
+       },
+       {
+        "rate": 0.36,
+        "npv": -2546.6948266
+       },
+       {
+        "rate": 0.38,
+        "npv": -2646.17726534
+       },
+       {
+        "rate": 0.4,
+        "npv": -2738.7977186
+       },
+       {
+        "rate": 0.42,
+        "npv": -2825.17907133
+       },
+       {
+        "rate": 0.44,
+        "npv": -2905.87642147
+       },
+       {
+        "rate": 0.46,
+        "npv": -2981.3855259
+       },
+       {
+        "rate": 0.48,
+        "npv": -3052.15007378
+       },
+       {
+        "rate": 0.5,
+        "npv": -3118.56796535
+       },
+       {
+        "rate": 0.52,
+        "npv": -3180.99674523
+       },
+       {
+        "rate": 0.54,
+        "npv": -3239.75831519
+       },
+       {
+        "rate": 0.56,
+        "npv": -3295.14303109
+       },
+       {
+        "rate": 0.58,
+        "npv": -3347.41327239
+       },
+       {
+        "rate": 0.6,
+        "npv": -3396.80655896
+       },
+       {
+        "rate": 0.62,
+        "npv": -3443.53827816
+       },
+       {
+        "rate": 0.64,
+        "npv": -3487.80407595
+       },
+       {
+        "rate": 0.66,
+        "npv": -3529.78195753
+       },
+       {
+        "rate": 0.68,
+        "npv": -3569.6341365
+       },
+       {
+        "rate": 0.7,
+        "npv": -3607.50866557
+       },
+       {
+        "rate": 0.72,
+        "npv": -3643.54087749
+       },
+       {
+        "rate": 0.74,
+        "npv": -3677.85466046
+       },
+       {
+        "rate": 0.76,
+        "npv": -3710.56358915
+       },
+       {
+        "rate": 0.78,
+        "npv": -3741.77192923
+       },
+       {
+        "rate": 0.8,
+        "npv": -3771.57553126
+       },
+       {
+        "rate": 0.82,
+        "npv": -3800.06262732
+       },
+       {
+        "rate": 0.84,
+        "npv": -3827.31454215
+       },
+       {
+        "rate": 0.86,
+        "npv": -3853.40632896
+       },
+       {
+        "rate": 0.88,
+        "npv": -3878.40733873
+       },
+       {
+        "rate": 0.9,
+        "npv": -3902.38173084
+       },
+       {
+        "rate": 0.92,
+        "npv": -3925.38893159
+       },
+       {
+        "rate": 0.94,
+        "npv": -3947.48404667
+       },
+       {
+        "rate": 0.96,
+        "npv": -3968.71823264
+       },
+       {
+        "rate": 0.98,
+        "npv": -3989.13903195
+       },
+       {
+        "rate": 1.0,
+        "npv": -4008.79067555
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

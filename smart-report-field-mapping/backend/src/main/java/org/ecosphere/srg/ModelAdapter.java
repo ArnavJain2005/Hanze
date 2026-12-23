@@ -46,7 +46,34 @@ record Cell(
     BigDecimal value,
     String pointer,
     boolean fractionalPercent,
-    String raw) {
+    String raw,
+    int decimals) {
+  /** Default formatting: up to two decimals. */
+  static final int AUTO = -1;
+
+  Cell(
+      String element,
+      String property,
+      String period,
+      String formulaId,
+      String formula,
+      boolean input,
+      String unit,
+      BigDecimal value,
+      String pointer,
+      boolean fractionalPercent,
+      String raw) {
+    this(
+        element, property, period, formulaId, formula, input, unit, value, pointer,
+        fractionalPercent, raw, AUTO);
+  }
+
+  /** A date, a label or the reason a figure is missing. It has no number, so it is never 0. */
+  static Cell text(String element, String property, String period, String text, String pointer) {
+    return new Cell(
+        element, property, period, "", "", false, "", null, pointer, false, text, AUTO);
+  }
+
   Cell(
       String element,
       String property,
@@ -99,7 +126,19 @@ record ReportView(
     String note,
     List<Actor> actors,
     Map<String, List<Table>> blocks,
-    ValueGraph graph) {
+    ValueGraph graph,
+    List<CashChart> charts) {
+  ReportView(
+      String name,
+      String currency,
+      String period,
+      String note,
+      List<Actor> actors,
+      Map<String, List<Table>> blocks,
+      ValueGraph graph) {
+    this(name, currency, period, note, actors, blocks, graph, List.of());
+  }
+
   ReportView(
       String name,
       String currency,
@@ -116,6 +155,16 @@ record ReportView(
     blocks.forEach((k, v) -> copy.put(k, List.copyOf(v)));
     blocks = Collections.unmodifiableMap(copy);
     graph = graph == null ? ValueGraph.fromActors(name, actors) : graph;
+    charts = List.copyOf(charts);
+  }
+}
+
+/** The interest rates one participant can be shown at. An empty key means the own rate. */
+record RateChoice(String key, String label) {}
+
+record CashView(String actorId, List<RateChoice> rates) {
+  CashView {
+    rates = List.copyOf(rates);
   }
 }
 
@@ -127,6 +176,24 @@ interface ModelAdapter {
   List<Actor> actors();
 
   ReportView project(Set<String> selected);
+
+  /** Plain sentences about what this file does and does not contain. */
+  default List<String> notes() {
+    return List.of();
+  }
+
+  /** Participants with a dated cash history, the suggested one first. */
+  default List<CashView> cashViews() {
+    return List.of();
+  }
+
+  /** The same file seen through one participant and one supplied interest rate. */
+  default ModelAdapter choose(String focus, String rate) {
+    Problem.require(
+        (focus == null || focus.isBlank()) && (rate == null || rate.isBlank()),
+        "This file has no participant or interest rate views to choose from.");
+    return this;
+  }
 
   default Set<String> selection(List<String> ids) {
     var valid = new LinkedHashSet<String>();

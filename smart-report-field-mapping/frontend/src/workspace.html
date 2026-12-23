@@ -6,11 +6,16 @@
 <li [attr.aria-current]="step===3?'step':null">Your report</li>
 </ol></nav>
 @if(error){<p class="error" role="alert">{{error}}</p>}
-@if(step===1 && !groups.length){
+@if(step===1 && !groups.length && !listings.length){
 <h1>Start with your data file</h1><p class="lede">Pick the file that holds the numbers you want to show.</p>
-<section class="drop"><span class="file-symbol" aria-hidden="true">&#123; &#125;</span><h2>Data file</h2>
-<label class="picker primary">Choose a JSON file<input [disabled]="!!busy" type="file" accept=".json,application/json" aria-label="Upload model JSON" (change)="uploadModel($event)"></label></section>
+<section class="drop"><span class="file-symbol" aria-hidden="true">&#123; &#125;</span><h2>Data file</h2><p class="hint">A JSON file, or a ZIP of Ecosphere results.</p>
+<label class="picker primary">Choose a file<input [disabled]="!!busy" type="file" accept=".json,application/json,.zip,application/zip" aria-label="Upload model JSON" (change)="uploadModel($event)"></label></section>
 <details><summary>Trying it for the first time?</summary><p>Open the <b>try-it</b> folder in your download. Start with <b>community-solar.json</b>. On the next screen, choose <b>Make my report now</b>.</p></details>
+}
+@if(step===1 && listings.length){
+<h1>Choose a result</h1><p class="lede">This ZIP holds {{listings.length}} results. Each report shows one, and compares it with the others where that is possible.</p>
+<div class="model"><strong>{{model?.name}}</strong><label class="picker">Choose another file<input [disabled]="!!busy" type="file" aria-label="Change model JSON" accept=".json,.zip" (change)="uploadModel($event)"></label></div>
+<section class="card">@for(l of listings;track l.entry){<div class="row"><span><strong>{{l.label}}</strong><small class="kind">{{kinds[l.kind] || l.kind}}</small></span><button [disabled]="!!busy" (click)="openEntry(l.entry)" [attr.aria-label]="'Open '+l.label">Open</button></div>}</section>
 }
 @if(step===1 && groups.length){
 <h1>Check how the file is read</h1><p class="lede">The app has already filled this in from your file. Change it only if a name below does not match your data.</p>
@@ -20,9 +25,13 @@
 @if(step===2 && info){
 <h1>Set up your report</h1><p class="lede">Open a saved design, or pick the sections you want. You can change this later.</p>
 <fieldset [disabled]="!!busy"><legend class="sr">Report settings</legend>
-<div class="model"><div><small>Your file</small><strong>{{info.name}}</strong></div><label class="picker secondary">Change file<input type="file" accept=".json" aria-label="Change model JSON" (change)="uploadModel($event)"></label></div>
+<div class="model"><div><small>Your file</small><strong>{{info.name}}</strong></div>@if(listings.length){<button (click)="otherResult()">Choose another result</button>}<label class="picker secondary">Change file<input type="file" accept=".json,.zip" aria-label="Change model JSON" (change)="uploadModel($event)"></label></div>
 @if(planNotes.length){<p class="hint readline">{{planNotes.join(' ')}}</p>}
 @if(info.profile==='mapped'){<details class="reading"><summary>How we read this file</summary><p class="hint">The app chose these columns for you. The report is ready to make. Change them only if a label in the report does not match your data.</p><button class="textbtn" [disabled]="!!busy" (click)="changeReading()">Change how this file is read</button></details>}
+@if(cashViews.length){<section class="card"><h2>Cash flow view</h2><p class="hint">The payments, balance, results and charts all follow these two choices.</p>
+<label>Participant<select aria-label="Cash flow participant" (change)="setFocus($any($event.target).value)">@for(v of cashViews;track v.actorId){<option [value]="v.actorId" [selected]="v.actorId===focus">{{actorName(v.actorId)}}</option>}</select></label>
+<label>Interest rate per year<select aria-label="Interest rate" (change)="setRate($any($event.target).value)">@for(r of cashRates;track r.key){<option [value]="r.key" [selected]="r.key===rate">{{r.label}}</option>}</select></label>
+<p class="hint">Only the rates in your file are listed. Another rate changes what later payments are worth today, not the payments themselves.</p></section>}
 <section class="card"><h2>Report design</h2><p class="hint">A saved design is a small file that ends in <b>.srg</b>. It holds the title and the sections.</p>
 <div class="actions"><button class="primary" [disabled]="!!busy" (click)="autoMake()">Make my report now</button>
 <label class="picker secondary">{{template && !editing ? 'Replace design file':'Open a saved design'}}<input type="file" accept=".srg,.txt,text/plain" aria-label="Upload report template" (change)="uploadTemplate($event)"></label>

@@ -62,6 +62,8 @@ The try-it folder contains eight data JSON files and three saved mappings. Its R
 
 The open tab keeps the preview, source links and matching PDF available without a time limit. Editing the layout releases that copy. Reloading or closing the tab clears it. Download the PDF if you want to keep it afterwards.
 
+**Cash flow results.** Choose **cash-flow-results.zip** on the first screen. Pick a result from the list, for example **Pickup service**, and select **Open**. Under **Cash flow view**, choose the participant and the interest rate. Then choose **Make my report now**. To look at another result, go back with **Change the design** and select **Choose another result**. [CASH-FLOW.md](docs/CASH-FLOW.md) explains the tables and charts.
+
 ## 6. Stop or restart
 
 Press **Ctrl+C** in the terminal that started Java. Restart with the same `java -jar smart-report.jar` command. In-memory reports vanish when the server stops. Downloads you saved on your computer remain. Refreshing the browser opens a fresh workspace.

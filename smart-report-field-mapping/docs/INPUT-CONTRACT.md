@@ -71,3 +71,6 @@ Uploads are re-sent for generation and discarded after the request. The browser 
 
 The API returns a short `code` and `message` for handled failures. Typical statuses are 400 for missing form fields, 413 for size, 422 for invalid data or template, 429 when busy, 503 for PDF failures, and 410 for a missing or expired report. Application errors report field names, known schema terms or line numbers. Inputs, uploaded template lines, actor choices and raw renderer diagnostics are not written to application logs.
 
+## Ecosphere cash flow results
+
+Files with a `reporting` object (version 1.x), alone or in a ZIP with an `index.json`, are described in [CASH-FLOW.md](CASH-FLOW.md).

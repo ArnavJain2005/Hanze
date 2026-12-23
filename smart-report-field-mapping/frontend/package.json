@@ -6,7 +6,7 @@
   "scripts": {
     "build": "ngc -p tsconfig.json && node build.mjs",
     "test": "node --test test/*.test.mjs",
-    "e2e": "node ../tests/browser.mjs"
+    "e2e": "node ../tests/browser.mjs && node ../tests/browser-cash-flow.mjs"
   },
   "dependencies": {
     "@angular/common": "20.3.16",
