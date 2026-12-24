@@ -2,31 +2,155 @@ package org.ecosphere.srg;
 
 import static org.ecosphere.srg.Problem.require;
 
+import com.fasterxml.jackson.core.StreamReadFeature;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import java.util.*;
 import java.util.regex.*;
 
-/** Only this compiler emits FreeMarker directives. User text is always passed as escaped data. */
+/**
+ * Only this compiler emits FreeMarker directives. User text is always passed as escaped data.
+ *
+ * <p>Layout version 1 is the original grammar: a {@code # title}, plain text, {@code ##} headings,
+ * {@code !metric} filters and {@code {{> block}}} sections. Its reports receive the recommended
+ * visualizations automatically, before the Sources appendix.
+ *
+ * <p>Layout version 2 starts with {@code !layout 2}. It may declare visualizations with {@code
+ * !visual <id> <json settings>} and place each one exactly once with {@code {{> visual <id>}}}.
+ * Version 2 layouts show only the visualizations they place, at the place they are written.
+ *
+ * <p>Version 2 may also place single tables of a section with {@code {{> table <block> <key>}}}.
+ * A section is placed whole or table by table, never both. Tables left out are not in the report.
+ */
 record ReportTemplate(
-        String program, List<String> literals, List<String> blocks, Set<String> measures) {
+        String program,
+        List<String> literals,
+        List<String> blocks,
+        Set<String> measures,
+        int version,
+        List<VisualSpec> visuals,
+        List<String> items,
+        Map<String, List<String>> tables) {
+
+    /** One visualization a version 2 layout asks for. Null lists mean "use the default". */
+    record VisualSpec(
+            String id,
+            String type,
+            String title,
+            String caption,
+            List<String> measures,
+            List<String> participants) {
+        VisualSpec {
+            measures = measures == null ? null : List.copyOf(measures);
+            participants = participants == null ? null : List.copyOf(participants);
+        }
+    }
+
+    static final int MAX_VISUALS = 6;
+    static final int MAX_TABLES = 40;
     private static final Pattern BLOCK = Pattern.compile("\\{\\{> ([a-z]+)\\}\\}");
+    private static final Pattern PLACE = Pattern.compile("\\{\\{> visual ([a-z][a-z0-9-]{0,23})\\}\\}");
+    private static final Pattern TABLE =
+            Pattern.compile("\\{\\{> table ([a-z]+) ([0-9a-f]{12})\\}\\}");
+    private static final Pattern DECLARE =
+            Pattern.compile("!visual ([a-z][a-z0-9-]{0,23}) (\\{.*\\})");
+    private static final Pattern TYPE = Pattern.compile("[a-z][a-z-]{0,31}");
     private static final Pattern VAR = Pattern.compile("\\$\\{(modelName|currency|period)\\}");
+    private static final Set<String> VISUAL_FIELDS =
+            Set.of("type", "title", "caption", "measures", "participants");
+    private static final ObjectMapper JSON =
+            JsonMapper.builder()
+                    .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+                    .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                    .build();
 
     static ReportTemplate parse(String text, Set<String> available) {
+        var lines = text.lines().toList();
+        int version = 1;
+        int firstLine = 0;
+        while (firstLine < lines.size() && lines.get(firstLine).isBlank()) firstLine++;
+        if (firstLine < lines.size() && lines.get(firstLine).strip().startsWith("!layout")) {
+            require(
+                    lines.get(firstLine).strip().equals("!layout 2"),
+                    "Unsupported layout version at template line " + (firstLine + 1) + ".");
+            version = 2;
+        }
+
+        // Pass 1: declarations, so a placement may come before or after its settings line.
+        var declared = new LinkedHashMap<String, VisualSpec>();
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i).strip();
+            if (!line.startsWith("!visual ")) continue;
+            String loc = " at template line " + (i + 1) + ".";
+            require(version == 2, "Visualization settings need !layout 2 as the first line" + loc);
+            require(line.length() <= 1600, "Visualization settings are too long" + loc);
+            var m = DECLARE.matcher(line);
+            require(m.matches(), "Write visualization settings as !visual name {settings}" + loc);
+            require(!declared.containsKey(m.group(1)), "Declare each visualization once" + loc);
+            declared.put(m.group(1), visual(m.group(1), m.group(2), loc));
+            require(declared.size() <= MAX_VISUALS, "Use at most " + MAX_VISUALS + " visualizations" + loc);
+        }
+
         var code = new StringBuilder("<#include 'start.ftlh'>\n");
         var literals = new ArrayList<String>();
         var blocks = new LinkedHashSet<String>();
         var measures = new LinkedHashSet<String>();
+        var placed = new LinkedHashSet<String>();
+        var items = new ArrayList<String>();
+        var tables = new LinkedHashMap<String, List<String>>();
+        int tableCount = 0;
         int lineNo = 0, headings = 0;
-        for (String line : text.lines().toList()) {
+        for (String line : lines) {
             lineNo++;
             line = line.strip();
             String loc = " at template line " + lineNo + ".";
-            require(lineNo <= 120 && line.length() <= 480, "Template too long" + loc);
-            if (line.isEmpty()) continue;
+            require(
+                    lineNo <= 120 && (line.length() <= 480 || line.startsWith("!visual ")),
+                    "Template too long" + loc);
+            if (line.isEmpty() || line.startsWith("!visual ")) continue;
+            if (version == 2 && line.equals("!layout 2") && lineNo == firstLine + 1) continue;
             if (line.startsWith("!metric ")) {
                 require(
                         measures.add(line.substring(8)) && measures.size() <= 60,
                         "Repeated or excessive metric selection" + loc);
+                continue;
+            }
+            var p = PLACE.matcher(line);
+            if (p.matches()) {
+                require(version == 2, "Placing a visualization needs !layout 2 as the first line" + loc);
+                String id = p.group(1);
+                require(declared.containsKey(id), "This visualization has no !visual settings" + loc);
+                require(placed.add(id), "Place each visualization once" + loc);
+                items.add("visual:" + id);
+                code.append("<#assign vis=visuals[\"")
+                        .append(id)
+                        .append("\"]><#include 'visual.ftlh'>\n");
+                continue;
+            }
+            var t = TABLE.matcher(line);
+            if (t.matches()) {
+                require(version == 2, "Placing one table needs !layout 2 as the first line" + loc);
+                String name = t.group(1), key = t.group(2);
+                require(
+                        available.contains(name),
+                        "Unknown block or required model field unavailable" + loc);
+                require(
+                        tables.containsKey(name) || !blocks.contains(name),
+                        "Place a section whole or table by table, not both" + loc);
+                var keys = tables.computeIfAbsent(name, k -> new ArrayList<>());
+                require(!keys.contains(key), "Place each table once" + loc);
+                require(++tableCount <= MAX_TABLES, "Use at most " + MAX_TABLES + " single tables" + loc);
+                keys.add(key);
+                blocks.add(name);
+                items.add("table:" + name + "/" + key);
+                String id = name + "-" + key;
+                code.append("<#assign blockKey=\"")
+                        .append(id)
+                        .append("\"><#assign tables=singles[\"")
+                        .append(id)
+                        .append("\"]><#include 'table.ftlh'>\n");
                 continue;
             }
             var b = BLOCK.matcher(line);
@@ -35,7 +159,11 @@ record ReportTemplate(
                 require(
                         available.contains(name) || name.equals("actors"),
                         "Unknown block or required model field unavailable" + loc);
+                require(
+                        !tables.containsKey(name),
+                        "Place a section whole or table by table, not both" + loc);
                 require(blocks.add(name), "Include each block once" + loc);
+                items.add(name);
                 if (name.equals("actors")) code.append("<#include 'actors.ftlh'>\n");
                 else
                     code.append("<#assign blockKey=\"")
@@ -71,26 +199,86 @@ record ReportTemplate(
         require(
                 measures.isEmpty() || blocks.contains("metrics"),
                 "Metric selection needs a metrics block.");
+        require(
+                placed.size() == declared.size(),
+                "Every visualization with !visual settings must be placed with {{> visual name}}.");
+        tables.replaceAll((k, keys) -> List.copyOf(keys));
         code.append("<#include 'end.ftlh'>");
         return new ReportTemplate(
-                code.toString(), List.copyOf(literals), List.copyOf(blocks), Set.copyOf(measures));
+                code.toString(),
+                List.copyOf(literals),
+                List.copyOf(blocks),
+                Set.copyOf(measures),
+                version,
+                List.copyOf(declared.values()),
+                List.copyOf(items),
+                Collections.unmodifiableMap(tables));
+    }
+
+    private static VisualSpec visual(String id, String json, String loc) {
+        JsonNode n;
+        try {
+            n = JSON.readTree(json);
+        } catch (Exception e) {
+            throw Problem.input("Visualization settings must be valid JSON" + loc);
+        }
+        require(n != null && n.isObject(), "Visualization settings must be a JSON object" + loc);
+        n.fieldNames()
+                .forEachRemaining(
+                        f -> require(VISUAL_FIELDS.contains(f), "Unsupported visualization setting" + loc));
+        var type = n.get("type");
+        require(
+                type != null && type.isTextual() && TYPE.matcher(type.textValue()).matches(),
+                "Name a visualization type" + loc);
+        require(Visuals.TYPES.contains(type.textValue()), "Unknown visualization type" + loc);
+        return new VisualSpec(
+                id,
+                type.textValue(),
+                plain(n.get("title"), 120, "title", loc),
+                plain(n.get("caption"), 240, "caption", loc),
+                keys(n.get("measures"), 12, "measures", loc),
+                keys(n.get("participants"), 32, "participants", loc));
+    }
+
+    private static String plain(JsonNode n, int max, String field, String loc) {
+        if (n == null || n.isNull()) return "";
+        require(n.isTextual(), "Visualization " + field + " must be text" + loc);
+        String s = n.textValue().strip();
+        require(s.length() <= max, "Visualization " + field + " is too long" + loc);
+        require(isPlain(s), "Use plain text in the visualization " + field + loc);
+        return s;
+    }
+
+    private static List<String> keys(JsonNode n, int max, String field, String loc) {
+        if (n == null || n.isNull()) return null;
+        require(n.isArray() && n.size() >= 1 && n.size() <= max, "Check the visualization " + field + loc);
+        var out = new LinkedHashSet<String>();
+        for (var v : n) {
+            require(
+                    v.isTextual() && !v.textValue().isEmpty() && v.textValue().length() <= 200,
+                    "Check the visualization " + field + loc);
+            require(out.add(v.textValue()), "Repeated entry in the visualization " + field + loc);
+        }
+        return List.copyOf(out);
+    }
+
+    static boolean isPlain(String s) {
+        return !s.matches("(?s).*[<>{}].*")
+                && !s.contains("[#")
+                && !s.contains("[@")
+                && !s.contains("[=")
+                && s.codePoints()
+                        .allMatch(
+                                c ->
+                                        c >= 32
+                                                && c != 0xfffe
+                                                && c != 0xffff
+                                                && !(c >= 0xd800 && c <= 0xdfff));
     }
 
     private static void literal(String s, StringBuilder code, List<String> literals, String loc) {
         if (s.isEmpty()) return;
-        require(
-                !s.matches("(?s).*[<>{}].*")
-                        && !s.contains("[#")
-                        && !s.contains("[@")
-                        && !s.contains("[=")
-                        && s.codePoints()
-                                .allMatch(
-                                        c ->
-                                                c >= 32
-                                                        && c != 0xfffe
-                                                        && c != 0xffff
-                                                        && !(c >= 0xd800 && c <= 0xdfff)),
-                "Use plain text, a supported field, or a named block" + loc);
+        require(isPlain(s), "Use plain text, a supported field, or a named block" + loc);
         code.append("${literals[").append(literals.size()).append("]}");
         literals.add(s);
     }

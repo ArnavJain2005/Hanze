@@ -12,16 +12,14 @@ This version builds on the team's [Smart-Report-Studio](https://github.com/inver
 
 | Work | State |
 |---|---|
-| Automatic charts and e3value diagrams in every report | In this repository |
+| Charts and e3value diagrams made from the report's own tables | In this repository |
+| Choosing and configuring charts, and arranging them on a report canvas | In this repository |
+| Building a report from snap-together blocks | In this repository |
+| Moving, splitting and joining single tables | In this repository |
 | Reading Ecosphere's new result files, and picking one from a ZIP | In this repository |
 | Five cash flow charts with matching tables | In this repository |
 | Choosing the participant and interest rate for the cash flow view | In this repository |
-| Choosing and configuring charts, and arranging them on a report canvas | Built, still to be merged here |
-| Building a report from snap-together blocks | Built, still to be merged here |
-| Moving, splitting and joining single tables | Built, still to be merged here |
 | What-if section: change one input and see the effect | Reported working on 19 December, code still to be added here |
-
-The items still to be merged are on Arnav's laptop, so **this is not yet the complete version**.
 
 ## New in this version
 
@@ -32,6 +30,8 @@ These changes follow the request from TVE on 23 December 2026.
 3. **Net present value at each interest rate**, with the break-even rate (IRR) marked.
 4. **Timeline** of which variant runs when.
 5. **Net present value compared** across the evaluations in one ZIP.
+
+These charts are blocks like all others: they can be moved, renamed, removed and saved in a report design.
 
 Every figure can be traced to its place in the source file. A result that does not exist shows the reason, never a zero. Participants who are left out do not appear anywhere in the report. [How the cash flow reports work](smart-report-field-mapping/docs/CASH-FLOW.md) has the details.
 
@@ -44,14 +44,14 @@ cd smart-report-field-mapping
 java -jar smart-report.jar
 ```
 
-Open http://127.0.0.1:8080 and choose `try-it/cash-flow-results.zip`. Open **Pickup service**, then choose **Make my report now**.
+Open http://127.0.0.1:8080 and choose `try-it/cash-flow-results.zip`. Open **Pickup service**, then choose **Make my report now**. Drag the blocks beside the report to rearrange it, then choose **Update preview**.
 
 See the [app README](smart-report-field-mapping/README.md) for building and testing, and the [run guide](smart-report-field-mapping/RUN-GUIDE.md) for step-by-step help.
 
 ## Tests on this version
 
-| Check | Result on 23 December 2026 |
+| Check | Result on 24 December 2026 |
 |---|---|
-| Java tests | 117 passed |
-| Frontend tests | 11 passed |
-| Browser checks | Both passed: the original flow and the new cash flow |
+| Java tests | 139 passed |
+| Frontend tests | 24 passed |
+| Browser checks | All three passed: the general flow with blocks, single tables, and cash flow |

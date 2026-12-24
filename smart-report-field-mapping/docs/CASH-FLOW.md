@@ -23,7 +23,7 @@ The app reads Ecosphere result files that have a `reporting` object, version 1.x
 | `returns` | Each participant's results at their own rate | |
 | `comparison` | NPV for each evaluation, at its own and a common rate | Grouped bars |
 
-A saved design uses them like any other block, for example `{{> balances}}`.
+A saved design uses them like any other block, for example `{{> balances}}`. The charts can be chosen, renamed and moved like all others. [VISUALIZATIONS.md](VISUALIZATIONS.md) lists their type names. A chart is offered only while the tables it draws from are in the report.
 
 ## Rules the code follows
 
@@ -45,6 +45,7 @@ A ZIP needs an `index.json` that lists its results. Only listed files can be ope
 |---|---|
 | `POST /api/catalogue` | `model`: lists the results in a ZIP |
 | `POST /api/inspect` | `model`, and `entry` for a ZIP |
+| `POST /api/visuals` | as before, plus optional `entry`, `focus` and `rate` |
 | `POST /api/reports` | as before, plus optional `entry`, `focus` (participant ID) and `rate` (for example `0.05`) |
 
 ## Sample data

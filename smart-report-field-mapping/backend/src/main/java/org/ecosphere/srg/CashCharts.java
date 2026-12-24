@@ -37,43 +37,59 @@ final class CashCharts {
 
   private CashCharts() {}
 
-  static Visual draw(CashChart chart, DecimalFormat format) {
+  static String draw(CashChart chart, DecimalFormat format) {
     return switch (chart) {
-      case CashChart.Balance c -> new Visual(c.title(), c.caption(), balance(c, format), c.title());
-      case CashChart.Profile c -> new Visual(c.title(), c.caption(), profile(c, format), c.title());
-      case CashChart.Timeline c -> new Visual(c.title(), c.caption(), timeline(c), c.title());
+      case CashChart.Balance c -> balance(c, format);
+      case CashChart.Profile c -> profile(c, format);
+      case CashChart.Timeline c -> timeline(c);
       case CashChart.Groups c ->
-          new Visual(
-              c.title(),
-              c.caption(),
-              renderGroupedBars(
-                  c.categories(),
-                  c.series().stream()
-                      .map(
-                          s ->
-                              new SeriesData(
-                                  s.name(),
-                                  s.values().stream()
-                                      .mapToDouble(v -> v == null ? Double.NaN : v.doubleValue())
-                                      .toArray(),
-                                  c.unit()))
-                      .toList(),
-                  c.unit()),
-              c.title());
+          renderGroupedBars(
+              c.categories(),
+              c.series().stream()
+                  .map(
+                      s ->
+                          new SeriesData(
+                              s.name(),
+                              s.values().stream()
+                                  .mapToDouble(v -> v == null ? Double.NaN : v.doubleValue())
+                                  .toArray(),
+                              c.unit(),
+                              List.of()))
+                  .toList(),
+              c.unit());
       case CashChart.Bars c ->
-          new Visual(
-              c.title(),
-              c.caption(),
-              renderHorizontalBars(
-                  c.bars().stream()
-                      .map(
-                          b ->
-                              new BarItem(
-                                  b.label(), b.value().doubleValue(), format.format(b.value())))
-                      .toList(),
-                  c.unit()),
-              c.title());
+          renderHorizontalBars(
+              c.bars().stream()
+                  .map(
+                      b ->
+                          new BarItem(
+                              b.label(), b.label(), b.value().doubleValue(),
+                              format.format(b.value()), null))
+                  .toList(),
+              c.unit());
     };
+  }
+
+  /** Names every label drawn into the image, so readers and the disclosure check both see them. */
+  static String alt(String title, CashChart chart) {
+    var labels = new LinkedHashSet<String>();
+    switch (chart) {
+      case CashChart.Balance c -> labels.addAll(List.of("Nominal", "Discounted at " + c.rate()));
+      case CashChart.Profile c -> labels.add("Interest rate per year");
+      case CashChart.Timeline c ->
+          c.lanes()
+              .forEach(
+                  l -> {
+                    labels.add(l.name());
+                    l.spans().forEach(s -> labels.add(s.variant()));
+                  });
+      case CashChart.Groups c -> {
+        labels.addAll(c.categories());
+        c.series().forEach(s -> labels.add(s.name()));
+      }
+      case CashChart.Bars c -> c.bars().forEach(b -> labels.add(b.label()));
+    }
+    return title + ". " + chart.caption() + " Labels: " + String.join("; ", labels) + ".";
   }
 
   /** A plot rectangle with its value range. */

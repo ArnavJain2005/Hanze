@@ -11,6 +11,18 @@ import java.util.List;
 sealed interface CashChart {
   String block();
 
+  String title();
+
+  String caption();
+
+  /** The figures the chart plots, for its source references. */
+  List<Cell> cells();
+
+  /** The plotted figures that a table must show before the chart may appear. */
+  default List<Cell> tableCells() {
+    return cells();
+  }
+
   /** Running balance per date, nominal and discounted, with the supplied gap below. */
   record Balance(
       String block,
@@ -20,7 +32,8 @@ sealed interface CashChart {
       String rate,
       List<Point> points,
       LocalDate payback,
-      LocalDate discountedPayback)
+      LocalDate discountedPayback,
+      List<Cell> cells)
       implements CashChart {
     record Point(LocalDate date, BigDecimal nominal, BigDecimal discounted, BigDecimal gap) {}
   }
@@ -32,14 +45,15 @@ sealed interface CashChart {
       String caption,
       String unit,
       List<String> categories,
-      List<Series> series)
+      List<Series> series,
+      List<Cell> cells)
       implements CashChart {
     /** Values may contain null where a category has no result. */
     record Series(String name, List<BigDecimal> values) {}
   }
 
   /** One signed value per label. */
-  record Bars(String block, String title, String caption, String unit, List<Bar> bars)
+  record Bars(String block, String title, String caption, String unit, List<Bar> bars, List<Cell> cells)
       implements CashChart {
     record Bar(String label, BigDecimal value) {}
   }
@@ -52,13 +66,20 @@ sealed interface CashChart {
       String unit,
       List<Point> points,
       Point chosen,
-      BigDecimal irr)
+      BigDecimal irr,
+      List<Cell> cells,
+      Cell curve)
       implements CashChart {
+    @Override
+    public List<Cell> tableCells() {
+      return cells.stream().filter(c -> c != curve).toList();
+    }
+
     record Point(BigDecimal rate, BigDecimal npv) {}
   }
 
   /** Which variant applies when, one lane per evaluation. */
-  record Timeline(String block, String title, String caption, List<Lane> lanes)
+  record Timeline(String block, String title, String caption, List<Lane> lanes, List<Cell> cells)
       implements CashChart {
     record Lane(String name, List<Span> spans) {}
 

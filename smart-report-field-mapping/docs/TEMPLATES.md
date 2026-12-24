@@ -19,6 +19,10 @@ ${modelName} · ${period}
 | Plain line | One paragraph. Blank lines are ignored. |
 | `${modelName}`, `${currency}`, `${period}` | Insert escaped context text. Changing the field changes both outputs. |
 | `{{> name}}` | On its own line, insert one registered block. Put at least one block in the report. Use each block once. |
+| `!layout 2` | First non-empty line. Turns on layout version 2: charts appear only where the layout places them. |
+| `!visual ID {json}` | Version 2 only. Declares a chart or diagram and its settings: `type`, optional `title`, `caption`, `measures` and `participants`. See [Visualizations](VISUALIZATIONS.md). |
+| `{{> visual ID}}` | Version 2 only. On its own line, places that chart. Place each declared chart exactly once. |
+| `{{> table name KEY}}` | Version 2 only. On its own line, places one table of a section. Use either this or `{{> name}}` for a section, not both. Get the keys by splitting a section on screen and saving the design, or from `/api/visuals`. |
 
 | Supported block | Profile | Contents |
 |---|---|---|
@@ -34,7 +38,7 @@ ${modelName} · ${period}
 | activities | HVAC | Derived figures on a selected participant's directly owned activity |
 | inputs | HVAC | Supplied numeric SIZE, INVESTMENT and EXPENSES inputs on selected participants, when present |
 
-A source appendix is added automatically when the report contains numeric cells. Choosing, removing or moving a block changes the resulting document. The theme, table layout and permitted data fields are controlled by the application. A template author can supply headings and explanatory text. Numbers typed into a paragraph are author text and have no model trace.
+A source appendix is added automatically when the report contains numeric cells. A layout without `!layout 2` also gets the suggested charts automatically, before the appendix. Choosing, removing or moving a block changes the resulting document. The theme, table layout and permitted data fields are controlled by the application. A template author can supply headings and explanatory text. Numbers typed into a paragraph are author text and have no model trace.
 
 Spring parses the small authoring language, checks the available fields, and compiles it to a FreeMarker program. Literal text is passed as escaped string data. Only the compiler can emit an include. The bundled FreeMarker table, actor and appendix templates receive maps, lists, booleans and strings projected from the selected actors. Class resolution, the API built-in and automatic template-error logging are disabled. Uploaded HTML, raw FreeMarker/Jinja, arbitrary expressions, scripts, external images, custom CSS and ZIP packages are outside the grammar. A missing block, unknown field or bad directive fails generation; error messages for line-level mistakes identify the line.
 

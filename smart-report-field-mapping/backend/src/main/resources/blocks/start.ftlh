@@ -14,7 +14,7 @@ thead{display:table-header-group;background:#e4eee9;color:#244c42} tr{page-break
 .numeric{font-size:8pt;text-align:right}.num{color:#1c5045;text-decoration:none}.input{background:#fbf2de}.ref{font-size:6pt;color:#49645b;white-space:nowrap}
 .label{width:29%}.logo{width:23px;height:23px;vertical-align:middle;margin-right:7px}
 .spark{width:100px;height:24px;display:block;margin-top:4px}
-.visuals{margin-top:16pt}.visual-card{page-break-inside:avoid;margin:10pt 0 14pt;padding:10pt;border:1px solid #d5e1db;border-radius:6px;background:#fbfdfc}.visual-card h3{margin-top:0}.visual-img{width:100%;height:auto;display:block;margin-top:6pt}
+.visuals{margin-top:16pt}.visual-card{page-break-inside:avoid;margin:10pt 0 14pt;padding:10pt;border:1px solid #d5e1db;border-radius:6px;background:#fbfdfc}.visual-card h3{margin-top:0}.visual-img{width:100%;height:auto;display:block;margin-top:6pt}.visual-refs{margin:6pt 0 0;font-size:7.5pt}
 .appendix{page-break-before:always}.source{font-size:8.5pt}.source th:first-child{width:10%}.source th:last-child{width:35%}.quiet{color:#52665f}
 .trace-open,.trace-panel,.source-toggle,.source-index-label{display:none}
 @media screen {

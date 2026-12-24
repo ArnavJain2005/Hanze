@@ -31,6 +31,34 @@ export interface ViewChoice {
   focus?: string;
   rate?: string;
 }
+/** One visualization the server allows for the model, selection and draft layout. */
+export interface VisualOption {
+  type: string;
+  kind: "line" | "grouped" | "bars" | "timeline" | "diagram";
+  source: string;
+  title: string;
+  caption: string;
+  description: string;
+  recommended: boolean;
+  measures: { key: string; label: string }[];
+  defaultMeasures: string[];
+  maxMeasures: number;
+  participants: Participant[];
+  minParticipants: number;
+}
+export interface VisualCatalog {
+  layoutVersion: number;
+  maxVisuals: number;
+  visuals: VisualOption[];
+  maxTables: number;
+  /** Every table of the draft's sections, so each can be placed on its own. */
+  tables: TableOption[];
+}
+export interface TableOption {
+  section: string;
+  key: string;
+  title: string;
+}
 export interface Receipt {
   id: string;
   expiresAt: string;
@@ -83,6 +111,40 @@ export async function inspect(
   if (entry) form.append("entry", entry);
   return (await checked("/api/inspect", { method: "POST", body: form })).json();
 }
+function appendView(form: FormData, view: ViewChoice) {
+  if (view.entry) form.append("entry", view.entry);
+  if (view.focus) form.append("focus", view.focus);
+  if (view.rate) form.append("rate", view.rate);
+}
+export function visualsForm(
+  model: File,
+  template: File,
+  actors: string[],
+  mapping?: Mapping,
+  view: ViewChoice = {},
+): FormData {
+  const form = new FormData();
+  form.append("model", model);
+  form.append("template", template);
+  form.append("actors", JSON.stringify(actors));
+  if (mapping) form.append("mapping", JSON.stringify(mapping));
+  appendView(form, view);
+  return form;
+}
+export async function visuals(
+  model: File,
+  template: File,
+  actors: string[],
+  mapping?: Mapping,
+  view: ViewChoice = {},
+): Promise<VisualCatalog> {
+  return (
+    await checked("/api/visuals", {
+      method: "POST",
+      body: visualsForm(model, template, actors, mapping, view),
+    })
+  ).json();
+}
 export function reportForm(
   model: File,
   template: File,
@@ -97,9 +159,7 @@ export function reportForm(
   form.append("actors", JSON.stringify(actors));
   form.append("locale", locale);
   if (mapping) form.append("mapping", JSON.stringify(mapping));
-  if (view.entry) form.append("entry", view.entry);
-  if (view.focus) form.append("focus", view.focus);
-  if (view.rate) form.append("rate", view.rate);
+  appendView(form, view);
   return form;
 }
 export async function generate(

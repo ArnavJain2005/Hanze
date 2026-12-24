@@ -10,21 +10,137 @@ import java.util.List;
 import javax.imageio.ImageIO;
 
 /**
- * Automatic, deterministic report visualization engine.
+ * Deterministic, server-owned report visualization engine.
  *
- * <p>Always produces a simple e3value diagram from the projected {@link ValueGraph} and inspects
- * only the active report blocks to select the most relevant chart(s) for the uploaded dataset.
- * Renders crisp, self-contained PNG data URIs so both sandboxed HTML previews and OpenHTMLtoPDF
- * display identical graphics without JavaScript or external resources.
+ * <p>The engine is the single source of truth for which visualizations the current data supports.
+ * It inspects only the report blocks that are active in the layout (after actor filtering and
+ * measure selection), never calculates new figures, and only plots values that are already present
+ * in those tables. Each visualization type is analysed into a {@link Plan}; the catalog lists the
+ * plans that exist for the current data, and rendering turns a plan into a PNG data URI using
+ * Java2D and the bundled fonts, so the sandboxed HTML preview and the PDF show identical images.
  */
 final class Visuals {
-  record Visual(String title, String caption, String image, String alt) {}
+  /** Every supported type, in catalog order. Layout files refer to these names. */
+  static final List<String> TYPES =
+      List.of(
+          "trend-line",
+          "cash-line",
+          "metrics-line",
+          "npv-bars",
+          "period-bars",
+          "period-breakdown",
+          "metrics-bars",
+          "metrics-breakdown",
+          "statement-bars",
+          "timeline-lanes",
+          "balances-line",
+          "rates-curve",
+          "comparison-bars",
+          "diagram");
+
+  /** Dated results bring their own chart data. Each of these charts belongs to one section. */
+  private static final Map<String, String> CASH =
+      Map.of(
+          "statement-bars", "statement",
+          "timeline-lanes", "timeline",
+          "balances-line", "balances",
+          "rates-curve", "rates",
+          "comparison-bars", "comparison");
+
+  private static final List<String> TIME_SERIES = List.of("trend-line", "cash-line", "metrics-line");
+  private static final List<String> COMPARISONS =
+      List.of("npv-bars", "period-bars", "period-breakdown", "metrics-bars", "metrics-breakdown");
+
+  record Option(String key, String label) {}
+
+  /** The data a visualization may read: the projected view and its active, filtered blocks. */
+  record Data(
+      ReportView view,
+      Map<String, List<Table>> active,
+      List<String> blockOrder,
+      DecimalFormat format) {}
+
+  /** One catalog entry: a visualization the current data supports and the settings it allows. */
+  record Candidate(
+      String type,
+      String kind,
+      String source,
+      String title,
+      String caption,
+      String description,
+      boolean recommended,
+      List<Option> measureOptions,
+      List<String> defaultMeasures,
+      int maxMeasures,
+      boolean participantChoice,
+      int minParticipants) {}
+
+  /** A rendered visualization and the model cells it plots, for its source references. */
+  record Visual(
+      String id,
+      String type,
+      String title,
+      String caption,
+      String image,
+      String alt,
+      List<Cell> cells) {}
+
+  enum Kind {
+    LINE,
+    GROUPED,
+    BARS,
+    TIMELINE,
+    DIAGRAM
+  }
+
+  /** What one visualization will draw. Holds only values copied from active table cells. */
+  record Plan(
+      String type,
+      Kind kind,
+      String source,
+      String title,
+      String caption,
+      String description,
+      List<String> axis,
+      List<SeriesData> series,
+      List<BarItem> bars,
+      String unit,
+      ValueGraph graph,
+      List<Option> measureOptions,
+      List<String> chosen,
+      int maxMeasures,
+      boolean participantChoice,
+      int minParticipants,
+      CashChart cash,
+      DecimalFormat format) {
+    Plan(
+        String type,
+        Kind kind,
+        String source,
+        String title,
+        String caption,
+        String description,
+        List<String> axis,
+        List<SeriesData> series,
+        List<BarItem> bars,
+        String unit,
+        ValueGraph graph,
+        List<Option> measureOptions,
+        List<String> chosen,
+        int maxMeasures,
+        boolean participantChoice,
+        int minParticipants) {
+      this(
+          type, kind, source, title, caption, description, axis, series, bars, unit, graph,
+          measureOptions, chosen, maxMeasures, participantChoice, minParticipants, null, null);
+    }
+  }
 
   private record DirKey(String from, String to) {}
 
-  record SeriesData(String name, double[] values, String unit) {}
+  record SeriesData(String name, double[] values, String unit, List<Cell> cells) {}
 
-  record BarItem(String label, double value, String formatted) {}
+  record BarItem(String key, String label, double value, String formatted, Cell cell) {}
 
   static final int WIDTH = 1120;
   static final Color BG = Color.WHITE;
@@ -74,278 +190,476 @@ final class Visuals {
     return BASE_BOLD.deriveFont(Font.BOLD, size);
   }
 
-  static List<Visual> build(
-      ReportView view,
-      Map<String, List<Table>> activeBlocks,
-      List<String> blockOrder,
-      DecimalFormat format) {
-    var out = new ArrayList<Visual>();
-    if (view.graph() != null && !view.graph().nodes().isEmpty()) {
-      out.add(e3valueDiagram(view.graph()));
+  // ---------------------------------------------------------------------------
+  // 1. Catalog, recommendation and rendering entry points
+  // ---------------------------------------------------------------------------
+
+  /** Every visualization the active data supports, with the recommended ones marked. */
+  static List<Candidate> catalog(Data d) {
+    var plans = new LinkedHashMap<String, Plan>();
+    for (String type : TYPES) {
+      var p = plan(type, d, null);
+      if (p != null) plans.put(type, p);
     }
-    out.addAll(selectCharts(activeBlocks, blockOrder, format));
-    // Dated results bring their own chart data; a chart appears only with its section.
-    for (var chart : view.charts()) {
-      if (blockOrder.contains(chart.block())) out.add(CashCharts.draw(chart, format));
-    }
+    var recommended = recommended(plans);
+    var out = new ArrayList<Candidate>();
+    for (var p : plans.values())
+      out.add(
+          new Candidate(
+              p.type(),
+              p.kind().name().toLowerCase(Locale.ROOT),
+              p.source(),
+              p.title(),
+              p.caption(),
+              p.description(),
+              recommended.contains(p.type()),
+              p.measureOptions(),
+              p.chosen(),
+              p.maxMeasures(),
+              p.participantChoice(),
+              p.minParticipants()));
     return List.copyOf(out);
   }
 
-  // ---------------------------------------------------------------------------
-  // 1. Smart chart selection (inspects only active report blocks)
-  // ---------------------------------------------------------------------------
-
-  private static List<Visual> selectCharts(
-      Map<String, List<Table>> activeBlocks, List<String> blockOrder, DecimalFormat format) {
-    var visuals = new ArrayList<Visual>();
-    if (activeBlocks.isEmpty()) return visuals;
-
-    // A) Multi-period time-series chart when temporal series are present
-    Visual timeSeries = pickTimeSeries(activeBlocks, blockOrder);
-    if (timeSeries != null) visuals.add(timeSeries);
-
-    // B) Cross-participant or financial breakdown bar chart when relevant
-    if (visuals.size() < 2) {
-      Visual comparison = pickComparisonChart(activeBlocks, blockOrder, format);
-      if (comparison != null) visuals.add(comparison);
-    }
-    return visuals;
+  /**
+   * The archive's automatic selection, kept for one-click defaults and version 1 layouts: one
+   * time series and one comparison when the data supports them, and every cash flow chart whose
+   * section is in the report. The e3value diagram is never
+   * recommended; it stays an explicit choice (see docs/VISUALIZATIONS.md).
+   */
+  static List<String> recommended(Map<String, Plan> plans) {
+    var out = new ArrayList<String>();
+    TIME_SERIES.stream().filter(plans::containsKey).findFirst().ifPresent(out::add);
+    COMPARISONS.stream().filter(plans::containsKey).findFirst().ifPresent(out::add);
+    TYPES.stream().filter(t -> CASH.containsKey(t) && plans.containsKey(t)).forEach(out::add);
+    return out;
   }
 
-  private static Visual pickTimeSeries(
-      Map<String, List<Table>> activeBlocks, List<String> blockOrder) {
-    for (String key : List.of("trend", "cash")) {
-      if (!blockOrder.contains(key)) continue;
-      var tables = activeBlocks.getOrDefault(key, List.of());
-      if (tables.isEmpty()) continue;
-      var t = tables.getFirst();
-      if (t.columns().size() < 2 || t.rows().isEmpty()) continue;
-      var series = extractSeriesFromTable(t, 8);
-      if (series.isEmpty()) continue;
-      String unit = series.getFirst().unit();
-      String title =
-          key.equals("trend")
-              ? "Cumulative value trajectory"
-              : "Annual net cash flow over time";
-      String caption =
-          series.size() == 1
-              ? "Multi-period trajectory for " + series.getFirst().name() + unitSuffix(unit) + "."
-              : "Multi-period comparison across "
-                  + series.size()
-                  + " participants"
-                  + unitSuffix(unit)
-                  + ".";
-      String img = renderLineChart(t.columns(), series, unit);
-      return new Visual(title, caption, img, title);
+  /** Recommended visualizations rendered with default settings, for version 1 layouts. */
+  static List<Visual> automatic(Data d) {
+    var plans = new LinkedHashMap<String, Plan>();
+    for (String type : TYPES) {
+      var p = plan(type, d, null);
+      if (p != null) plans.put(type, p);
     }
+    var out = new ArrayList<Visual>();
+    for (String type : recommended(plans)) out.add(render(type, plans.get(type), "", ""));
+    return List.copyOf(out);
+  }
 
-    if (blockOrder.contains("metrics")) {
-      var tables = activeBlocks.getOrDefault("metrics", List.of());
-      var multi =
-          tables.stream().filter(t -> t.columns().size() >= 2 && !t.rows().isEmpty()).toList();
-      if (!multi.isEmpty()) {
-        // Case 1: Multiple participants share a common multi-period measure & period axis
-        if (multi.size() >= 2) {
-          var firstPeriods = multi.getFirst().columns();
-          boolean sameAxis = multi.stream().allMatch(t -> t.columns().equals(firstPeriods));
-          if (sameAxis) {
-            var measureBuckets = new LinkedHashMap<String, List<SeriesData>>();
-            var measureLabels = new LinkedHashMap<String, String>();
-            for (var t : multi) {
-              for (var r : t.rows()) {
-                if (r.cells().size() != firstPeriods.size()) continue;
-                String unit = cellUnit(r.cells().getFirst());
-                String bucketKey = r.measureKey() + "|" + unit;
-                double[] vals = toDoubles(r.cells());
-                if (vals == null) continue;
-                measureBuckets
-                    .computeIfAbsent(bucketKey, k -> new ArrayList<>())
-                    .add(new SeriesData(t.title(), vals, unit));
-                measureLabels.putIfAbsent(bucketKey, r.label());
-              }
-            }
-            String bestKey = null;
-            int bestCount = 1;
-            for (var entry : measureBuckets.entrySet()) {
-              if (entry.getValue().size() > bestCount) {
-                bestCount = entry.getValue().size();
-                bestKey = entry.getKey();
-              }
-            }
-            if (bestKey != null) {
-              var chosen = measureBuckets.get(bestKey);
-              if (chosen.size() > 8) chosen = chosen.subList(0, 8);
-              String unit = chosen.getFirst().unit();
-              String label = measureLabels.get(bestKey);
-              String title = label + " over time";
-              String caption =
-                  "Comparing "
-                      + chosen.size()
-                      + " participants across "
-                      + firstPeriods.size()
-                      + " periods"
-                      + unitSuffix(unit)
-                      + ".";
-              return new Visual(title, caption, renderLineChart(firstPeriods, chosen, unit), title);
-            }
+  /**
+   * Analyses one visualization type against the active data. Returns null when the data does not
+   * support it. A non-null {@code measures} list must name options of this type for this data.
+   */
+  static Plan plan(String type, Data d, List<String> measures) {
+    return switch (type) {
+      case "trend-line" -> seriesBlock(d, "trend", type, measures);
+      case "cash-line" -> seriesBlock(d, "cash", type, measures);
+      case "metrics-line" -> metricsLine(d, measures);
+      case "npv-bars" -> npvBars(d, measures);
+      case "period-bars" -> periodBars(d, measures);
+      case "period-breakdown" -> periodBreakdown(d, measures);
+      case "metrics-bars" -> metricsBars(d, measures);
+      case "metrics-breakdown" -> metricsBreakdown(d, measures);
+      case "statement-bars", "timeline-lanes", "balances-line", "rates-curve", "comparison-bars" ->
+          cash(d, type, measures);
+      case "diagram" -> diagram(d, measures);
+      default -> throw Problem.input("Unknown visualization type.");
+    };
+  }
+
+  static Visual render(String id, Plan p, String title, String caption) {
+    String t = title == null || title.isBlank() ? p.title() : title;
+    String c = caption == null || caption.isBlank() ? p.caption() : caption;
+    if (p.cash() != null)
+      return new Visual(
+          id, p.type(), t, c, CashCharts.draw(p.cash(), p.format()), CashCharts.alt(t, p.cash()),
+          p.cash().cells());
+    String image =
+        switch (p.kind()) {
+          case TIMELINE -> throw new IllegalStateException("A timeline needs dated results.");
+          case LINE -> renderLineChart(p.axis(), p.series(), p.unit());
+          case GROUPED -> renderGroupedBars(p.axis(), p.series(), p.unit());
+          case BARS -> renderHorizontalBars(p.bars(), p.unit());
+          case DIAGRAM ->
+              p.graph().edges().isEmpty()
+                  ? renderParticipantOverview(p.graph())
+                  : renderExchangeDiagram(p.graph());
+        };
+    var cells = new ArrayList<Cell>();
+    for (var s : p.series()) cells.addAll(s.cells());
+    for (var b : p.bars()) cells.add(b.cell());
+    return new Visual(id, p.type(), t, c, image, alt(t, p), List.copyOf(cells));
+  }
+
+  // ---------------------------------------------------------------------------
+  // 2. Type analysers (inspect only active report blocks)
+  // ---------------------------------------------------------------------------
+
+  private static void noMeasures(List<String> measures) {
+    Problem.require(measures == null, "This visualization has no measure setting.");
+  }
+
+  private static List<Table> active(Data d, String block) {
+    if (!d.blockOrder().contains(block)) return List.of();
+    return d.active().getOrDefault(block, List.of());
+  }
+
+  private static Plan seriesBlock(Data d, String block, String type, List<String> measures) {
+    noMeasures(measures);
+    var tables = active(d, block);
+    if (tables.isEmpty()) return null;
+    var t = tables.getFirst();
+    if (t.columns().size() < 2 || t.rows().isEmpty()) return null;
+    var all = extractSeriesFromTable(t, 8);
+    if (all.isEmpty()) return null;
+    String unit = all.getFirst().unit();
+    var series = all.stream().filter(s -> s.unit().equals(unit)).toList();
+    boolean trend = block.equals("trend");
+    String title = trend ? "Cumulative value trajectory" : "Annual net cash flow over time";
+    String caption =
+        series.size() == 1
+            ? "Multi-period trajectory for " + series.getFirst().name() + unitSuffix(unit) + "."
+            : "Multi-period comparison across "
+                + series.size()
+                + " participants"
+                + unitSuffix(unit)
+                + ".";
+    String description =
+        trend
+            ? "Line chart of each participant's cumulative value per year."
+            : "Line chart of each participant's net cash flow per year.";
+    return new Plan(
+        type, Kind.LINE, block, title, caption, description, t.columns(), series, List.of(), unit,
+        null, List.of(), List.of(), 0, true, 1);
+  }
+
+  private static Plan metricsLine(Data d, List<String> measures) {
+    var multi =
+        active(d, "metrics").stream()
+            .filter(t -> t.columns().size() >= 2 && !t.rows().isEmpty())
+            .toList();
+    if (multi.isEmpty()) return null;
+    if (multi.size() >= 2) {
+      var axis = multi.getFirst().columns();
+      if (multi.stream().allMatch(t -> t.columns().equals(axis))) {
+        var buckets = new LinkedHashMap<String, List<SeriesData>>();
+        var labels = new LinkedHashMap<String, String>();
+        var units = new LinkedHashMap<String, String>();
+        for (var t : multi)
+          for (var r : t.rows()) {
+            if (r.cells().size() != axis.size()) continue;
+            String unit = cellUnit(r.cells().getFirst());
+            if (!units.getOrDefault(r.measureKey(), unit).equals(unit)) continue;
+            double[] vals = toDoubles(r.cells());
+            if (vals == null || !sameUnit(r.cells(), unit)) continue;
+            units.putIfAbsent(r.measureKey(), unit);
+            labels.putIfAbsent(r.measureKey(), r.label());
+            buckets
+                .computeIfAbsent(r.measureKey(), k -> new ArrayList<>())
+                .add(new SeriesData(t.title(), vals, unit, r.cells()));
           }
+        var options = new ArrayList<Option>();
+        String best = null;
+        for (var e : buckets.entrySet()) {
+          if (e.getValue().size() < 2) continue;
+          options.add(new Option(e.getKey(), labels.get(e.getKey())));
+          if (best == null || e.getValue().size() > buckets.get(best).size()) best = e.getKey();
         }
-        // Case 2: Single participant (or first multi-period table) with 1..6 same-unit rows
-        var t = multi.getFirst();
-        var grouped = groupRowsByUnit(t.rows(), t.columns().size());
-        var bestUnitGroup = largestUnitGroup(grouped, 1);
-        if (bestUnitGroup != null && !bestUnitGroup.isEmpty()) {
-          var chosen = bestUnitGroup.size() > 6 ? bestUnitGroup.subList(0, 6) : bestUnitGroup;
-          String unit = chosen.getFirst().unit();
-          String title = t.title() + " trend";
+        if (best != null) {
+          var chosen = choose(measures, options, List.of(best), 1);
+          String key = chosen.getFirst();
+          var series = buckets.get(key);
+          if (series.size() > 8) series = series.subList(0, 8);
+          String unit = units.get(key);
+          String title = labels.get(key) + " over time";
           String caption =
-              "Multi-period series across "
-                  + t.columns().size()
+              "Comparing "
+                  + series.size()
+                  + " participants across "
+                  + axis.size()
                   + " periods"
                   + unitSuffix(unit)
                   + ".";
-          return new Visual(title, caption, renderLineChart(t.columns(), chosen, unit), title);
+          return new Plan(
+              "metrics-line", Kind.LINE, "metrics", title, caption,
+              "Line chart comparing one measure across participants over the periods in the file.",
+              axis, series, List.of(), unit, null, options, chosen, 1, true, 2);
         }
       }
+    }
+    // A single participant's multi-period table: same-unit rows as lines.
+    var t = multi.getFirst();
+    var best = largestUnitGroup(groupRowsByUnit(t.rows(), t.columns().size()), 1);
+    if (best == null || best.isEmpty()) return null;
+    var options = new ArrayList<Option>();
+    var byKey = new LinkedHashMap<String, SeriesData>();
+    for (int i = 0; i < t.rows().size(); i++) {
+      var r = t.rows().get(i);
+      for (var s : best)
+        if (s.cells() == r.cells() && !byKey.containsKey(r.measureKey())) {
+          byKey.put(r.measureKey(), s);
+          options.add(new Option(r.measureKey(), r.label()));
+        }
+    }
+    var defaults = options.stream().limit(6).map(Option::key).toList();
+    var chosen = choose(measures, options, defaults, 6);
+    var series = chosen.stream().map(byKey::get).toList();
+    String unit = series.getFirst().unit();
+    String title = t.title() + " trend";
+    String caption =
+        "Multi-period series across " + t.columns().size() + " periods" + unitSuffix(unit) + ".";
+    return new Plan(
+        "metrics-line", Kind.LINE, "metrics", title, caption,
+        "Line chart of one participant's same-unit figures over the periods in the file.",
+        t.columns(), series, List.of(), unit, null, options, chosen, 6, false, 1);
+  }
+
+  private static Plan npvBars(Data d, List<String> measures) {
+    noMeasures(measures);
+    var tables = active(d, "npv");
+    if (tables.isEmpty()) return null;
+    var t = tables.getFirst();
+    var items = new ArrayList<BarItem>();
+    String unit = null;
+    for (var r : t.rows()) {
+      if (r.cells().isEmpty()) continue;
+      var c = r.cells().getFirst();
+      if (unit == null) unit = cellUnit(c);
+      if (!cellUnit(c).equals(unit)) continue;
+      double v = displayDouble(c);
+      if (Double.isFinite(v))
+        items.add(new BarItem(r.label(), r.label(), v, formatCell(c, d.format()), c));
+    }
+    if (items.size() < 2) return null;
+    String title = "Full-period value by participant";
+    String caption = "Net value comparison across selected participants" + unitSuffix(unit) + ".";
+    return new Plan(
+        "npv-bars", Kind.BARS, "npv", title, caption,
+        "Diverging bar chart of each participant's full-period value.",
+        List.of(), List.of(), items, unit, null, List.of(), List.of(), 0, true, 2);
+  }
+
+  private static final List<String> PREFERRED_PERIOD =
+      List.of("TOTAL REVENUE", "TOTAL EXPENSES", "NET VALUE");
+
+  private static Plan periodBars(Data d, List<String> measures) {
+    var tables = active(d, "period");
+    if (tables.size() < 2) return null;
+    var common = findCommonSinglePeriodMeasures(tables);
+    if (common.isEmpty()) return null;
+    var options = common.keySet().stream().map(k -> new Option(k, k)).toList();
+    var defaults = new ArrayList<String>();
+    for (String p : PREFERRED_PERIOD) if (common.containsKey(p)) defaults.add(p);
+    if (defaults.isEmpty()) common.keySet().stream().limit(3).forEach(defaults::add);
+    String firstUnit = common.get(defaults.getFirst());
+    var sameUnitDefaults = defaults.stream().filter(l -> firstUnit.equals(common.get(l))).toList();
+    var chosen = choose(measures, options, sameUnitDefaults, 4);
+    String unit = common.get(chosen.getFirst());
+    Problem.require(
+        chosen.stream().allMatch(l -> unit.equals(common.get(l))),
+        "Choose measures that share one unit for this chart.");
+    int limit = Math.min(tables.size(), 8);
+    var actors = new ArrayList<String>();
+    for (int i = 0; i < limit; i++) actors.add(tables.get(i).title());
+    var series = new ArrayList<SeriesData>();
+    for (String label : chosen) {
+      double[] vals = new double[limit];
+      var cells = new ArrayList<Cell>();
+      for (int i = 0; i < limit; i++) {
+        var c = findRowCell(tables.get(i), label);
+        if (c == null || !Double.isFinite(displayDouble(c))) return null;
+        vals[i] = displayDouble(c);
+        cells.add(c);
+      }
+      series.add(new SeriesData(label, vals, unit, cells));
+    }
+    String title = "Financial results by participant";
+    String caption =
+        "Grouped comparison of "
+            + String.join(", ", chosen)
+            + " across "
+            + limit
+            + " participants"
+            + unitSuffix(unit)
+            + ".";
+    return new Plan(
+        "period-bars", Kind.GROUPED, "period", title, caption,
+        "Grouped bar chart comparing contract-period results across participants.",
+        actors, series, List.of(), unit, null, options, chosen, 4, true, 2);
+  }
+
+  private static Plan periodBreakdown(Data d, List<String> measures) {
+    var tables = active(d, "period");
+    if (tables.size() != 1) return null;
+    var t = tables.getFirst();
+    return breakdown(
+        d, t, measures, "period-breakdown", "period",
+        "Financial breakdown — " + t.title(),
+        "Contract-period results for " + t.title(),
+        "Bar chart of one participant's contract-period results in one unit.",
+        true);
+  }
+
+  private static Plan metricsBars(Data d, List<String> measures) {
+    var single =
+        active(d, "metrics").stream()
+            .filter(t -> t.columns().size() == 1 && !t.rows().isEmpty())
+            .toList();
+    if (single.size() < 2) return null;
+    var buckets = new LinkedHashMap<String, List<BarItem>>();
+    var labels = new LinkedHashMap<String, String>();
+    var units = new LinkedHashMap<String, String>();
+    for (var t : single)
+      for (var r : t.rows()) {
+        if (r.cells().size() != 1) continue;
+        var c = r.cells().getFirst();
+        String unit = cellUnit(c);
+        if (!units.getOrDefault(r.measureKey(), unit).equals(unit)) continue;
+        double v = displayDouble(c);
+        if (!Double.isFinite(v)) continue;
+        units.putIfAbsent(r.measureKey(), unit);
+        labels.putIfAbsent(r.measureKey(), r.label());
+        buckets
+            .computeIfAbsent(r.measureKey(), k -> new ArrayList<>())
+            .add(new BarItem(t.title(), t.title(), v, formatCell(c, d.format()), c));
+      }
+    var options = new ArrayList<Option>();
+    String best = null;
+    for (var e : buckets.entrySet()) {
+      if (e.getValue().size() < 2) continue;
+      options.add(new Option(e.getKey(), labels.get(e.getKey())));
+      if (best == null || e.getValue().size() > buckets.get(best).size()) best = e.getKey();
+    }
+    if (best == null) return null;
+    String key = choose(measures, options, List.of(best), 1).getFirst();
+    var items = buckets.get(key);
+    if (items.size() > 10) items = items.subList(0, 10);
+    String unit = units.get(key);
+    return new Plan(
+        "metrics-bars", Kind.BARS, "metrics",
+        labels.get(key) + " by participant",
+        "Comparison across " + items.size() + " participants" + unitSuffix(unit) + ".",
+        "Bar chart comparing one measure across participants.",
+        List.of(), List.of(), items, unit, null, options, List.of(key), 1, true, 2);
+  }
+
+  private static Plan metricsBreakdown(Data d, List<String> measures) {
+    var single =
+        active(d, "metrics").stream()
+            .filter(t -> t.columns().size() == 1 && !t.rows().isEmpty())
+            .toList();
+    if (single.size() != 1) return null;
+    var t = single.getFirst();
+    return breakdown(
+        d, t, measures, "metrics-breakdown", "metrics",
+        "Key figures — " + t.title(),
+        "Comparable figures for " + t.title(),
+        "Bar chart of one participant's same-unit figures.",
+        false);
+  }
+
+  private static Plan breakdown(
+      Data d,
+      Table t,
+      List<String> measures,
+      String type,
+      String source,
+      String title,
+      String captionStem,
+      String description,
+      boolean labelKeys) {
+    var items = singleColumnBarItems(t, d.format(), labelKeys);
+    if (items.size() < 2) return null;
+    var options = items.stream().map(i -> new Option(i.key(), i.label())).toList();
+    var chosen = choose(measures, options, options.stream().map(Option::key).toList(), 10);
+    Problem.require(chosen.size() >= 2, "Choose at least two figures for this chart.");
+    var picked = items.stream().filter(i -> chosen.contains(i.key())).toList();
+    String unit = cellUnit(picked.getFirst().cell());
+    return new Plan(
+        type, Kind.BARS, source, title, captionStem + unitSuffix(unit) + ".", description,
+        List.of(), List.of(), picked, unit, null, options, chosen, 10, false, 1);
+  }
+
+  /** A chart supplied with dated results. It needs every table figure it plots to be shown. */
+  private static Plan cash(Data d, String type, List<String> measures) {
+    noMeasures(measures);
+    String block = CASH.get(type);
+    var shown = new HashSet<Cell>();
+    for (var t : active(d, block)) for (var r : t.rows()) shown.addAll(r.cells());
+    for (var chart : d.view().charts()) {
+      if (!chart.block().equals(block) || !shown.containsAll(chart.tableCells())) continue;
+      var kind =
+          switch (chart) {
+            case CashChart.Balance c -> Kind.LINE;
+            case CashChart.Profile c -> Kind.LINE;
+            case CashChart.Groups c -> Kind.GROUPED;
+            case CashChart.Bars c -> Kind.BARS;
+            case CashChart.Timeline c -> Kind.TIMELINE;
+          };
+      String description =
+          switch (chart) {
+            case CashChart.Balance c ->
+                "Line chart of the running balance on every payment date, with the payback dates.";
+            case CashChart.Profile c ->
+                "Curve of the net present value at each interest rate, with the break-even rate.";
+            case CashChart.Groups c ->
+                type.equals("statement-bars")
+                    ? "Grouped bars of revenue, expenses and net cash in each contract period."
+                    : "Grouped bars of the net present value of each evaluation in the ZIP.";
+            case CashChart.Bars c ->
+                type.equals("statement-bars")
+                    ? "Bar chart of each participant's net value."
+                    : "Bar chart of the net value of each variant in the ZIP.";
+            case CashChart.Timeline c -> "Shows which model variant applies in each period.";
+          };
+      return new Plan(
+          type, kind, block, chart.title(), chart.caption(), description, List.of(), List.of(),
+          List.of(), "", null, List.of(), List.of(), 0, false, 1, chart, d.format());
     }
     return null;
   }
 
-  private static Visual pickComparisonChart(
-      Map<String, List<Table>> activeBlocks, List<String> blockOrder, DecimalFormat format) {
-    // Case 1: VPP NPV comparison across 2+ actors
-    if (blockOrder.contains("npv")) {
-      var tables = activeBlocks.getOrDefault("npv", List.of());
-      if (!tables.isEmpty()) {
-        var t = tables.getFirst();
-        if (t.rows().size() >= 2) {
-          var items = new ArrayList<BarItem>();
-          String unit = "";
-          for (var r : t.rows()) {
-            if (r.cells().isEmpty()) continue;
-            var c = r.cells().getFirst();
-            unit = unit.isEmpty() ? cellUnit(c) : unit;
-            double v = displayDouble(c);
-            if (Double.isFinite(v)) items.add(new BarItem(r.label(), v, formatCell(c, format)));
-          }
-          if (items.size() >= 2) {
-            String title = "Full-period value by participant";
-            String caption =
-                "Net value comparison across selected participants" + unitSuffix(unit) + ".";
-            return new Visual(title, caption, renderHorizontalBars(items, unit), title);
-          }
-        }
-      }
-    }
-
-    // Case 2: HVAC / graph contract-period results
-    if (blockOrder.contains("period")) {
-      var tables = activeBlocks.getOrDefault("period", List.of());
-      if (tables.size() >= 2) {
-        var common = findCommonSinglePeriodMeasures(tables);
-        if (!common.isEmpty()) {
-          List<String> preferred = List.of("TOTAL REVENUE", "TOTAL EXPENSES", "NET VALUE");
-          var chosenLabels = new ArrayList<String>();
-          for (String p : preferred) if (common.containsKey(p)) chosenLabels.add(p);
-          if (chosenLabels.isEmpty()) {
-            for (String k : common.keySet()) {
-              if (chosenLabels.size() < 3) chosenLabels.add(k);
-            }
-          }
-          String unit = common.get(chosenLabels.getFirst());
-          var sameUnitLabels =
-              chosenLabels.stream().filter(l -> unit.equals(common.get(l))).toList();
-          if (!sameUnitLabels.isEmpty()) {
-            var actors = new ArrayList<String>();
-            var series = new ArrayList<SeriesData>();
-            int limit = Math.min(tables.size(), 8);
-            for (int i = 0; i < limit; i++) actors.add(tables.get(i).title());
-            for (String metricLabel : sameUnitLabels) {
-              double[] vals = new double[limit];
-              for (int i = 0; i < limit; i++) {
-                vals[i] = findRowValue(tables.get(i), metricLabel);
-              }
-              series.add(new SeriesData(metricLabel, vals, unit));
-            }
-            String title = "Financial results by participant";
-            String caption =
-                "Grouped comparison of "
-                    + String.join(", ", sameUnitLabels)
-                    + " across "
-                    + limit
-                    + " participants"
-                    + unitSuffix(unit)
-                    + ".";
-            return new Visual(title, caption, renderGroupedBars(actors, series, unit), title);
-          }
-        }
-      } else if (tables.size() == 1) {
-        var t = tables.getFirst();
-        var items = singleColumnBarItems(t, format);
-        if (items.size() >= 2) {
-          String unit = t.columns().isEmpty() ? "" : t.columns().getFirst();
-          String title = "Financial breakdown — " + t.title();
-          String caption = "Contract-period results for " + t.title() + unitSuffix(unit) + ".";
-          return new Visual(title, caption, renderHorizontalBars(items, unit), title);
-        }
-      }
-    }
-
-    // Case 3: Mapped / Series single-period comparison
-    if (blockOrder.contains("metrics")) {
-      var tables = activeBlocks.getOrDefault("metrics", List.of());
-      var single =
-          tables.stream().filter(t -> t.columns().size() == 1 && !t.rows().isEmpty()).toList();
-      if (single.size() >= 2) {
-        var buckets = new LinkedHashMap<String, List<BarItem>>();
-        var bucketLabels = new LinkedHashMap<String, String>();
-        var bucketUnits = new LinkedHashMap<String, String>();
-        for (var t : single) {
-          for (var r : t.rows()) {
-            if (r.cells().size() != 1) continue;
-            var c = r.cells().getFirst();
-            String unit = cellUnit(c);
-            String key = r.measureKey() + "|" + unit;
-            double v = displayDouble(c);
-            if (!Double.isFinite(v)) continue;
-            buckets
-                .computeIfAbsent(key, k -> new ArrayList<>())
-                .add(new BarItem(t.title(), v, formatCell(c, format)));
-            bucketLabels.putIfAbsent(key, r.label());
-            bucketUnits.putIfAbsent(key, unit);
-          }
-        }
-        String bestKey = null;
-        int bestCount = 1;
-        for (var entry : buckets.entrySet()) {
-          if (entry.getValue().size() > bestCount) {
-            bestCount = entry.getValue().size();
-            bestKey = entry.getKey();
-          }
-        }
-        if (bestKey != null) {
-          var items = buckets.get(bestKey);
-          if (items.size() > 10) items = items.subList(0, 10);
-          String unit = bucketUnits.get(bestKey);
-          String title = bucketLabels.get(bestKey) + " by participant";
-          String caption =
-              "Comparison across " + items.size() + " participants" + unitSuffix(unit) + ".";
-          return new Visual(title, caption, renderHorizontalBars(items, unit), title);
-        }
-      } else if (single.size() == 1) {
-        var t = single.getFirst();
-        var items = singleColumnBarItems(t, format);
-        if (items.size() >= 2) {
-          String unit = cellUnit(t.rows().getFirst().cells().getFirst());
-          String title = "Key figures — " + t.title();
-          String caption = "Comparable figures for " + t.title() + unitSuffix(unit) + ".";
-          return new Visual(title, caption, renderHorizontalBars(items, unit), title);
-        }
-      }
-    }
-
-    return null;
+  private static Plan diagram(Data d, List<String> measures) {
+    noMeasures(measures);
+    var g = d.view().graph();
+    if (g == null || g.nodes().isEmpty()) return null;
+    boolean edges = !g.edges().isEmpty();
+    String title = edges ? "Value model diagram (e3value)" : "Participant overview (e3value)";
+    String caption =
+        edges
+            ? "Actors (single border), market segments (stacked border), value activities"
+                + " (rounded boxes), and value exchanges."
+            : "Selected participants and roles represented in this report.";
+    return new Plan(
+        "diagram", Kind.DIAGRAM, "actors", title, caption,
+        edges
+            ? "Simplified e3value diagram of the selected actors, their activities and value"
+                + " exchanges. Excluded actors appear only as \"Other party\"."
+            : "Overview of the selected participants and their roles.",
+        List.of(), List.of(), List.of(), "", g, List.of(), List.of(), 0, false, 1);
   }
+
+  /** Validates a requested measure list against the options, or returns the defaults. */
+  private static List<String> choose(
+      List<String> requested, List<Option> options, List<String> defaults, int max) {
+    if (requested == null) return defaults.size() > max ? defaults.subList(0, max) : defaults;
+    Problem.require(
+        !options.isEmpty() && requested.size() >= 1 && requested.size() <= max,
+        "Choose between 1 and " + max + " measures for this visualization.");
+    var keys = new HashSet<String>();
+    options.forEach(o -> keys.add(o.key()));
+    Problem.require(
+        keys.containsAll(requested),
+        "A chosen measure is not available for this visualization with the current sections,"
+            + " figures and participants.");
+    // Keep the option order so output does not depend on click order.
+    return options.stream().map(Option::key).filter(requested::contains).toList();
+  }
+
+  // ---------------------------------------------------------------------------
+  // 3. Table helpers (copy values; never derive new ones)
+  // ---------------------------------------------------------------------------
 
   private static Map<String, String> findCommonSinglePeriodMeasures(List<Table> tables) {
     Map<String, Integer> counts = new LinkedHashMap<>();
@@ -367,25 +681,26 @@ final class Visuals {
     return common;
   }
 
-  private static double findRowValue(Table t, String rowLabel) {
-    for (var r : t.rows()) {
-      if (r.label().equals(rowLabel) && !r.cells().isEmpty()) {
-        return displayDouble(r.cells().getFirst());
-      }
-    }
-    return 0.0;
+  /** The cell for a row label, or null when the participant has no such row (never zero). */
+  private static Cell findRowCell(Table t, String rowLabel) {
+    for (var r : t.rows())
+      if (r.label().equals(rowLabel) && r.cells().size() == 1) return r.cells().getFirst();
+    return null;
   }
 
-  private static List<BarItem> singleColumnBarItems(Table t, DecimalFormat format) {
+  private static List<BarItem> singleColumnBarItems(
+      Table t, DecimalFormat format, boolean labelKeys) {
     Map<String, List<BarItem>> byUnit = new LinkedHashMap<>();
+    var seen = new HashSet<String>();
     for (var r : t.rows()) {
       if (r.cells().size() != 1) continue;
       var c = r.cells().getFirst();
       double v = displayDouble(c);
-      if (!Double.isFinite(v)) continue;
+      String key = labelKeys ? r.label() : r.measureKey();
+      if (!Double.isFinite(v) || !seen.add(key)) continue;
       byUnit
           .computeIfAbsent(cellUnit(c), k -> new ArrayList<>())
-          .add(new BarItem(r.label(), v, formatCell(c, format)));
+          .add(new BarItem(key, r.label(), v, formatCell(c, format), c));
     }
     List<BarItem> best = List.of();
     for (var list : byUnit.values()) {
@@ -400,8 +715,9 @@ final class Visuals {
     for (var r : t.rows()) {
       if (r.cells().size() != cols) continue;
       double[] vals = toDoubles(r.cells());
-      if (vals == null) continue;
-      out.add(new SeriesData(r.label(), vals, cellUnit(r.cells().getFirst())));
+      String unit = cellUnit(r.cells().getFirst());
+      if (vals == null || !sameUnit(r.cells(), unit)) continue;
+      out.add(new SeriesData(r.label(), vals, unit, r.cells()));
       if (out.size() >= maxSeries) break;
     }
     return out;
@@ -412,9 +728,9 @@ final class Visuals {
     for (var r : rows) {
       if (r.cells().size() != cols) continue;
       double[] vals = toDoubles(r.cells());
-      if (vals == null) continue;
       String u = cellUnit(r.cells().getFirst());
-      map.computeIfAbsent(u, k -> new ArrayList<>()).add(new SeriesData(r.label(), vals, u));
+      if (vals == null || !sameUnit(r.cells(), u)) continue;
+      map.computeIfAbsent(u, k -> new ArrayList<>()).add(new SeriesData(r.label(), vals, u, r.cells()));
     }
     return map;
   }
@@ -426,6 +742,10 @@ final class Visuals {
       if (list.size() >= minSize && (best == null || list.size() > best.size())) best = list;
     }
     return best;
+  }
+
+  private static boolean sameUnit(List<Cell> cells, String unit) {
+    return cells.stream().allMatch(c -> cellUnit(c).equals(unit));
   }
 
   private static double[] toDoubles(List<Cell> cells) {
@@ -457,21 +777,75 @@ final class Visuals {
     return unit == null || unit.isBlank() ? "" : " (" + unit + ")";
   }
 
-  // ---------------------------------------------------------------------------
-  // 2. Simple e3value Diagram Renderer
-  // ---------------------------------------------------------------------------
-
-  private static Visual e3valueDiagram(ValueGraph graph) {
-    boolean hasEdges = !graph.edges().isEmpty();
-    String title = hasEdges ? "Value model diagram (e3value)" : "Participant overview (e3value)";
-    String caption =
-        hasEdges
-            ? "Actors (single border), market segments (stacked border), value activities"
-                + " (rounded boxes), and value exchanges."
-            : "Selected participants and roles represented in this report.";
-    String img = hasEdges ? renderExchangeDiagram(graph) : renderParticipantOverview(graph);
-    return new Visual(title, caption, img, title);
+  /**
+   * A text alternative that names every label drawn into the image. It serves screen readers and
+   * puts the image's words into the HTML, so the excluded-actor scan also covers the picture.
+   */
+  private static String alt(String title, Plan p) {
+    var b = new StringBuilder(title).append(". ");
+    switch (p.kind()) {
+      case LINE ->
+          b.append("Line chart")
+              .append(unitSuffix(p.unit()))
+              .append(" from ")
+              .append(p.axis().getFirst())
+              .append(" to ")
+              .append(p.axis().getLast())
+              .append(". Lines: ")
+              .append(String.join("; ", p.series().stream().map(SeriesData::name).toList()))
+              .append(".");
+      case GROUPED ->
+          b.append("Grouped bar chart")
+              .append(unitSuffix(p.unit()))
+              .append(". Participants: ")
+              .append(String.join("; ", p.axis()))
+              .append(". Bars: ")
+              .append(String.join("; ", p.series().stream().map(SeriesData::name).toList()))
+              .append(".");
+      case BARS ->
+          b.append("Bar chart")
+              .append(unitSuffix(p.unit()))
+              .append(": ")
+              .append(
+                  String.join(
+                      "; ", p.bars().stream().map(i -> i.label() + " " + i.formatted()).toList()))
+              .append(".");
+      case DIAGRAM -> {
+        var names = new HashMap<String, String>();
+        var parts = new ArrayList<String>();
+        for (var n : p.graph().nodes()) {
+          names.put(n.id(), n.name());
+          parts.add(
+              n.name()
+                  + " ("
+                  + n.role()
+                  + (n.activities().isEmpty() ? "" : "; " + String.join(", ", n.activities()))
+                  + ")");
+        }
+        b.append("Diagram. Participants: ").append(String.join("; ", parts)).append(".");
+        if (!p.graph().edges().isEmpty())
+          b.append(" Exchanges: ")
+              .append(
+                  String.join(
+                      "; ",
+                      p.graph().edges().stream()
+                          .map(
+                              e ->
+                                  names.getOrDefault(e.fromId(), "")
+                                      + " to "
+                                      + names.getOrDefault(e.toId(), "")
+                                      + ": "
+                                      + e.label())
+                          .toList()))
+              .append(".");
+      }
+    }
+    return b.toString();
   }
+
+  // ---------------------------------------------------------------------------
+  // 4. Simple e3value Diagram Renderer
+  // ---------------------------------------------------------------------------
 
   private static String renderExchangeDiagram(ValueGraph graph) {
     var allNodes = graph.nodes();
@@ -911,7 +1285,7 @@ final class Visuals {
   }
 
   // ---------------------------------------------------------------------------
-  // 3. Multi-Period Line Chart Renderer
+  // 5. Multi-Period Line Chart Renderer
   // ---------------------------------------------------------------------------
 
   private static String renderLineChart(
@@ -1020,7 +1394,7 @@ final class Visuals {
   }
 
   // ---------------------------------------------------------------------------
-  // 4. Grouped Bar Chart Renderer (e.g., HVAC Revenue / Expenses / Net Value)
+  // 6. Grouped Bar Chart Renderer (e.g., HVAC Revenue / Expenses / Net Value)
   // ---------------------------------------------------------------------------
 
   static String renderGroupedBars(
@@ -1035,7 +1409,6 @@ final class Visuals {
       double minVal = 0, maxVal = 0;
       for (var s : series) {
         for (double v : s.values()) {
-          if (Double.isNaN(v)) continue;
           minVal = Math.min(minVal, v);
           maxVal = Math.max(maxVal, v);
         }
@@ -1089,7 +1462,6 @@ final class Visuals {
         double groupStart = left + c * groupSlot + (groupSlot - groupW) / 2.0;
         for (int s = 0; s < serCount; s++) {
           double v = series.get(s).values()[c];
-          if (Double.isNaN(v)) continue; // a missing result leaves a gap, never a zero bar
           int valY = mapY(v, minVal, maxVal, top, plotH);
           int bx = (int) Math.round(groupStart + s * (barW + barGap));
           int bw = (int) Math.round(barW);
@@ -1126,7 +1498,7 @@ final class Visuals {
   }
 
   // ---------------------------------------------------------------------------
-  // 5. Horizontal Diverging Bar Chart Renderer (NPV, single-actor, mapped)
+  // 7. Horizontal Diverging Bar Chart Renderer (NPV, single-actor, mapped)
   // ---------------------------------------------------------------------------
 
   static String renderHorizontalBars(List<BarItem> items, String unit) {
@@ -1219,7 +1591,7 @@ final class Visuals {
   }
 
   // ---------------------------------------------------------------------------
-  // 6. Shared drawing helpers
+  // 8. Shared drawing helpers
   // ---------------------------------------------------------------------------
 
   static Graphics2D createGraphics(BufferedImage img) {

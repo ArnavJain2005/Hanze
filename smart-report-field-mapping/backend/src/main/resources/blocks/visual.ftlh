@@ -1,0 +1,1 @@
+<div class="visual-card" id="visual-${vis.id}"><h3>${vis.title}</h3><#if vis.caption?has_content><p class="note">${vis.caption}</p></#if><img class="visual-img" src="${vis.image}" alt="${vis.alt}"/><#if vis.refs?has_content><p class="note visual-refs">Plotted figures: ${vis.refs}. Each one is a value from a table in this report; see Sources.</p></#if></div>

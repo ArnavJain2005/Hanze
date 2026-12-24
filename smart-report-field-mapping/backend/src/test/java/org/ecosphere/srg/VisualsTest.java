@@ -22,7 +22,7 @@ class VisualsTest {
   }
 
   @Test
-  void hvacFullReportIncludesE3valueDiagramAndGroupedBarChart() {
+  void hvacFullReportIncludesGroupedBarChartAndNoDiagramByDefault() {
     var adapter = new HvacAdapter(INPUTS.json(bytes("hvac.json")));
     var view = adapter.project(adapter.selection(null));
     assertEquals(4, view.graph().nodes().size());
@@ -31,16 +31,17 @@ class VisualsTest {
     String html = new Renderer(1200000).render(view, text("hvac.srg"), "en-GB");
     var doc = Jsoup.parse(html);
     var cards = doc.select(".visual-card");
-    assertEquals(2, cards.size());
-    assertEquals("Value model diagram (e3value)", cards.get(0).selectFirst("h3").text());
-    assertEquals("Financial results by participant", cards.get(1).selectFirst("h3").text());
+    // Version 1 layouts keep the archive's automatic charts; the e3value diagram is opt-in.
+    assertEquals(1, cards.size());
+    assertEquals("Financial results by participant", cards.get(0).selectFirst("h3").text());
+    assertTrue(cards.get(0).selectFirst(".visual-refs").text().startsWith("Plotted figures: S"));
     for (var img : doc.select("img.visual-img")) {
       decodeDataPng(img.attr("src"));
     }
   }
 
   @Test
-  void vppFullReportIncludesE3valueDiagramLineChartAndNpvComparison() {
+  void vppFullReportIncludesLineChartAndNpvComparison() {
     var adapter = new VppAdapter(vpp());
     var view = adapter.project(adapter.selection(null));
     assertEquals(5, view.graph().nodes().size());
@@ -49,10 +50,9 @@ class VisualsTest {
     String html = new Renderer(1200000).render(view, text("business.srg"), "en-GB");
     var doc = Jsoup.parse(html);
     var cards = doc.select(".visual-card");
-    assertEquals(3, cards.size());
-    assertEquals("Value model diagram (e3value)", cards.get(0).selectFirst("h3").text());
-    assertEquals("Cumulative value trajectory", cards.get(1).selectFirst("h3").text());
-    assertEquals("Full-period value by participant", cards.get(2).selectFirst("h3").text());
+    assertEquals(2, cards.size());
+    assertEquals("Cumulative value trajectory", cards.get(0).selectFirst("h3").text());
+    assertEquals("Full-period value by participant", cards.get(1).selectFirst("h3").text());
     for (var img : doc.select("img.visual-img")) {
       decodeDataPng(img.attr("src"));
     }
@@ -70,11 +70,24 @@ class VisualsTest {
 
     String html = new Renderer(1200000).render(view, "# Single actor\n{{> npv}}", "en-GB");
     adapter.checkDisclosure(selected, html);
-    var doc = Jsoup.parse(html);
-    var cards = doc.select(".visual-card");
-    // Only 1 scalar NPV value -> engine skips irrelevant bar chart, keeps simple e3value diagram
+    // Only 1 scalar NPV value -> the relevance gate adds no chart.
+    assertEquals(0, Jsoup.parse(html).select(".visual-card").size());
+
+    // The diagram stays available on request and routes excluded actors to "Other party".
+    String chosen =
+        new Renderer(1200000)
+            .render(
+                view,
+                "!layout 2\n!visual d {\"type\":\"diagram\"}\n# Single actor\n{{> npv}}\n{{> visual d}}",
+                "en-GB");
+    adapter.checkDisclosure(selected, chosen);
+    var cards = Jsoup.parse(chosen).select(".visual-card");
     assertEquals(1, cards.size());
     assertEquals("Value model diagram (e3value)", cards.get(0).selectFirst("h3").text());
+    var alt = cards.get(0).selectFirst("img.visual-img").attr("alt");
+    assertTrue(alt.contains("NordStroom Energie"));
+    assertTrue(alt.contains("Other party"));
+    assertFalse(alt.contains("FlexPool"));
     decodeDataPng(cards.get(0).selectFirst("img.visual-img").attr("src"));
   }
 
@@ -106,9 +119,8 @@ class VisualsTest {
 
     var doc = Jsoup.parse(first);
     var cards = doc.select(".visual-card");
-    assertEquals(2, cards.size());
-    assertEquals("Participant overview (e3value)", cards.get(0).selectFirst("h3").text());
-    assertTrue(cards.get(1).selectFirst("h3").text().contains("over time"));
+    assertEquals(1, cards.size());
+    assertTrue(cards.get(0).selectFirst("h3").text().contains("over time"));
     for (var img : doc.select("img.visual-img")) {
       decodeDataPng(img.attr("src"));
     }

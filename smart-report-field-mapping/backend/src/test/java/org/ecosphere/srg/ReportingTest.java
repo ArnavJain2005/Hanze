@@ -226,7 +226,60 @@ class ReportingTest {
   void reportIsRepeatableAndEachBlockRenders() {
     String first = html(view(open(PICKUP)), ALL);
     assertEquals(first, html(view(open(PICKUP)), ALL));
-    assertEquals(6, Jsoup.parse(first).select("img.visual-img").size());
+    assertEquals(5, Jsoup.parse(first).select("img.visual-img").size());
+  }
+
+  private static List<String> types(ReportView v, String layout) {
+    return new Renderer(1200000)
+        .catalog(v, layout, "en-GB").stream().map(Visuals.Candidate::type).toList();
+  }
+
+  @Test
+  void chartsCanBeChosenRetitledAndPlaced() {
+    String layout =
+        "!layout 2\n!visual balances-line {\"type\":\"balances-line\",\"title\":\"Our cash\"}\n"
+            + "# Pickup\n{{> visual balances-line}}\n{{> balances}}\n{{> payments}}\n{{> rates}}";
+    for (String rate : new String[] {null, "0"}) {
+      var doc = Jsoup.parse(html(view(open(PICKUP).choose(WORKSHOP, rate)), layout));
+      assertEquals(List.of("Our cash"), doc.select(".visual-card h3").eachText());
+      var card = doc.selectFirst(".visual-card");
+      var table = doc.selectFirst("table:not(.source)");
+      assertTrue(doc.getAllElements().indexOf(card) < doc.getAllElements().indexOf(table));
+      assertTrue(card.text().matches("(?s).*S[0-9]+.*"), "The chart names its sources");
+    }
+    var offered = new Renderer(1200000).catalog(view(open(PICKUP)), ALL, "en-GB");
+    assertEquals(
+        List.of(
+            "statement-bars", "timeline-lanes", "balances-line", "rates-curve", "comparison-bars"),
+        offered.stream()
+            .filter(Visuals.Candidate::recommended)
+            .map(Visuals.Candidate::type)
+            .toList());
+    assertEquals(List.of("diagram"), types(view(open(PICKUP)), "# A\n{{> payments}}"));
+    String noTable =
+        "!layout 2\n!visual rates-curve {\"type\":\"rates-curve\"}\n# A\n{{> payments}}\n"
+            + "{{> visual rates-curve}}";
+    assertThrows(Problem.class, () -> html(view(open(PICKUP)), noTable));
+  }
+
+  @Test
+  void chartNeedsEverySplitTableItPlots() {
+    var v = view(open(PICKUP));
+    var keys = v.blocks().get("timeline").stream().map(t -> t.key("timeline")).toList();
+    assertEquals(2, Set.copyOf(keys).size());
+    String one = "!layout 2\n# A\n{{> table timeline " + keys.get(0) + "}}";
+    assertFalse(types(v, one).contains("timeline-lanes"), "A hidden lane must not be plotted");
+    assertTrue(
+        types(v, one + "\n{{> table timeline " + keys.get(1) + "}}").contains("timeline-lanes"));
+  }
+
+  @Test
+  void tableKeysDoNotDependOnParticipantOrRate() {
+    var keys = new HashSet<String>();
+    for (var m :
+        List.of(open(PICKUP), open(PICKUP).choose(COURIER, null), open(PICKUP).choose(null, "0")))
+      keys.add(view(m).blocks().get("payments").getFirst().key("payments"));
+    assertEquals(1, keys.size());
   }
 
   @ParameterizedTest

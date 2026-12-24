@@ -84,7 +84,9 @@ final class HvacAdapter implements ModelAdapter {
                         new Table(
                                 actName + " · " + actor.name(),
                                 List.of(currency),
-                                results(activity, f2, false, actName)));
+                                results(activity, f2, false, actName),
+                                id,
+                                actId));
             }
             actorActivityNames.put(id, List.copyOf(actNames));
             activities.put(id, details);
@@ -313,7 +315,7 @@ final class HvacAdapter implements ModelAdapter {
                 inputs = new ArrayList<>();
         var graphNodes = new ArrayList<ValueGraph.Node>();
         for (var a : shown) {
-            totals.add(new Table(a.name(), List.of(currency), balances.get(a.id())));
+            totals.add(new Table(a.name(), List.of(currency), balances.get(a.id()), a.id(), ""));
             details.addAll(activities.get(a.id()));
             var rows =
                     assumptions.get(a.id()).stream()
@@ -326,7 +328,7 @@ final class HvacAdapter implements ModelAdapter {
                                                             + ")",
                                                     row.cells()))
                             .toList();
-            inputs.add(new Table(a.name(), List.of("Input value"), rows));
+            inputs.add(new Table(a.name(), List.of("Input value"), rows, a.id(), ""));
             graphNodes.add(
                     new ValueGraph.Node(
                             a.id(),

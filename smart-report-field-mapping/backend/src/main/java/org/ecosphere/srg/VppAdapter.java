@@ -366,7 +366,7 @@ final class VppAdapter implements ModelAdapter {
             result.totals
                     .values()
                     .forEach(r -> rows.add(new Row(r.label(), visible(r.cells(), allowed))));
-            details.add(new Table(a.name() + " · " + currency, years, rows));
+            details.add(new Table(a.name() + " · " + currency, years, rows, a.id(), ""));
             graphNodes.add(
                     new ValueGraph.Node(
                             a.id(),

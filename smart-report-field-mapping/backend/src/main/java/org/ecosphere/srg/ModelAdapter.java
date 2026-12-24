@@ -1,6 +1,9 @@
 package org.ecosphere.srg;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.*;
 
 record Actor(String id, String name, String role, String logo) {}
@@ -112,10 +115,38 @@ record Row(String label, List<Cell> cells, String measureKey) {
   }
 }
 
-record Table(String title, List<String> columns, List<Row> rows) {
+/**
+ * One table of a section. {@code owner} is the actor the table is about, or empty for a shared
+ * table; {@code part} separates several tables of one owner. Both only feed {@link #key}.
+ */
+record Table(String title, List<String> columns, List<Row> rows, String owner, String part) {
+  Table(String title, List<String> columns, List<Row> rows) {
+    this(title, columns, rows, "", title);
+  }
+
   Table {
     columns = List.copyOf(columns);
     rows = List.copyOf(rows);
+  }
+
+  Table withRows(List<Row> kept) {
+    return new Table(title, columns, kept, owner, part);
+  }
+
+  /**
+   * A stable name for this table in a layout file. It does not depend on the table's position, so
+   * a different participant selection can never put another table in its place. It is a digest, so
+   * a saved layout does not spell out actor IDs. Someone who has the model can still match it.
+   */
+  String key(String block) {
+    try {
+      var digest =
+          MessageDigest.getInstance("SHA-256")
+              .digest((block + "\0" + owner + "\0" + part).getBytes(StandardCharsets.UTF_8));
+      return HexFormat.of().formatHex(digest, 0, 6);
+    } catch (NoSuchAlgorithmException e) {
+      throw new IllegalStateException(e);
+    }
   }
 }
 

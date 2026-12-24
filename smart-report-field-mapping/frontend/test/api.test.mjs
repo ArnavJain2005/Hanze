@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reportForm, reportUrl } from "../out/api.js";
+import { reportForm, reportUrl, visualsForm } from "../out/api.js";
 
 test("multipart request preserves the actual files, order, selection and locale", async () => {
   const model = new File(['{"note":"uploaded"}'], "my-model.json");
@@ -28,6 +28,8 @@ test("the chosen result, participant and rate travel with the request", () => {
   assert.equal(form.get("entry"), "a/one.json");
   assert.equal(form.get("focus"), "actor-1");
   assert.equal(form.get("rate"), "0.05");
+  const charts = visualsForm(f, f, ["actor-1"], undefined, view);
+  assert.deepEqual([charts.get("entry"), charts.get("rate")], ["a/one.json", "0.05"]);
   const plain = reportForm(f, f, ["actor-1"], "en-GB", undefined, { rate: "" });
   for (const key of ["entry", "focus", "rate"]) assert.equal(plain.has(key), false);
 });

@@ -45,8 +45,20 @@ try {
   const own = await frame.locator("body").innerText();
   for (const text of ["Running cash balance", "1 Jan 2029", "15,068.01"])
     assert.ok(own.includes(text), text);
-  assert.equal(await frame.locator("img.visual-img").count(), 6);
+  assert.equal(await frame.locator("img.visual-img").count(), 5);
   await shot("3-report.png");
+
+  // The charts are blocks too: move one, then update the preview.
+  const stage = page.getByRole("region", { name: "Your report blocks" });
+  const balance = stage
+    .locator("li[data-stack-block]")
+    .filter({ hasText: "draw line chart" })
+    .filter({ hasText: "Running cash balance" });
+  await balance.getByRole("button", { name: /up/ }).click();
+  await page.getByRole("button", { name: "Update preview" }).click();
+  await page.getByText("The preview and PDF still show").waitFor({ state: "detached" });
+  await frame.locator("h1").waitFor({ timeout: 65000 });
+  await shot("3b-moved.png");
 
   // Another rate changes the present value.
   await page.getByRole("button", { name: "Change the design" }).click();

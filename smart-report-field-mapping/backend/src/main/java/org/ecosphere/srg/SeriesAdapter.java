@@ -54,7 +54,7 @@ final class SeriesAdapter implements ModelAdapter {
         for(var a:shown){
             var rows=data.get(a);
             if(!full) rows=rows.stream().map(r->new Row(r.label(),r.cells().stream().map(Cell::restricted).toList())).toList();
-            tables.add(new Table(a.name(),periods,rows));
+            tables.add(new Table(a.name(),periods,rows,a.id(),""));
         }
         String span=periods.size()==1?periods.getFirst():periods.getFirst()+" – "+periods.getLast();
         return new ReportView(full?name:"Selected participant report",currency,span,

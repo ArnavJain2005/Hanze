@@ -380,6 +380,14 @@ final class ReportingAdapter implements ModelAdapter {
     return cell(id, property, when, owner, pointer, currency);
   }
 
+  /**
+   * The only table of its section. Its key leaves out the participant and rate, so a saved design
+   * keeps working when the reader picks another one.
+   */
+  private static Table table(String title, List<String> columns, List<Row> rows) {
+    return new Table(title, columns, rows, "", "main");
+  }
+
   private static Cell missing(String id, String property, String text, String pointer) {
     return Cell.text(id, property, "", text, pointer);
   }
@@ -471,12 +479,15 @@ final class ReportingAdapter implements ModelAdapter {
     }
     var rows = new ArrayList<Row>();
     for (var m : STATEMENT) rows.add(new Row(m[1] + " (" + currency + ")", cells.get(m[0])));
-    blocks.put("statement", List.of(new Table(p.actor.name(), columns, rows)));
+    blocks.put("statement", List.of(table(p.actor.name(), columns, rows)));
+    var plotted = new ArrayList<Cell>();
     var series = new ArrayList<CashChart.Groups.Series>();
-    for (var m : List.of(STATEMENT.get(0), STATEMENT.get(1), STATEMENT.get(4)))
+    for (var m : List.of(STATEMENT.get(0), STATEMENT.get(1), STATEMENT.get(4))) {
+      plotted.addAll(cells.get(m[0]).subList(0, shown));
       series.add(
           new CashChart.Groups.Series(
               m[1], cells.get(m[0]).subList(0, shown).stream().map(Cell::value).toList()));
+    }
     charts.add(
         new CashChart.Groups(
             "statement",
@@ -489,13 +500,16 @@ final class ReportingAdapter implements ModelAdapter {
                     : " Takes no part in: " + String.join(", ", absent) + "."),
             currency,
             columns.subList(0, shown),
-            series));
+            series,
+            plotted));
   }
 
   private void timeline(boolean full, Map<String, List<Table>> blocks, List<CashChart> charts) {
     if (periods().isEmpty()) return;
     var tables = new ArrayList<Table>();
     var lanes = new ArrayList<CashChart.Timeline.Lane>();
+    var plotted = new ArrayList<Cell>();
+    var parts = new HashSet<String>();
     for (var peer : peers.isEmpty() ? List.of(new Peer(name, "", report)) : peers) {
       var list = array(peer.reporting, "periods", 60);
       var rows = new ArrayList<Row>();
@@ -523,7 +537,11 @@ final class ReportingAdapter implements ModelAdapter {
       if (rows.isEmpty()) continue;
       // Market names can describe a participant that was left out, so only full reports list them.
       String title = peer.label + (full ? " · " + markets(peer.reporting) : "");
-      tables.add(new Table(title, List.of("Model variant", "Starts", "Ends before"), rows));
+      String part = peer.label;
+      while (!parts.add(part)) part += " (again)";
+      tables.add(
+          new Table(title, List.of("Model variant", "Starts", "Ends before"), rows, "", part));
+      rows.forEach(r -> plotted.addAll(r.cells()));
       lanes.add(new CashChart.Timeline.Lane(peer.label, spans));
     }
     blocks.put("timeline", tables);
@@ -532,7 +550,8 @@ final class ReportingAdapter implements ModelAdapter {
             "timeline",
             "Which model variant applies when",
             "Each block is as long as its contract period.",
-            lanes));
+            lanes,
+            plotted));
   }
 
   private static String markets(JsonNode report) {
@@ -580,7 +599,7 @@ final class ReportingAdapter implements ModelAdapter {
       blocks.put(
           "payments",
           List.of(
-              new Table(
+              table(
                   p.actor.name() + " · " + currency + " · " + rateText(v),
                   List.of(
                       "Paid or received",
@@ -615,7 +634,7 @@ final class ReportingAdapter implements ModelAdapter {
     blocks.put(
         "balances",
         List.of(
-            new Table(
+            table(
                 p.actor.name() + " · " + currency + " · " + rateText(v),
                 List.of("Nominal", "Discounted", "Gap"),
                 closing)));
@@ -637,7 +656,8 @@ final class ReportingAdapter implements ModelAdapter {
             percent(v.rate),
             points,
             paybackDate(v, "payback"),
-            paybackDate(v, "discountedPayback")));
+            paybackDate(v, "discountedPayback"),
+            closing.stream().flatMap(r -> r.cells().stream()).toList()));
   }
 
   private static String paybackText(JsonNode p) {
@@ -669,7 +689,7 @@ final class ReportingAdapter implements ModelAdapter {
             new Row("Paid back on, discounted", List.of(payback(id, "discountedPayback", v))));
     blocks.put(
         "indicators",
-        List.of(new Table(p.actor.name() + " · " + rateText(v), List.of("Value"), rows)));
+        List.of(table(p.actor.name() + " · " + rateText(v), List.of("Value"), rows)));
   }
 
   private Row row(String label, Cell cell) {
@@ -694,7 +714,7 @@ final class ReportingAdapter implements ModelAdapter {
     blocks.put(
         "rates",
         List.of(
-            new Table(
+            table(
                 p.actor.name(),
                 List.of("Net present value (" + currency + ")", "Paid back on, discounted"),
                 rows)));
@@ -709,6 +729,10 @@ final class ReportingAdapter implements ModelAdapter {
     if (points.size() < 2) return;
     boolean unique = "UNIQUE".equals(v.indicators().path("irrStatus").asText());
     var irr = unique ? optional(v.indicators(), "irr") : null;
+    // The curve has more points than the table, so it gets a source line of its own.
+    var curve =
+        Cell.text(id, "npvProfile", "", points.size() + " points", v.pointer + "/npvProfile");
+    var chosen = money(id, "npv", percent(v.rate), v.indicators(), v.pointer + "/indicators");
     charts.add(
         new CashChart.Profile(
             "rates",
@@ -728,7 +752,9 @@ final class ReportingAdapter implements ModelAdapter {
             currency,
             points,
             new CashChart.Profile.Point(v.rate, num(v.indicators(), "npv")),
-            irr));
+            irr,
+            List.of(chosen, curve),
+            curve));
   }
 
   /** Each participant at its own rate. The rate setting does not change this section. */
@@ -750,7 +776,7 @@ final class ReportingAdapter implements ModelAdapter {
     blocks.put(
         "returns",
         List.of(
-            new Table(
+            table(
                 "Each participant at its own interest rate · " + currency,
                 List.of(
                     "Own rate (%)",
@@ -768,6 +794,7 @@ final class ReportingAdapter implements ModelAdapter {
     String commonText = percent(new BigDecimal(common));
     var rows = new ArrayList<Row>();
     var categories = new ArrayList<String>();
+    var plotted = new ArrayList<Cell>();
     List<BigDecimal> own = new ArrayList<>(), shared = new ArrayList<>();
     for (var peer : peers) {
       int index = indexOf(peer.reporting, id);
@@ -796,6 +823,7 @@ final class ReportingAdapter implements ModelAdapter {
                       : missing(id, "npv", "N/A: rate not supplied", there.pointer),
                   money(id, "netCashFlow", "", base.indicators(), at),
                   orReason(id, "irr", "%", base.indicators(), at, "irrStatus"))));
+      plotted.addAll(rows.getLast().cells().subList(1, 3));
       categories.add(peer.label + ", own rate " + percent(base.rate));
       own.add(num(base.indicators(), "npv"));
       shared.add(same.map(s -> num(s.indicators(), "npv")).orElse(null));
@@ -803,7 +831,7 @@ final class ReportingAdapter implements ModelAdapter {
     blocks.put(
         "comparison",
         List.of(
-            new Table(
+            table(
                 p.actor.name() + " · " + currency,
                 List.of(
                     "Own rate (%)",
@@ -825,7 +853,8 @@ final class ReportingAdapter implements ModelAdapter {
             categories,
             List.of(
                 new CashChart.Groups.Series("At its own rate", own),
-                new CashChart.Groups.Series("At " + commonText, shared))));
+                new CashChart.Groups.Series("At " + commonText, shared)),
+            plotted));
   }
 
   // ---------------------------------------------------------------------------
@@ -857,13 +886,17 @@ final class ReportingAdapter implements ModelAdapter {
         new Table(
             currency + " · " + period + (full ? " · " + markets(report) : ""),
             List.of("Revenue", "Operating expenses", "Investment", "Net value"),
-            rows));
+            rows,
+            "",
+            "participants"));
     if (!groups.isEmpty())
       tables.add(
           new Table(
               "Customer groups, per member",
               List.of("Members", "Net value per member (" + currency + ")"),
-              groups));
+              groups,
+              "",
+              "groups"));
     blocks.put("statement", tables);
     charts.add(
         new CashChart.Bars(
@@ -871,7 +904,8 @@ final class ReportingAdapter implements ModelAdapter {
             "Net value by participant",
             "Totals for " + period + ". Left of zero means the participant pays more than it earns.",
             currency,
-            bars));
+            bars,
+            rows.stream().map(r -> r.cells().getLast()).toList()));
   }
 
   private void compareVariants(
@@ -902,17 +936,20 @@ final class ReportingAdapter implements ModelAdapter {
     blocks.put(
         "comparison",
         List.of(
-            new Table(
+            table(
                 p.actor.name() + " · " + currency + " · " + period,
                 List.of("Revenue", "Operating expenses", "Net value"),
                 rows)));
     if (bars.size() < 2) return;
+    var plotted =
+        rows.stream().map(r -> r.cells().getLast()).filter(c -> c.value() != null).toList();
     charts.add(
         new CashChart.Bars(
             "comparison",
             "Net value of each variant",
             p.actor.name() + ". The variants also differ in market assumptions.",
             currency,
-            bars));
+            bars,
+            plotted));
   }
 }
