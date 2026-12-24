@@ -52,6 +52,6 @@ See the [app README](smart-report-field-mapping/README.md) for building and test
 
 | Check | Result on 24 December 2026 |
 |---|---|
-| Java tests | 139 passed |
+| Java tests | 140 passed |
 | Frontend tests | 24 passed |
 | Browser checks | All three passed: the general flow with blocks, single tables, and cash flow |

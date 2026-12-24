@@ -1,6 +1,6 @@
 # Verification record
 
-**24 December 2026, merged version with blocks, movable tables and cash flow charts:** 139 Java tests, 24 frontend tests and all three browser checks passed on Linux with Java 21. The record below describes the earlier version.
+**24 December 2026, merged version with blocks, movable tables and cash flow charts:** 140 Java tests, 24 frontend tests and all three browser checks passed on Linux with Java 21. The record below describes the earlier version.
 
 The packaged app was run as a local Java 21 process on Linux. The Angular build and Java build used the supplied project files, the npm lockfile and a clean Maven package. Tests reached the normal multipart endpoints and the browser's actual Download PDF control.
 

@@ -229,6 +229,33 @@ class ReportingTest {
     assertEquals(5, Jsoup.parse(first).select("img.visual-img").size());
   }
 
+  @Test
+  void missingResultLeavesAGapInTheBars() throws Exception {
+    var full = bars(100, 50, 80);
+    var gap = bars(100, Double.NaN, 80);
+    int third = full.getWidth() / 3;
+    assertTrue(differs(full, gap, third, 2 * third), "The missing bar is not drawn");
+    assertFalse(differs(full, gap, 0, third), "The scale and other bars stay the same");
+    assertFalse(differs(full, gap, 2 * third + 40, full.getWidth()));
+    assertTrue(differs(bars(100, 0, 80), gap, third, 2 * third), "A gap is not a zero");
+  }
+
+  private static java.awt.image.BufferedImage bars(double... values) throws Exception {
+    String uri =
+        Visuals.renderGroupedBars(
+            List.of("A", "B", "C"), List.of(new Visuals.SeriesData("NPV", values, "EUR", List.of())),
+            "EUR");
+    byte[] png = Base64.getDecoder().decode(uri.substring(uri.indexOf(',') + 1));
+    return javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(png));
+  }
+
+  private static boolean differs(
+      java.awt.image.BufferedImage a, java.awt.image.BufferedImage b, int from, int to) {
+    for (int x = from; x < to; x++)
+      for (int y = 0; y < a.getHeight(); y++) if (a.getRGB(x, y) != b.getRGB(x, y)) return true;
+    return false;
+  }
+
   private static List<String> types(ReportView v, String layout) {
     return new Renderer(1200000)
         .catalog(v, layout, "en-GB").stream().map(Visuals.Candidate::type).toList();

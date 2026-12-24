@@ -1409,6 +1409,7 @@ final class Visuals {
       double minVal = 0, maxVal = 0;
       for (var s : series) {
         for (double v : s.values()) {
+          if (Double.isNaN(v)) continue;
           minVal = Math.min(minVal, v);
           maxVal = Math.max(maxVal, v);
         }
@@ -1462,6 +1463,8 @@ final class Visuals {
         double groupStart = left + c * groupSlot + (groupSlot - groupW) / 2.0;
         for (int s = 0; s < serCount; s++) {
           double v = series.get(s).values()[c];
+          // A missing result leaves a gap, never a zero bar.
+          if (Double.isNaN(v)) continue;
           int valY = mapY(v, minVal, maxVal, top, plotH);
           int bx = (int) Math.round(groupStart + s * (barW + barGap));
           int bw = (int) Math.round(barW);
