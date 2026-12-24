@@ -21,7 +21,17 @@ This version builds on the team's [Smart-Report-Studio](https://github.com/inver
 | Choosing the participant and interest rate for the cash flow view | In this repository |
 | What-if section: change one input and see the effect | Reported working on 19 December, code still to be added here |
 
-## New in this version
+## Updates
+
+Newest first. Each major update to this repository gets a line here.
+
+| Date | Update |
+|---|---|
+| 24 December 2026 | Added TVE's own example files as `try-it/ecosphere-examples.zip`. The app made a web report and a PDF from all 16 results in it. |
+| 24 December 2026 | Merged the report canvas, snap-together blocks and movable tables with the cash flow version. |
+| 23 December 2026 | Added the reader for Ecosphere's result files, five cash flow charts, and the choice of participant and interest rate. |
+
+## Cash flow charts
 
 These changes follow the request from TVE on 23 December 2026.
 
@@ -45,6 +55,8 @@ java -jar smart-report.jar
 ```
 
 Open http://127.0.0.1:8080 and choose `try-it/cash-flow-results.zip`. Open **Pickup service**, then choose **Make my report now**. Drag the blocks beside the report to rearrange it, then choose **Update preview**.
+
+For TVE's own examples, choose `try-it/ecosphere-examples.zip`. It holds 12 single models, three evaluations over several periods and a ten-year case. All of it is mock data. **Growth evaluation** shows all five charts.
 
 See the [app README](smart-report-field-mapping/README.md) for building and testing, and the [run guide](smart-report-field-mapping/RUN-GUIDE.md) for step-by-step help.
 

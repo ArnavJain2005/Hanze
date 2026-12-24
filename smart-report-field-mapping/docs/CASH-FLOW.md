@@ -52,6 +52,8 @@ A ZIP needs an `index.json` that lists its results. Only listed files can be ope
 
 `try-it/cash-flow-results.zip` and `try-it/cash-flow-ledger.json` describe an invented bike repair business. Recreate them with `python3 tests/make_cash_flow_sample.py`.
 
+`try-it/ecosphere-examples.zip` holds TVE's Ecosphere reporting data 1.1, unchanged and with its original README files: 12 single models, three evaluations and a ten-year ledger. It is mock data.
+
 ## Code
 
 | File | Job |
