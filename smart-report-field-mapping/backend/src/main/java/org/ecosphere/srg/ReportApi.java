@@ -26,6 +26,29 @@ final class ReportApi {
 
   record MeasureOption(String key, String label) {}
 
+  /** One visualization the server allows for the current model, selection and draft layout. */
+  record VisualOption(
+      String type,
+      String kind,
+      String source,
+      String title,
+      String caption,
+      String description,
+      boolean recommended,
+      List<MeasureOption> measures,
+      List<String> defaultMeasures,
+      int maxMeasures,
+      List<Participant> participants,
+      int minParticipants) {}
+
+  /** {@code tables} lists every table of the draft's sections, so each can be placed alone. */
+  record VisualCatalog(
+      int layoutVersion,
+      int maxVisuals,
+      List<VisualOption> visuals,
+      int maxTables,
+      List<Renderer.TableOption> tables) {}
+
   private final Inputs inputs;
   private final Renderer renderer;
   private final PdfService pdf;
@@ -83,6 +106,54 @@ final class ReportApi {
         plan == null ? null : plan.mapping(inputs.mapper));
   }
 
+  /**
+   * Lists the visualizations the engine supports for this model, participant selection and draft
+   * layout. Only the layout's sections and figure filter matter; visual settings in it are
+   * ignored here and validated when the report is generated.
+   */
+  @PostMapping(path = "/visuals", consumes = "multipart/form-data")
+  VisualCatalog visuals(
+      @RequestParam MultipartFile model,
+      @RequestParam MultipartFile template,
+      @RequestParam(required = false) String actors,
+      @RequestParam(required = false) String mapping,
+      @RequestParam(defaultValue = "en-GB") String locale)
+      throws IOException {
+    var m = inputs.model(bytes(model, modelLimit), mapping);
+    var selected = m.selection(actorIds(actors));
+    var view = m.project(selected);
+    var people =
+        view.actors().stream().map(a -> new Participant(a.id(), a.name(), a.role())).toList();
+    var catalog = renderer.options(view, Inputs.utf8(bytes(template, templateLimit)), locale);
+    var options =
+        catalog.visuals().stream()
+            .map(
+                c ->
+                    new VisualOption(
+                        c.type(),
+                        c.kind(),
+                        c.source(),
+                        c.title(),
+                        c.caption(),
+                        c.description(),
+                        c.recommended(),
+                        c.measureOptions().stream()
+                            .map(o -> new MeasureOption(o.key(), o.label()))
+                            .toList(),
+                        c.defaultMeasures(),
+                        c.maxMeasures(),
+                        c.participantChoice()
+                            ? people.stream()
+                                .filter(
+                                    a -> catalog.participants().get(c.source()).contains(a.id()))
+                                .toList()
+                            : List.of(),
+                        c.minParticipants()))
+            .toList();
+    return new VisualCatalog(
+        2, ReportTemplate.MAX_VISUALS, options, ReportTemplate.MAX_TABLES, catalog.tables());
+  }
+
   @PostMapping(path = "/reports", consumes = "multipart/form-data")
   ReportStore.Ready generate(
       @RequestParam MultipartFile model,
@@ -101,7 +172,8 @@ final class ReportApi {
               m.project(selected),
               Inputs.utf8(bytes(template, templateLimit)),
               locale,
-              selected.size() == m.actors().size() ? model.getOriginalFilename() : "Uploaded JSON");
+              selected.size() == m.actors().size() ? model.getOriginalFilename() : "Uploaded JSON",
+              m::project);
       m.checkDisclosure(selected, html);
       var data = pdf.convert(html);
       return store.save(html.getBytes(StandardCharsets.UTF_8), data);

@@ -293,7 +293,11 @@ final class MappedAdapter implements ModelAdapter {
                             labelled(p.labels.get(k), k.unit),
                             List.copyOf(values.values()),
                             k.measureKey())));
-        groups.forEach((periods, rows) -> tables.add(new Table(p.actor.name(), periods, rows)));
+        groups.forEach(
+            (periods, rows) ->
+                tables.add(
+                    new Table(
+                        p.actor.name(), periods, rows, p.actor.id(), String.join("\n", periods))));
       }
     return new ReportView(
         selected.size() == people.size() ? title : "Selected participant report",

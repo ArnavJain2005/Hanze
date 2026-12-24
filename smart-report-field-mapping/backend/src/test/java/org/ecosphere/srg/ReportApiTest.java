@@ -309,4 +309,99 @@ class ReportApiTest {
         api.perform(get("/api/reports/" + UUID.randomUUID() + "/pdf")).andExpect(status().isGone());
         assertFalse(logs.getAll().contains("PRIVATE_SENTINEL"));
     }
+
+    @Test
+    void visualCatalogFollowsLayoutAndSelection() throws Exception {
+        var layout = "!layout 2\n" + text("business.srg");
+        var body =
+                api.perform(
+                                multipart("/api/visuals")
+                                        .file(new MockMultipartFile("model", "vpp.json", "application/json", bytes("vpp.json")))
+                                        .file(new MockMultipartFile("template", "layout.srg", "text/plain", layout.getBytes(StandardCharsets.UTF_8)))
+                                        .param("actors", "[\"act-supplier\",\"act-dso\"]"))
+                        .andExpect(status().isOk())
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString(StandardCharsets.UTF_8);
+        var n = INPUTS.json(body.getBytes(StandardCharsets.UTF_8));
+        assertEquals(2, n.get("layoutVersion").asInt());
+        var types = new ArrayList<String>();
+        n.get("visuals").forEach(v -> types.add(v.get("type").asText()));
+        assertEquals(List.of("trend-line", "cash-line", "npv-bars", "diagram"), types);
+        var npv = n.get("visuals").get(2);
+        assertEquals(2, npv.get("participants").size());
+        assertFalse(body.contains("FlexPool"), "Catalog only names selected participants");
+        assertFalse(body.contains("act-aggregator"));
+        // An invalid draft layout is a normal validation error.
+        api.perform(
+                        multipart("/api/visuals")
+                                .file(new MockMultipartFile("model", "vpp.json", "application/json", bytes("vpp.json")))
+                                .file(new MockMultipartFile("template", "layout.srg", "text/plain", "# T\n{{> missing}}".getBytes(StandardCharsets.UTF_8))))
+                .andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
+    void placedVisualsAppearInHtmlAndPdfInLayoutOrder() throws Exception {
+        var layout =
+                "!layout 2\n"
+                        + "!visual value {\"type\":\"npv-bars\",\"title\":\"Value at a glance\"}\n"
+                        + "!visual map {\"type\":\"diagram\"}\n"
+                        + "# Ordered board report\n"
+                        + "{{> visual value}}\n"
+                        + "## Net present value\n{{> npv}}\n"
+                        + "{{> visual map}}\n";
+        var o = output(bytes("vpp.json"), layout, "[\"act-supplier\",\"act-dso\"]", "en-GB");
+        var doc = Jsoup.parse(o.html);
+        assertEquals(
+                List.of("visual-value", "visual-map"),
+                doc.select(".visual-card").stream().map(e -> e.id()).toList());
+        int chart = o.pdfText.indexOf("Value at a glance");
+        int table = o.pdfText.indexOf("Net present value");
+        int diagram = o.pdfText.indexOf("(e3value)");
+        int sources = o.pdfText.lastIndexOf("Sources");
+        assertTrue(chart >= 0 && chart < table && table < diagram && diagram < sources, o.pdfText);
+        assertTrue(o.pdfText.contains("Plotted figures: S"));
+        for (var hidden : List.of("FlexPool", "GridNational", "act-aggregator"))
+            assertFalse(o.html.contains(hidden) || o.pdfText.contains(hidden), hidden);
+        int charts = 0;
+        try (var pdf = Loader.loadPDF(o.pdf)) {
+            for (var page : pdf.getPages())
+                for (var name : page.getResources().getXObjectNames())
+                    if (page.getResources().getXObject(name) instanceof PDImageXObject im
+                            && im.getWidth() == 1120) charts++;
+        }
+        assertEquals(2, charts, "Both PNG visuals are embedded in the PDF");
+
+        var bad = layout.replace("\"type\":\"diagram\"", "\"type\":\"diagram\",\"participants\":[\"PRIVATE_SENTINEL\"]");
+        var err =
+                post(bytes("vpp.json"), bad, null, "en-GB")
+                        .andExpect(status().isUnprocessableEntity())
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString();
+        assertFalse(err.contains("PRIVATE_SENTINEL"));
+    }
+
+    @Test
+    void singleTablesKeepTheirOrderInThePdfAndHideOthers() throws Exception {
+        var a = new VppAdapter(vpp());
+        var keys = new HashMap<String, String>();
+        for (var t : a.project(Set.of("act-supplier", "act-dso")).blocks().get("financials"))
+            keys.put(t.owner(), t.key("financials"));
+        var layout =
+                "!layout 2\n!visual c {\"type\":\"npv-bars\",\"title\":\"Value at a glance\"}\n# T\n"
+                        + "{{> table financials " + keys.get("act-dso") + "}}\n"
+                        + "{{> npv}}\n{{> visual c}}\n"
+                        + "{{> table financials " + keys.get("act-supplier") + "}}\n";
+        var o = output(bytes("vpp.json"), layout, "[\"act-supplier\",\"act-dso\"]", "en-GB");
+        int dso = o.pdfText.indexOf("Regionet DSO · ");
+        int chart = o.pdfText.indexOf("Value at a glance");
+        int supplier = o.pdfText.indexOf("NordStroom Energie · ");
+        assertTrue(dso >= 0 && dso < chart && chart < supplier, o.pdfText);
+        for (var hidden : List.of("FlexPool", "GridNational", "act-aggregator"))
+            assertFalse(o.html.contains(hidden) || o.pdfText.contains(hidden), hidden);
+        // Without the supplier, the same design is refused rather than filled with another table.
+        post(bytes("vpp.json"), layout, "[\"act-dso\",\"act-tso\"]", "en-GB")
+                .andExpect(status().isUnprocessableEntity());
+    }
 }

@@ -13,6 +13,34 @@ export interface Inspection {
   notes?: string[];
   mapping?: Mapping;
 }
+/** One visualization the server allows for the model, selection and draft layout. */
+export interface VisualOption {
+  type: string;
+  kind: "line" | "grouped" | "bars" | "diagram";
+  source: string;
+  title: string;
+  caption: string;
+  description: string;
+  recommended: boolean;
+  measures: { key: string; label: string }[];
+  defaultMeasures: string[];
+  maxMeasures: number;
+  participants: Participant[];
+  minParticipants: number;
+}
+export interface VisualCatalog {
+  layoutVersion: number;
+  maxVisuals: number;
+  visuals: VisualOption[];
+  maxTables: number;
+  /** Every table of the draft's sections, so each can be placed on its own. */
+  tables: TableOption[];
+}
+export interface TableOption {
+  section: string;
+  key: string;
+  title: string;
+}
 export interface Receipt {
   id: string;
   expiresAt: string;
@@ -55,6 +83,32 @@ export async function inspect(
   form.append("model", file);
   if (mapping) form.append("mapping", JSON.stringify(mapping));
   return (await checked("/api/inspect", { method: "POST", body: form })).json();
+}
+export function visualsForm(
+  model: File,
+  template: File,
+  actors: string[],
+  mapping?: Mapping,
+): FormData {
+  const form = new FormData();
+  form.append("model", model);
+  form.append("template", template);
+  form.append("actors", JSON.stringify(actors));
+  if (mapping) form.append("mapping", JSON.stringify(mapping));
+  return form;
+}
+export async function visuals(
+  model: File,
+  template: File,
+  actors: string[],
+  mapping?: Mapping,
+): Promise<VisualCatalog> {
+  return (
+    await checked("/api/visuals", {
+      method: "POST",
+      body: visualsForm(model, template, actors, mapping),
+    })
+  ).json();
 }
 export function reportForm(
   model: File,

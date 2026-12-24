@@ -5,6 +5,7 @@ import {
   inject,
   provideZonelessChangeDetection,
 } from "@angular/core";
+import { NgTemplateOutlet } from "@angular/common";
 import {
   bootstrapApplication,
   DomSanitizer,
@@ -13,11 +14,38 @@ import {
 import { FieldMapper } from "./mapper";
 import { Group, Mapping, saveFile } from "./mapping";
 import * as api from "./api";
+import { BlockWorkspace, PaletteBlock, StackBlock } from "./blocks";
+import {
+  ChartChoice,
+  insertBlocks,
+  isSection,
+  isTable,
+  isText,
+  isVisual,
+  joinSection,
+  layoutText,
+  MAX_TEXTS,
+  moveBlocks,
+  moveItem,
+  parseLayout,
+  placeChart,
+  plainText,
+  reconcile,
+  reconcileTables,
+  sectionOf,
+  splitSection,
+  tableItem,
+  TEXT,
+  TextBlock,
+  textBlockValid,
+  VISUAL,
+  visualType,
+} from "./layout";
 
 @Component({
   selector: "srg-app",
   standalone: true,
-  imports: [FieldMapper],
+  imports: [BlockWorkspace, FieldMapper, NgTemplateOutlet],
   templateUrl: "./workspace.html",
 })
 class Workspace implements OnDestroy {
@@ -37,7 +65,31 @@ class Workspace implements OnDestroy {
     intro: string;
     order: string[];
     metrics: string[];
+    charts: ChartChoice[];
+    texts?: TextBlock[];
   };
+  // Charts and diagrams: the server's catalog for the current draft and the user's choices.
+  catalog: api.VisualOption[] = [];
+  maxVisuals = 6;
+  charts: ChartChoice[] = [];
+  /** The tables of each section, as the server last listed them. */
+  tables: api.TableOption[] = [];
+  private maxTables = 40;
+  // The block workspace: author text, every chart the file could support, and undo.
+  view: "blocks" | "list" = "blocks";
+  texts: TextBlock[] = [];
+  potential: api.VisualOption[] = [];
+  private potentialFor = "";
+  private textSeq = 0;
+  private history: string[] = [];
+  catalogNote = "";
+  canvasNote = "";
+  stale = false;
+  dragFrom = -1;
+  dragOver = -1;
+  private catalogSeq = 0;
+  private catalogTimer?: ReturnType<typeof setTimeout>;
+  private recommendNext = false;
   goal = "summary";
   get goals() {
     const sections = this.info?.sections || [];
@@ -78,7 +130,11 @@ class Workspace implements OnDestroy {
     this.order = preferred.filter(
       (k): k is string => !!k && (k === "actors" || sections.includes(k)),
     );
+    this.charts = [];
+    this.texts = [];
+    this.history = [];
     this.resetReport();
+    this.refreshCatalog(true);
   }
   accept(info: api.Inspection, f: File) {
     this.info = info;
@@ -96,6 +152,14 @@ class Workspace implements OnDestroy {
     this.editing = false;
     this.title = "Participant report";
     this.order = [];
+    this.charts = [];
+    this.texts = [];
+    this.history = [];
+    this.catalog = [];
+    this.tables = [];
+    this.potential = [];
+    this.potentialFor = "";
+    this.catalogNote = "";
     this.step = 2;
   }
   async changeReading() {
@@ -144,6 +208,7 @@ class Workspace implements OnDestroy {
   chooseMetric(key: string) {
     if (this.chosenMetrics.has(key)) this.chosenMetrics.delete(key);
     else this.chosenMetrics.add(key);
+    this.refreshCatalog();
   }
   private pdfUrl?: string;
   frame?: SafeResourceUrl;
@@ -169,14 +234,20 @@ class Workspace implements OnDestroy {
   };
   get available() {
     return ["actors", ...(this.info?.sections ?? [])].filter(
-      (key) => !this.order.includes(key),
+      (key) => !this.hasSection(key),
     );
+  }
+  /** Whether the section is in the report, whole or as single tables. */
+  hasSection(key: string) {
+    return this.order.some((k) => sectionOf(k) === key);
   }
   get layoutValid() {
     return (
-      (!this.order.includes("metrics") || !!this.chosenMetrics.size) &&
+      (!this.hasSection("metrics") || !!this.chosenMetrics.size) &&
       !/[<>{}\[\]\r\n]/.test(this.intro) &&
-      this.order.length > 0 &&
+      this.sectionCount > 0 &&
+      this.chartsValid &&
+      this.texts.every(textBlockValid) &&
       !!this.title.trim() &&
       !/[<>{}\[\]\r\n]/.test(this.title)
     );
@@ -201,6 +272,7 @@ class Workspace implements OnDestroy {
   private resetReport() {
     this.releaseSnapshot();
     this.frame = undefined;
+    this.stale = false;
     if (this.step === 3) this.step = 2;
     this.error = "";
   }
@@ -260,52 +332,19 @@ class Workspace implements OnDestroy {
         this.uploadedLayout = this.readVisualLayout(await file.text());
     });
   }
-  // Recognise the builder's own plain-text layout without dropping custom text.
+  // Recognise the builder's own layout (version 1 or 2) without dropping custom text.
   private readVisualLayout(text: string) {
-    const lines = text
-      .replace(/\r\n/g, "\n")
-      .trim()
-      .split("\n")
-      .filter((line) => line.trim().length > 0);
-    const metrics: string[] = [];
     const selectable = this.info?.measures.map((m) => m.key) || [];
-    let i = 0;
-    while (lines[i]?.startsWith("!metric ")) {
-      const key = lines[i++].slice(8);
-      if (!selectable.includes(key) || metrics.includes(key)) return;
-      metrics.push(key);
-    }
-    if (!lines[i]?.startsWith("# ")) return;
-    const title = lines[i++].slice(2);
-    if (lines[i++] !== "${modelName} · ${period}") return;
-    const intro = lines[i] && !lines[i].startsWith("## ") ? lines[i++] : "";
-    if (
-      !title.trim() ||
-      title.length > 160 ||
-      intro.length > 200 ||
-      /[<>{}\[\]]/.test(title + intro)
-    )
-      return;
-    const order: string[] = [];
-    const allowed = ["actors", ...(this.info?.sections || [])];
-    while (i < lines.length) {
-      const heading = lines[i++],
-        match = /^\{\{> ([a-z]+)\}\}$/.exec(lines[i++] || "");
-      if (
-        !match ||
-        !allowed.includes(match[1]) ||
-        heading !== "## " + this.names[match[1]] ||
-        order.includes(match[1])
-      )
-        return;
-      order.push(match[1]);
-    }
-    if (!order.length || (metrics.length && !order.includes("metrics"))) return;
+    const layout = parseLayout(
+      text,
+      ["actors", ...(this.info?.sections || [])],
+      this.names,
+      selectable,
+    );
+    if (!layout) return;
     return {
-      title,
-      intro,
-      order,
-      metrics: metrics.length ? metrics : selectable,
+      ...layout,
+      metrics: layout.metrics.length ? layout.metrics : selectable,
     };
   }
   editVisual() {
@@ -314,24 +353,36 @@ class Workspace implements OnDestroy {
     this.title = layout.title;
     this.intro = layout.intro;
     this.order = [...layout.order];
+    this.tables = [];
     this.chosenMetrics = new Set(layout.metrics);
+    this.charts = layout.charts.map((c) => ({ ...c }));
+    this.texts = (layout.texts ?? []).map((t) => ({ ...t, id: String(++this.textSeq) }));
+    let next = 0;
+    this.order = this.order.map((k) => (isText(k) ? TEXT + this.texts[next++].id : k));
+    this.history = [];
     this.goal = "custom";
     this.editing = true;
     this.sourceMode = false;
+    this.refreshCatalog();
   }
-  // One click: use every section, figure and participant the file offers.
-  autoMake() {
+  // One click: use every section, figure and participant the file offers, plus
+  // the charts the server recommends for that data.
+  async autoMake() {
     const sections = this.info?.sections ?? [];
     this.order = this.allSections.filter(
       (k) => k === "actors" || sections.includes(k),
     );
     this.chosenMetrics = new Set(this.info?.measures.map((m) => m.key) ?? []);
     this.selected = new Set(this.info?.actors.map((a) => a.id) ?? []);
+    this.charts = [];
+    this.texts = [];
+    this.history = [];
     this.goal = "custom";
     this.editing = true;
     this.sourceMode = false;
     this.resetReport();
-    this.make();
+    await this.run("Choosing charts…", () => this.loadCatalog(true));
+    if (!this.error) await this.make();
   }
   readonly allSections = [
     "actors",
@@ -349,38 +400,609 @@ class Workspace implements OnDestroy {
   buildLayout() {
     this.resetReport();
     this.editing = true;
-    if (!this.order.length) {
+    const fresh = !this.order.length;
+    if (fresh) {
       this.order = [
         this.info?.sections.find((k) =>
           ["npv", "metrics", "period"].includes(k),
         ) ?? "actors",
       ];
+      this.charts = [];
     }
+    this.refreshCatalog(fresh);
+  }
+  isVisual = isVisual;
+  /** Index of the nearest section in a direction, skipping chart items. */
+  private nearSection(index: number, delta: number) {
+    for (let j = index + delta; j >= 0 && j < this.order.length; j += delta)
+      if (!isVisual(this.order[j])) return j;
+    return -1;
+  }
+  canMoveSection(index: number, delta: number) {
+    return this.nearSection(index, delta) >= 0;
   }
   move(index: number, delta: number) {
-    const other = index + delta;
-    if (other < 0 || other >= this.order.length) return;
+    const other = this.nearSection(index, delta);
+    if (other < 0) return;
     [this.order[index], this.order[other]] = [
       this.order[other],
       this.order[index],
     ];
     this.resetReport();
   }
-  layoutFile() {
+  addSection(key: string) {
+    if (!key || this.order.includes(key)) return;
+    this.order = isTable(key)
+      ? insertBlocks(this.order, [key], this.afterSection(sectionOf(key)))
+      : [...this.order, key];
+    this.resetReport();
+    this.refreshCatalog();
+  }
+  removeSection(key: string) {
+    this.order = this.order.filter((k) => k !== key);
+    this.texts = this.texts.filter((t) => TEXT + t.id !== key);
+    this.resetReport();
+    this.refreshCatalog();
+  }
+  private afterSection(section: string) {
+    return this.order.map((k) => sectionOf(k) === section).lastIndexOf(true) + 1;
+  }
+  tablesOf(section: string) {
+    return this.tables.filter((t) => t.section === section);
+  }
+  /** Tables of split sections that are not in the report now. */
+  get missingTables() {
+    const split = new Set(this.order.filter(isTable).map(sectionOf));
+    return this.tables.filter(
+      (t) => split.has(t.section) && !this.order.includes(tableItem(t)),
+    );
+  }
+  tableName(t: api.TableOption) {
+    return this.names[t.section] + ": " + t.title;
+  }
+  tableItem = tableItem;
+  tableAction(key: string): "split" | "join" | undefined {
+    if (isTable(key)) return "join";
+    const count = isSection(key) ? this.tablesOf(key).length : 0;
+    const placed = this.order.filter(isTable).length;
+    return count > 1 && placed + count <= this.maxTables ? "split" : undefined;
+  }
+  /** Splits a section into tables that move on their own, or joins them again. */
+  toggleTables(key: string) {
+    const action = this.tableAction(key);
+    if (!action) return;
+    this.remember();
+    const section = sectionOf(key);
+    this.order =
+      action === "split"
+        ? splitSection(this.order, section, this.tables)
+        : joinSection(this.order, section);
+    this.canvasNote =
+      this.names[section] +
+      (action === "split"
+        ? " split into " + this.tablesOf(section).length + " tables."
+        : " joined into one section.");
+    this.markStale();
+    this.refreshCatalog();
+  }
+  get sectionCount() {
+    return this.order.filter(isSection).length;
+  }
+
+  // ---- Charts and diagrams (customizations page) ----------------------------
+  option(type: string) {
+    return this.catalog.find((o) => o.type === type);
+  }
+  chart(type: string) {
+    return this.charts.find((c) => c.type === type);
+  }
+  chartTitle(type: string) {
+    const c = this.chart(type);
+    const o = this.option(type) ?? this.potential.find((p) => p.type === type);
+    return c?.title.trim() || o?.title || type;
+  }
+  itemName(key: string) {
+    if (isVisual(key)) return this.chartTitle(visualType(key));
+    if (isTable(key)) {
+      const table = this.tables.find((x) => tableItem(x) === key);
+      return table ? this.tableName(table) : this.names[sectionOf(key)] + ": one table";
+    }
+    const t = this.textBlock(key);
+    return t ? t.text.trim() || this.textKinds[t.kind] : this.names[key];
+  }
+  readonly kinds: Record<string, string> = {
+    line: "Line chart",
+    grouped: "Grouped bars",
+    bars: "Bar chart",
+    diagram: "Diagram",
+  };
+  itemKind(key: string) {
+    const t = this.textBlock(key);
+    if (t) return this.textKinds[t.kind];
+    return isVisual(key)
+      ? this.kinds[this.option(visualType(key))?.kind ?? ""] || "Chart"
+      : isTable(key)
+        ? "Single table"
+        : "Table section";
+  }
+  get chartLimitReached() {
+    return this.charts.length >= this.maxVisuals;
+  }
+  toggleChart(o: api.VisualOption) {
+    if (this.chart(o.type)) {
+      this.charts = this.charts.filter((c) => c.type !== o.type);
+      this.order = this.order.filter((k) => k !== VISUAL + o.type);
+    } else {
+      if (this.chartLimitReached) return;
+      this.charts = [...this.charts, { type: o.type, title: "", caption: "" }];
+      this.order = placeChart(this.order, o.type, o.source);
+    }
+    this.resetReport();
+  }
+  setChartText(type: string, field: "title" | "caption", value: string) {
+    const c = this.chart(type);
+    if (!c) return;
+    c[field] = value;
+    this.markStale();
+  }
+  measureChecked(o: api.VisualOption, key: string) {
+    return (this.chart(o.type)?.measures ?? o.defaultMeasures).includes(key);
+  }
+  toggleMeasure(o: api.VisualOption, key: string) {
+    const c = this.chart(o.type);
+    if (!c) return;
+    const now = [...(c.measures ?? o.defaultMeasures)];
+    const next = now.includes(key) ? now.filter((k) => k !== key) : [...now, key];
+    if (next.length < 1) return;
+    // A single-measure chart switches to the newly picked measure.
+    c.measures = o.maxMeasures === 1 ? [key] : next.slice(0, o.maxMeasures);
+    this.markStale();
+  }
+  participantChecked(o: api.VisualOption, id: string) {
+    const c = this.chart(o.type);
+    return (c?.participants ?? o.participants.map((p) => p.id)).includes(id);
+  }
+  canUncheckParticipant(o: api.VisualOption, id: string) {
+    const c = this.chart(o.type);
+    const now = c?.participants ?? o.participants.map((p) => p.id);
+    return !now.includes(id) || now.length > o.minParticipants;
+  }
+  toggleParticipant(o: api.VisualOption, id: string) {
+    const c = this.chart(o.type);
+    if (!c) return;
+    const now = c.participants ?? o.participants.map((p) => p.id);
+    if (now.includes(id) && now.length <= o.minParticipants) return;
+    c.participants = now.includes(id)
+      ? now.filter((p) => p !== id)
+      : o.participants.map((p) => p.id).filter((p) => p === id || now.includes(p));
+    this.markStale();
+  }
+  get chartsValid() {
+    return this.charts.every(
+      (c) => plainText(c.title, 120) && plainText(c.caption, 240),
+    );
+  }
+
+  /** Asks the server which visuals fit the current sections, figures and participants. */
+  refreshCatalog(recommend = false) {
+    if (recommend) this.recommendNext = true;
+    clearTimeout(this.catalogTimer);
+    this.timerPending = true;
+    this.catalogTimer = setTimeout(() => this.startCatalog(), 250);
+  }
+  private timerPending = false;
+  private inflight?: Promise<void>;
+  private startCatalog() {
+    this.timerPending = false;
+    this.inflight = this.loadCatalog(this.recommendNext).catch((e) => {
+      this.catalogNote =
+        e instanceof Error ? e.message : "Charts could not be checked.";
+      this.cd.markForCheck();
+    });
+  }
+  /** Generation waits for a pending catalog check so the chosen charts are current. */
+  private async flushCatalog() {
+    if (this.timerPending) {
+      clearTimeout(this.catalogTimer);
+      this.startCatalog();
+    }
+    await this.inflight;
+  }
+  private async loadCatalog(recommend: boolean, tableNote = ""): Promise<void> {
+    const model = this.model;
+    if (!model || !this.editing || !this.sectionCount || !this.selected.size) {
+      this.catalog = [];
+      // Charts draw from tables, so none can stay once the last table is gone.
+      if (this.editing && !this.sectionCount) {
+        this.charts = [];
+        this.order = this.order.filter((k) => !isVisual(k));
+      }
+      return;
+    }
+    const seq = ++this.catalogSeq;
+    void this.loadPotential(model);
+    const draft = this.layoutFile(false);
+    const drafted = new Set(this.order.map(sectionOf));
+    const result = await api.visuals(
+      model,
+      draft,
+      [...this.selected],
+      this.mapping,
+    );
+    if (seq !== this.catalogSeq) return;
+    this.recommendNext = false;
+    this.catalog = result.visuals;
+    this.maxVisuals = result.maxVisuals;
+    this.maxTables = result.maxTables;
+    const tables = reconcileTables(this.order, this.tables, result.tables);
+    this.order = tables.order;
+    this.tables = [
+      ...this.tables.filter((t) => !drafted.has(t.section)),
+      ...result.tables,
+    ];
+    if (tables.dropped)
+      tableNote =
+        "Removed single tables that are not available for the chosen figures or participants.";
+    // The server checked the charts without the added tables, so ask once more.
+    if (tables.added)
+      return this.loadCatalog(
+        recommend,
+        (tableNote + " Added tables for the participants you chose.").trim(),
+      );
+    if (recommend) {
+      for (const o of result.visuals)
+        if (o.recommended && !this.chart(o.type))
+          this.charts = [...this.charts, { type: o.type, title: "", caption: "" }];
+    }
+    const { charts, dropped } = reconcile(this.charts, result.visuals);
+    this.charts = charts;
+    this.order = this.order.filter(
+      (k) => !isVisual(k) || charts.some((c) => VISUAL + c.type === k),
+    );
+    for (const c of charts) {
+      const o = this.option(c.type);
+      if (o) this.order = placeChart(this.order, c.type, o.source);
+    }
+    this.catalogNote = [
+      tableNote,
+      dropped.length
+        ? "Removed charts that no longer fit the chosen sections, figures or participants."
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    this.cd.markForCheck();
+  }
+
+  // ---- Block workspace -------------------------------------------------------
+  readonly textKinds = { heading: "Heading", paragraph: "Paragraph" };
+  isSection = isSection;
+  textBlock(key: string) {
+    return isText(key) ? this.texts.find((t) => TEXT + t.id === key) : undefined;
+  }
+  private readonly verbs: Record<string, string> = {
+    line: "draw line chart",
+    grouped: "draw grouped bars",
+    bars: "draw bar chart",
+    diagram: "draw diagram",
+  };
+  /** Every chart the file could support, so the palette can offer one before its table is there. */
+  private async loadPotential(model: File) {
+    const sections = this.info?.sections ?? [];
+    const wanted = JSON.stringify([[...this.selected], [...this.chosenMetrics]]);
+    if (!sections.length || wanted === this.potentialFor) return;
+    this.potentialFor = wanted;
+    try {
+      const all = await api.visuals(
+        model,
+        this.layoutFile(false, sections),
+        [...this.selected],
+        this.mapping,
+      );
+      if (wanted === this.potentialFor && model === this.model) this.potential = all.visuals;
+    } catch {
+      // The palette still lists the charts that fit the tables already in the report.
+      if (wanted === this.potentialFor) this.potentialFor = "";
+    }
+    this.cd.markForCheck();
+  }
+  get stackBlocks(): StackBlock[] {
+    return this.order.map((key): StackBlock => {
+      const t = this.textBlock(key);
+      if (t)
+        return {
+          key,
+          category: "text",
+          verb: "write " + t.kind,
+          name: this.textKinds[t.kind],
+          text: t.text,
+          maxLength: t.kind === "heading" ? 160 : 400,
+          invalid: !textBlockValid(t),
+        };
+      return isVisual(key)
+        ? {
+            key,
+            category: "chart",
+            verb: this.verbs[this.option(visualType(key))?.kind ?? ""] || "draw chart",
+            name: this.itemName(key),
+          }
+        : {
+            key,
+            category: "table",
+            verb: "show table",
+            name: this.itemName(key),
+            tables: this.tableAction(key),
+          };
+    });
+  }
+  get paletteBlocks(): PaletteBlock[] {
+    const tables = ["actors", ...(this.info?.sections ?? [])].map((key): PaletteBlock => {
+      const used = this.hasSection(key);
+      return {
+        key,
+        category: "table",
+        verb: "show table",
+        name: this.names[key],
+        note: used ? "Already in your report" : "",
+        disabled: used,
+      };
+    });
+    for (const t of this.missingTables)
+      tables.push({
+        key: tableItem(t),
+        category: "table",
+        verb: "show table",
+        name: this.tableName(t),
+        note: "",
+        disabled: false,
+      });
+    const options = [
+      ...this.catalog,
+      ...this.potential.filter((p) => !this.option(p.type)),
+    ];
+    const charts = options.map((o): PaletteBlock => {
+      const used = !!this.chart(o.type);
+      // Listed for the current tables means it needs nothing more (the diagram needs no table).
+      const missing = !this.option(o.type) && !!this.names[o.source];
+      return {
+        key: VISUAL + o.type,
+        category: "chart",
+        verb: this.verbs[o.kind] || "draw chart",
+        name: o.title,
+        note: used
+          ? "Already in your report"
+          : this.chartLimitReached
+            ? "A report can hold " + this.maxVisuals + " charts"
+            : missing
+              ? this.hasSection(o.source)
+                ? "Also adds the other tables of " + this.names[o.source]
+                : "Also adds the table " + this.names[o.source]
+              : o.recommended && this.option(o.type)
+                ? "Suggested"
+                : "",
+        disabled: used || this.chartLimitReached,
+      };
+    });
+    const full = this.texts.length >= MAX_TEXTS;
+    const texts = (["heading", "paragraph"] as const).map((kind): PaletteBlock => ({
+      key: "new:" + kind,
+      category: "text",
+      verb: "write",
+      name: kind,
+      note: full ? "A report can hold " + MAX_TEXTS + " text blocks" : "",
+      disabled: full,
+    }));
+    return [...tables, ...charts, ...texts];
+  }
+  setView(view: "blocks" | "list") {
+    this.view = view;
+    // List changes are not recorded, so older block steps no longer apply.
+    this.history = [];
+  }
+  private snapshot() {
+    return JSON.stringify({ order: this.order, charts: this.charts, texts: this.texts });
+  }
+  private remember() {
+    this.history = [...this.history.slice(-29), this.snapshot()];
+  }
+  get canUndo() {
+    return this.history.length > 0;
+  }
+  undoBlock() {
+    const last = this.history.pop();
+    if (!last) return;
+    const before: { order: string[]; charts: ChartChoice[]; texts: TextBlock[] } = JSON.parse(last);
+    // Undo restores which blocks there are and where. Text typed since then is kept.
+    this.order = before.order;
+    this.charts = before.charts.map((c) => this.chart(c.type) ?? c);
+    this.texts = before.texts.map((t) => this.textBlock(TEXT + t.id) ?? t);
+    this.canvasNote = "Last block change undone.";
+    this.markStale();
+    this.refreshCatalog();
+  }
+  addBlock({ key, gap }: { key: string; gap: number }) {
+    let added = [key];
+    if (key.startsWith("new:")) {
+      if (this.texts.length >= MAX_TEXTS) return;
+      this.remember();
+      const t: TextBlock = {
+        id: String(++this.textSeq),
+        kind: key === "new:heading" ? "heading" : "paragraph",
+        text: "",
+      };
+      this.texts = [...this.texts, t];
+      added = [TEXT + t.id];
+    } else if (this.order.includes(key)) {
+      return;
+    } else if (isVisual(key)) {
+      const type = visualType(key);
+      const o = this.option(type) ?? this.potential.find((p) => p.type === type);
+      if (!o || this.chartLimitReached) return;
+      this.remember();
+      // A chart draws from a table. If that table is missing, it snaps in just above.
+      if (!this.option(type) && this.names[o.source])
+        added = [
+          ...(this.hasSection(o.source)
+            ? this.missingTables.filter((t) => t.section === o.source).map(tableItem)
+            : [o.source]),
+          key,
+        ];
+      this.charts = [...this.charts, { type, title: "", caption: "" }];
+    } else this.remember();
+    this.order = insertBlocks(this.order, added, gap);
+    this.canvasNote = this.itemName(added[added.length - 1]) + " added.";
+    this.markStale();
+    this.refreshCatalog();
+  }
+  moveBlock(m: { from: number; count: number; gap: number }) {
+    const next = moveBlocks(this.order, m.from, m.count, m.gap);
+    if (next === this.order) return;
+    this.remember();
+    const key = this.order[m.from];
+    this.order = next;
+    this.canvasNote =
+      this.itemName(key) + " moved to position " + (next.indexOf(key) + 1) + " of " + next.length + ".";
+    this.markStale();
+  }
+  removeBlocks({ from, count }: { from: number; count: number }) {
+    const gone = this.order.slice(from, from + count);
+    if (!gone.length) return;
+    this.remember();
+    this.canvasNote = gone.map((k) => this.itemName(k)).join(", ") + " removed.";
+    this.order = this.order.filter((k) => !gone.includes(k));
+    this.charts = this.charts.filter((c) => !gone.includes(VISUAL + c.type));
+    this.texts = this.texts.filter((t) => !gone.includes(TEXT + t.id));
+    this.markStale();
+    this.refreshCatalog();
+  }
+  setBlockText({ key, text }: { key: string; text: string }) {
+    this.texts = this.texts.map((t) => (TEXT + t.id === key ? { ...t, text } : t));
+    this.markStale();
+  }
+  visualKey(type: string) {
+    return VISUAL + type;
+  }
+  optionFor(key: string) {
+    return this.option(visualType(key));
+  }
+  get textsValid() {
+    return this.texts.every(textBlockValid);
+  }
+  get titleValid() {
+    return !/[<>{}\[\]\r\n]/.test(this.title + this.intro);
+  }
+  setTitle(value: string) {
+    this.title = value;
+    this.markStale();
+  }
+  setIntro(value: string) {
+    this.intro = value;
+    this.markStale();
+  }
+  readonly blockHasSettings = (key: string) =>
+    isVisual(key) && !!this.option(visualType(key));
+
+  // ---- Report canvas (report page) -------------------------------------------
+  private markStale() {
+    if (this.step === 3) this.stale = true;
+    else this.resetReport();
+  }
+  moveItem(from: number, to: number) {
+    const next = moveItem(this.order, from, to);
+    if (next === this.order) return;
+    this.order = next;
+    this.canvasNote =
+      this.itemName(next[to]) + " moved to position " + (to + 1) + " of " + next.length + ".";
+    this.markStale();
+  }
+  removeItem(key: string) {
+    const name = this.itemName(key);
+    if (isText(key)) {
+      this.order = this.order.filter((k) => k !== key);
+      this.texts = this.texts.filter((t) => TEXT + t.id !== key);
+    } else if (isVisual(key)) {
+      this.charts = this.charts.filter((c) => VISUAL + c.type !== key);
+      this.order = this.order.filter((k) => k !== key);
+    } else {
+      if (this.sectionCount <= 1) return;
+      this.order = this.order.filter((k) => k !== key);
+      this.refreshCatalog();
+    }
+    this.canvasNote = name + " removed.";
+    this.markStale();
+  }
+  get addable(): { key: string; name: string }[] {
+    const sections = [
+      ...this.available.map((k) => ({ key: k, name: this.names[k] })),
+      ...this.missingTables.map((t) => ({ key: tableItem(t), name: this.tableName(t) })),
+    ];
+    const charts = this.chartLimitReached
+      ? []
+      : this.catalog
+          .filter((o) => !this.chart(o.type))
+          .map((o) => ({ key: VISUAL + o.type, name: o.title + " (" + this.kinds[o.kind] + ")" }));
+    return [...sections, ...charts];
+  }
+  addItem(key: string) {
+    if (!key) return;
+    if (isVisual(key)) {
+      const o = this.option(visualType(key));
+      if (!o || this.chartLimitReached) return;
+      this.charts = [...this.charts, { type: o.type, title: "", caption: "" }];
+      this.order = [...this.order, key];
+    } else {
+      this.order = [...this.order, key];
+      this.refreshCatalog();
+    }
+    this.canvasNote = this.itemName(key) + " added at the end.";
+    this.markStale();
+  }
+  dragStart(index: number, event: DragEvent) {
+    this.dragFrom = index;
+    event.dataTransfer?.setData("text/plain", String(index));
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+  }
+  dragEnter(index: number, event: DragEvent) {
+    if (this.dragFrom < 0) return;
+    event.preventDefault();
+    this.dragOver = index;
+  }
+  drop(index: number, event: DragEvent) {
+    event.preventDefault();
+    if (this.dragFrom >= 0) this.moveItem(this.dragFrom, index);
+    this.dragEnd();
+  }
+  dragEnd() {
+    this.dragFrom = -1;
+    this.dragOver = -1;
+  }
+  async refreshPreview() {
+    await this.make();
+  }
+
+  layoutFile(withCharts = true, sections?: string[]) {
+    const items = sections ?? this.order;
     const filter =
       this.info &&
-      this.order.includes("metrics") &&
+      items.some((k) => sectionOf(k) === "metrics") &&
+      this.chosenMetrics.size &&
       this.chosenMetrics.size !== this.info.measures.length
-        ? [...this.chosenMetrics].map((k) => "!metric " + k)
+        ? [...this.chosenMetrics]
         : [];
-    const lines = [
-      ...filter,
-      "# " + this.title.trim(),
-      "${modelName} · ${period}",
-      this.intro.trim(),
-      ...this.order.flatMap((k) => ["## " + this.names[k], "{{> " + k + "}}"]),
-    ];
-    return new File([lines.join("\n") + "\n"], "my-report.srg", {
+    const order = withCharts ? items : items.filter(isSection);
+    const text = layoutText(
+      {
+        title: this.title,
+        intro: this.intro,
+        order,
+        metrics: filter,
+        charts: withCharts ? this.charts : [],
+        texts: this.texts,
+      },
+      this.names,
+      this.catalog,
+    );
+    return new File([text], "my-report.srg", {
       type: "text/plain;charset=utf-8",
     });
   }
@@ -396,6 +1018,7 @@ class Workspace implements OnDestroy {
     this.resetReport();
     if (this.selected.has(id)) this.selected.delete(id);
     else this.selected.add(id);
+    this.refreshCatalog();
   }
   selectAll() {
     this.resetReport();
@@ -406,6 +1029,7 @@ class Workspace implements OnDestroy {
     this.locale = value;
   }
   async make() {
+    if (this.editing) await this.flushCatalog();
     if (!this.ready || !this.model) return;
     const model = this.model,
       template = this.editing
@@ -414,7 +1038,10 @@ class Workspace implements OnDestroy {
           ? this.sourceFile()
           : this.template!;
     await this.run("Generating HTML and PDF…", async () => {
-      this.resetReport();
+      // On the report page keep the old preview visible (marked out of date)
+      // while the rearranged report is generated.
+      if (this.step === 3) this.releaseSnapshot();
+      else this.resetReport();
       const ready = await api.generate(
         model,
         template,
@@ -426,11 +1053,12 @@ class Workspace implements OnDestroy {
       this.frame = this.sanitizer.bypassSecurityTrustResourceUrl(
         api.reportUrl(ready.id, "html"),
       );
+      this.stale = false;
       this.step = 3;
     });
   }
   save() {
-    if (!this.pdfUrl) return;
+    if (!this.pdfUrl || this.stale) return;
     const link = document.createElement("a");
     link.href = this.pdfUrl;
     link.download = "smart-report.pdf";

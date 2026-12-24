@@ -45,6 +45,7 @@ try {
   await page.getByRole("button", { name: "Make my report now" }).waitFor();
   assert.equal(await make.count(), 0);
   await page.getByRole("button", { name: "Pick the sections" }).click();
+  await page.getByRole("button", { name: "List", exact: true }).click();
   await page.getByLabel("Report title").fill("Solar pilot review");
   await page.getByLabel("Add a section").selectOption("actors");
   await page.getByLabel("Move Participants up").click();
@@ -87,6 +88,36 @@ try {
   assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
   assert.deepEqual(pdf, originalPdf);
   await page.context().setOffline(false);
+  // Report canvas: the suggested chart is an element that moves among the tables.
+  const canvas = page.getByRole("region", { name: "Report elements" });
+  const chartItem = canvas.locator("li.canvas-item.chart").first();
+  assert.equal(await chartItem.count(), 1);
+  const chartName = await chartItem.locator("strong").innerText();
+  const earlier = page.getByRole("button", { name: "Move " + chartName + " earlier" });
+  const position = () =>
+    canvas.locator("li.canvas-item").evaluateAll(
+      (items, name) => items.findIndex((li) => li.querySelector("strong")?.textContent === name),
+      chartName,
+    );
+  // Each click re-renders the list, so wait for the move before clicking again.
+  for (let at = await position(); at > 0; ) {
+    await earlier.click();
+    const before = at;
+    while ((at = await position()) === before) await page.waitForTimeout(25);
+  }
+  assert.ok(await earlier.isDisabled());
+  assert.ok(await page.getByRole("button", { name: "Save the PDF" }).isDisabled());
+  await page.getByRole("button", { name: "Update preview" }).click();
+  await page.getByRole("button", { name: "Save the PDF" }).and(page.locator(":enabled")).waitFor({ timeout: 65000 });
+  await frame.locator(".visual-card").first().waitFor();
+  assert.ok(
+    await frame.locator("body").evaluate((body) => {
+      const card = body.querySelector(".visual-card");
+      const heading = body.querySelector("h2");
+      return !!(card.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING);
+    }),
+    "The chart moved above the first table section",
+  );
   await page.getByRole("button", { name: "Change the design" }).click();
   await page.getByLabel("Upload report template").setInputFiles(file);
   await page.getByRole("button", { name: "Change the design on screen" }).click();
@@ -199,9 +230,110 @@ try {
     const detail = await frame.locator(".trace-panel:popover-open").innerText();
     assert.ok(detail.includes(stem + ".json"), detail);
   }
+  // Block workspace: snap, drag, drop on the palette, undo, text, save and reopen.
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.getByRole("button", { name: "Change the design" }).click();
+  await choose("vpp.json");
+  await page.getByRole("button", { name: "Pick the sections" }).click();
+  await page.getByRole("button", { name: "Blocks", exact: true }).click();
+  const palette = page.getByRole("region", { name: "Blocks to add" });
+  const stage = page.getByRole("region", { name: "Your report blocks" });
+  const list = stage.locator("ol.stack > li[data-stack-block]");
+  const words = () =>
+    list.evaluateAll((items) =>
+      items.map((li) => li.querySelector("b")?.textContent ?? li.querySelector("input").value),
+    );
+  const settle = async (check, what) => {
+    for (let i = 0; i < 200; i++) {
+      if (check(await words())) return;
+      await page.waitForTimeout(25);
+    }
+    assert.fail(what + ": " + (await words()).join(" | "));
+  };
+  const net = "Net value in today's money";
+  await settle((w) => w[0] === net && w.length === 2, "one table and its suggested chart");
+  const suggested = (await words())[1];
+  // A locked chart brings its table with it.
+  await palette.getByRole("button", { name: "draw line chart" }).filter({ hasText: "Also adds the table Cash each year" }).click();
+  await settle((w) => w.length === 4 && w[2] === "Cash each year", "chart added with its table");
+  const cashChart = (await words())[3];
+  await page.waitForTimeout(600);
+  assert.equal((await words()).length, 4, "the server accepts the chart once its table is there");
+  const drag = async (from, x, y) => {
+    await from.scrollIntoViewIfNeeded();
+    const b = await from.boundingBox();
+    await page.mouse.move(b.x + 12, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + 40, b.y + b.height / 2 + 10, { steps: 3 });
+    const to = await (typeof x === "function" ? x() : { x, y });
+    await page.mouse.move(to.x, to.y, { steps: 8 });
+    await page.mouse.up();
+  };
+  const topOf = (locator) => async () => {
+    const b = await locator.boundingBox();
+    return { x: b.x + 120, y: b.y + 4 };
+  };
+  await drag(list.nth(3).locator(".grip"), topOf(list.nth(0)));
+  await settle((w) => w[0] === cashChart, "dragged to the top");
+  // From the palette into the middle of the stack.
+  await drag(palette.getByRole("button", { name: "write heading" }), topOf(list.nth(1)));
+  await settle((w) => w.length === 5 && w[1] === "", "heading dropped second");
+  await stage.getByLabel("Heading text").fill("What the parties earn");
+  await palette.getByRole("button", { name: "write paragraph" }).click();
+  await stage.getByLabel("Paragraph text").fill("# not allowed");
+  assert.ok(await make.isDisabled());
+  await stage.getByLabel("Paragraph text").fill("Figures come from the model.");
+  // Dropping a block on the palette removes it; undo brings it back.
+  const count = (await words()).length;
+  await drag(list.nth(0).locator(".grip"), async () => {
+    const b = await palette.boundingBox();
+    return { x: b.x + 60, y: b.y + 80 };
+  });
+  await settle((w) => w.length === count - 1 && !w.includes(cashChart), "dropped on the palette");
+  await stage.getByRole("button", { name: "Undo" }).click();
+  await settle((w) => w.length === count && w[0] === cashChart && w[1] === "What the parties earn", "undo");
+  // Escape leaves the stack as it was.
+  const before = await words();
+  const grip = await list.nth(2).locator(".grip").boundingBox();
+  await page.mouse.move(grip.x + 5, grip.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(grip.x + 80, grip.y - 90, { steps: 5 });
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  assert.deepEqual(await words(), before);
+  // The same move without a pointer.
+  await stage.getByRole("button", { name: "Move block " + cashChart + " down" }).focus();
+  await page.keyboard.press("Enter");
+  await settle((w) => w[1] === cashChart, "moved with the keyboard");
+  await stage.getByLabel("Report title").fill("Block report");
+  if (process.env.SRG_SHOTS) await page.screenshot({ path: path.join(process.env.SRG_SHOTS, "blocks.png"), fullPage: true });
+  const blockFile = path.join(dir, "blocks.srg");
+  const blockSave = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save this design" }).click();
+  await (await blockSave).saveAs(blockFile);
+  const arranged = await words();
+  await stage.getByRole("button", { name: "Run these blocks" }).click();
+  await frame.locator(".visual-card").first().waitFor({ timeout: 65000 });
+  assert.equal(await frame.locator("h1").innerText(), "Block report");
+  assert.equal((await frame.locator("h2").allTextContents())[0], "What the parties earn");
+  assert.ok((await frame.locator("body").innerText()).includes("Figures come from the model."));
+  // On the report page a block change marks the preview, and so the PDF, out of date.
+  await stage.getByRole("button", { name: "Remove block " + suggested }).click();
+  await page.getByRole("button", { name: "Save the PDF" }).and(page.locator(":disabled")).waitFor({ timeout: 5000 });
+  if (process.env.SRG_SHOTS) await page.screenshot({ path: path.join(process.env.SRG_SHOTS, "report.png") });
+  await page.getByRole("button", { name: "Update preview" }).click();
+  await page.getByRole("button", { name: "Save the PDF" }).and(page.locator(":enabled")).waitFor({ timeout: 65000 });
+  assert.equal(await frame.locator(".visual-card").count(), 1);
+  await page.getByRole("button", { name: "Change the design" }).click();
+  await page.getByLabel("Upload report template").setInputFiles(blockFile);
+  await page.getByRole("button", { name: "Change the design on screen" }).click();
+  await settle((w) => w.join() === arranged.join(), "reopened design");
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  if (process.env.SRG_SHOTS) await page.screenshot({ path: path.join(process.env.SRG_SHOTS, "phone.png"), fullPage: true });
   assert.deepEqual(errors, []);
   console.log(
-    "PASS mapped and native JSON, field suggestions and manual confirmation, mapping reuse, goal choice, in-place trace, measure filtering, editing an uploaded template, eight input files including keyed vectors and nested long records, uploaded and visual layouts, section order, saved template round trip, selection, trace, same-report PDF, invalid layout and mobile width.",
+    "PASS mapped and native JSON, field suggestions and manual confirmation, mapping reuse, goal choice, in-place trace, measure filtering, editing an uploaded template, eight input files including keyed vectors and nested long records, uploaded and visual layouts, section order, chart catalog and report canvas order, block workspace dragging, removal, undo, text blocks and keyboard moves, saved template round trip, selection, trace, same-report PDF, invalid layout and mobile width.",
   );
 } finally {
   await browser.close();
