@@ -1,6 +1,7 @@
 import {
   ChangeDetectorRef,
   Component,
+  ElementRef,
   inject,
   EventEmitter,
   Input,
@@ -20,14 +21,22 @@ import {
   unitFields,
   unitFieldFor,
 } from "./mapping";
+import { SrgIcon } from "./icons";
+
+export interface MissingField {
+  id: string;
+  label: string;
+}
 
 @Component({
   selector: "srg-mapper",
   standalone: true,
+  imports: [SrgIcon],
   templateUrl: "./mapper.html",
 })
 export class FieldMapper implements OnChanges {
   private readonly cd = inject(ChangeDetectorRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   @Input({ required: true }) groups: Group[] = [];
   @Input({ required: true }) filename = "";
   @Input() initial?: Mapping;
@@ -36,6 +45,7 @@ export class FieldMapper implements OnChanges {
   group!: Group;
   map!: Mapping;
   message = "";
+
   ngOnChanges(changes: Record<string, unknown>) {
     if (this.groups.length && (changes["groups"] || changes["initial"])) {
       this.choose(this.initial?.collection || this.groups[0].path);
@@ -81,15 +91,38 @@ export class FieldMapper implements OnChanges {
         ].includes(f.key),
     );
   }
+  get missingItems(): MissingField[] {
+    if (!this.map) return [];
+    const items: MissingField[] = [];
+    if (!this.map.title.trim()) {
+      items.push({ id: "mapper-title", label: "Report name" });
+    }
+    if (!this.map.owner) {
+      items.push({ id: "mapper-owner", label: "Who or what each row describes" });
+    }
+    if (!this.map.measures.length) {
+      items.push({ id: "mapper-add-figure", label: "At least one figure" });
+    } else {
+      this.map.measures.forEach((m, i) => {
+        const display = m.label.trim() || this.name(m.field);
+        if (!m.label.trim()) {
+          items.push({ id: "mapper-label-" + i, label: this.name(m.field) + " (name)" });
+        }
+        if (!m.unitField && !m.unit.trim()) {
+          items.push({ id: "mapper-unit-" + i, label: display + " (unit)" });
+        }
+      });
+    }
+    return items;
+  }
   get valid() {
-    return (
-      !!this.map.title.trim() &&
-      !!this.map.owner &&
-      this.map.measures.length > 0 &&
-      this.map.measures.every(
-        (m) => !!m.label.trim() && (!!m.unit.trim() || !!m.unitField),
-      )
-    );
+    return this.missingItems.length === 0;
+  }
+  focusField(id: string) {
+    const el = this.host.nativeElement.querySelector<HTMLElement>("#" + id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.focus();
   }
   choose(path: string) {
     this.group = this.groups.find((g) => g.path === path) || this.groups[0];

@@ -103,14 +103,80 @@ class Workspace implements OnInit, OnDestroy {
   private recommendNext = false;
   goal = "summary";
   listings: api.Listing[] = [];
+  listingFilter = "";
+  isDraggingFile = false;
+  private dragDepth = 0;
   entry = "";
   focus = "";
   rate = "";
+  readonly examples: {
+    id: string;
+    title: string;
+    detail: string;
+    url: string;
+    filename: string;
+    mime: string;
+  }[] = [
+    {
+      id: "vpp",
+      title: "Energy business case",
+      detail: "Virtual power plant over five years with five participants (JSON)",
+      url: "/examples/vpp.json",
+      filename: "vpp.json",
+      mime: "application/json",
+    },
+    {
+      id: "hvac",
+      title: "HVAC model",
+      detail: "Single contract period with multiple actors and market segments (JSON)",
+      url: "/examples/hvac.json",
+      filename: "hvac.json",
+      mime: "application/json",
+    },
+    {
+      id: "cash-flow",
+      title: "Cash flow results",
+      detail: "Five Ecosphere evaluations in a ZIP with all five cash flow charts",
+      url: "/examples/cash-flow-results.zip",
+      filename: "cash-flow-results.zip",
+      mime: "application/zip",
+    },
+  ];
   readonly resultKinds: Record<string, string> = {
-    single: "One contract period",
     evaluation: "Several contract periods",
+    single: "One contract period",
     ledger: "Dated payments only",
   };
+  private readonly kindOrder = ["evaluation", "single", "ledger"];
+  get showListingFilter(): boolean {
+    return this.listings.length > 8;
+  }
+  get filteredListings(): api.Listing[] {
+    const q = this.listingFilter.trim().toLowerCase();
+    if (!q) return this.listings;
+    return this.listings.filter(
+      (l) =>
+        l.label.toLowerCase().includes(q) ||
+        (this.resultKinds[l.kind] || l.kind).toLowerCase().includes(q),
+    );
+  }
+  get groupedListings(): { kind: string; title: string; items: api.Listing[] }[] {
+    const byKind = new Map<string, api.Listing[]>();
+    for (const l of this.filteredListings) {
+      const list = byKind.get(l.kind) ?? [];
+      list.push(l);
+      byKind.set(l.kind, list);
+    }
+    const keys = [
+      ...this.kindOrder.filter((k) => byKind.has(k)),
+      ...[...byKind.keys()].filter((k) => !this.kindOrder.includes(k)),
+    ];
+    return keys.map((kind) => ({
+      kind,
+      title: this.resultKinds[kind] || kind,
+      items: byKind.get(kind)!,
+    }));
+  }
   /** Only participants in the report can lead the cash flow sections. */
   get cashViews() {
     return (this.info?.cashViews ?? []).filter((v) =>
@@ -425,7 +491,7 @@ class Workspace implements OnInit, OnDestroy {
     this.busy = label;
     this.error = undefined;
     this.statusMessage = "";
-    this.cd.markForCheck();
+    this.cd.detectChanges();
     try {
       await work();
       this.lastRetry = undefined;
@@ -436,7 +502,7 @@ class Workspace implements OnInit, OnDestroy {
       this.focusError();
     } finally {
       this.busy = "";
-      this.cd.markForCheck();
+      this.cd.detectChanges();
     }
   }
   private file(event: Event): File | undefined {
@@ -450,6 +516,53 @@ class Workspace implements OnInit, OnDestroy {
     if (!f) return;
     await this.loadModelFile(f);
   }
+  onDropDragEnter(e: DragEvent) {
+    if (this.busy) return;
+    e.preventDefault();
+    this.dragDepth++;
+    this.isDraggingFile = true;
+  }
+  onDropDragOver(e: DragEvent) {
+    if (this.busy) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+    this.isDraggingFile = true;
+  }
+  onDropDragLeave(e: DragEvent) {
+    e.preventDefault();
+    this.dragDepth = Math.max(0, this.dragDepth - 1);
+    if (this.dragDepth === 0) this.isDraggingFile = false;
+  }
+  async onDropFile(e: DragEvent) {
+    e.preventDefault();
+    this.dragDepth = 0;
+    this.isDraggingFile = false;
+    if (this.busy) return;
+    const f = e.dataTransfer?.files?.[0];
+    if (!f) return;
+    await this.loadModelFile(f);
+  }
+  async loadExample(ex: { url: string; filename: string; mime: string; title: string }) {
+    if (this.busy) return;
+    await this.run(
+      "Opening example: " + ex.title + "…",
+      async () => {
+        const res = await fetch(ex.url, { cache: "no-store" });
+        if (!res.ok) {
+          throw new api.RequestError(
+            res.status,
+            "Could not load the bundled example file.",
+            "EXAMPLE_UNAVAILABLE",
+          );
+        }
+        const blob = await res.blob();
+        const file = new File([blob], ex.filename, { type: ex.mime });
+        await this.processModelFile(file);
+      },
+      "upload",
+      () => this.loadExample(ex),
+    );
+  }
   async loadModelFile(f: File) {
     const invalid = validateModelFile(f);
     if (invalid) {
@@ -460,37 +573,39 @@ class Workspace implements OnInit, OnDestroy {
     }
     await this.run(
       "Checking your file…",
-      async () => {
-        this.resetReport();
-        this.listings = [];
-        this.entry = "";
-        if (/\.zip$/i.test(f.name)) {
-          this.listings = await api.catalogue(f);
-          this.model = f;
-          this.groups = [];
-          this.mapping = undefined;
-          this.info = undefined;
-          this.setStep(1);
-          return;
-        }
-        try {
-          const info = await api.inspect(f);
-          this.groups = [];
-          this.mapping = undefined;
-          this.accept(info, f);
-        } catch (e) {
-          if (!(e instanceof api.RequestError) || e.code !== "MAPPING_REQUIRED")
-            throw e;
-          this.groups = await api.fields(f);
-          this.model = f;
-          this.mapping = undefined;
-          this.info = undefined;
-          this.setStep(1);
-        }
-      },
+      () => this.processModelFile(f),
       "upload",
       () => this.loadModelFile(f),
     );
+  }
+  private async processModelFile(f: File) {
+    this.resetReport();
+    this.listings = [];
+    this.listingFilter = "";
+    this.entry = "";
+    if (/\.zip$/i.test(f.name)) {
+      this.listings = await api.catalogue(f);
+      this.model = f;
+      this.groups = [];
+      this.mapping = undefined;
+      this.info = undefined;
+      this.setStep(1);
+      return;
+    }
+    try {
+      const info = await api.inspect(f);
+      this.groups = [];
+      this.mapping = undefined;
+      this.accept(info, f);
+    } catch (e) {
+      if (!(e instanceof api.RequestError) || e.code !== "MAPPING_REQUIRED")
+        throw e;
+      this.groups = await api.fields(f);
+      this.model = f;
+      this.mapping = undefined;
+      this.info = undefined;
+      this.setStep(1);
+    }
   }
   async uploadTemplate(e: Event) {
     const file = this.file(e);

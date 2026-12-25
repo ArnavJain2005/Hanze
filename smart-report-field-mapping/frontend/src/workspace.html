@@ -99,27 +99,106 @@
 </div>
 
 @if(step===1 && !groups.length && !listings.length){
-<div class="narrow">
-<h1 tabindex="-1">Start with your data file</h1><p class="lede">Pick the file that holds the numbers you want to show.</p>
-<section class="drop"><span class="file-symbol" aria-hidden="true"><srg-icon name="upload" [size]="24"></srg-icon></span><h2>Data file</h2><p class="hint">A JSON file, or a ZIP of Ecosphere results.</p>
-<label class="picker primary" [class.is-disabled]="!!busy">@if(busy){<span class="spinner" aria-hidden="true"></span>}Choose a file<input [disabled]="!!busy" type="file" accept=".json,application/json,.zip,application/zip" aria-label="Upload model JSON" (change)="uploadModel($event)"></label></section>
-<details class="panel"><summary>Trying it for the first time?</summary><p class="hint" style="margin-top:8px">Open the <b>try-it</b> folder in your download. Start with <b>community-solar.json</b>. On the next screen, choose <b>Make my report now</b>.</p></details>
-@if(info){<button type="button" class="textbtn" (click)="goToStep(2)">Back to report setup</button>}
+<div class="step1-header">
+  <h1 tabindex="-1">Start with your data file</h1>
+  <p class="lede">Upload a JSON file or a ZIP of Ecosphere results whose numbers are already calculated.</p>
 </div>
+<div class="step1-grid">
+  <section
+    class="drop"
+    [class.is-dragover]="isDraggingFile"
+    (dragenter)="onDropDragEnter($event)"
+    (dragover)="onDropDragOver($event)"
+    (dragleave)="onDropDragLeave($event)"
+    (drop)="onDropFile($event)"
+  >
+    <span class="file-symbol" aria-hidden="true"><srg-icon name="upload" [size]="24"></srg-icon></span>
+    <h2>{{isDraggingFile ? 'Drop your file here' : 'Drop a data file here'}}</h2>
+    <p class="hint">JSON file or Ecosphere results ZIP, up to 2 MB. Everything stays on this computer.</p>
+    <label class="picker primary" [class.is-disabled]="!!busy">
+      @if(busy){<span class="spinner" aria-hidden="true"></span>}
+      Choose a file
+      <input [disabled]="!!busy" type="file" accept=".json,application/json,.zip,application/zip" aria-label="Upload model JSON" (change)="uploadModel($event)">
+    </label>
+  </section>
+
+  <section class="card examples-card" aria-labelledby="examples-heading">
+    <div class="examples-head">
+      <h2 id="examples-heading">Try an example</h2>
+      <span class="example-tag">Example data</span>
+    </div>
+    <p class="hint">Explore the app right away using bundled mock files.</p>
+    <div class="example-list">
+      @for(ex of examples;track ex.id){
+        <button type="button" class="example-item" [disabled]="!!busy" (click)="loadExample(ex)">
+          <span class="example-icon" aria-hidden="true"><srg-icon name="file" [size]="18"></srg-icon></span>
+          <span class="example-text">
+            <strong>{{ex.title}}</strong>
+            <small>{{ex.detail}}</small>
+          </span>
+          <span class="example-arrow" aria-hidden="true"><srg-icon name="chevron" [size]="16"></srg-icon></span>
+        </button>
+      }
+    </div>
+  </section>
+</div>
+@if(info){<div style="margin-top:16px"><button type="button" class="textbtn" (click)="goToStep(2)">Back to report setup</button></div>}
 }
 
 @if(step===1 && listings.length){
 <div class="narrow">
-<h1 tabindex="-1">Choose a result</h1><p class="lede">This ZIP holds {{listings.length}} results. Each report shows one, and compares it with the others where that is possible.</p>
-<div class="model"><strong>{{model?.name}}</strong><label class="picker" [class.is-disabled]="!!busy">Choose another file<input [disabled]="!!busy" type="file" aria-label="Change model JSON" accept=".json,.zip" (change)="uploadModel($event)"></label></div>
-<section class="card">@for(l of listings;track l.entry){<div class="row"><span><strong>{{l.label}}</strong><small class="kind">{{resultKinds[l.kind] || l.kind}}</small></span><button type="button" [disabled]="!!busy" (click)="openEntry(l.entry)" [attr.aria-label]="'Open '+l.label">Open</button></div>}</section>
+  <h1 tabindex="-1">Choose a result</h1>
+  <p class="lede">This ZIP holds {{listings.length}} results. Each report shows one, and compares it with the others where that is possible.</p>
+  <div class="model">
+    <div><small>Archive file</small><strong>{{model?.name}}</strong></div>
+    <label class="picker secondary" [class.is-disabled]="!!busy">Choose another file<input [disabled]="!!busy" type="file" aria-label="Change model JSON" accept=".json,.zip" (change)="uploadModel($event)"></label>
+  </div>
+  @if(showListingFilter){
+    <div class="zip-filter">
+      <label class="sr" for="zip-filter-input">Filter results</label>
+      <span class="zip-filter-icon" aria-hidden="true"><srg-icon name="search" [size]="16"></srg-icon></span>
+      <input
+        id="zip-filter-input"
+        type="search"
+        aria-label="Filter results"
+        placeholder="Filter results by name or type…"
+        [value]="listingFilter"
+        (input)="listingFilter=$any($event.target).value"
+      >
+      <span class="zip-filter-count" aria-live="polite">{{filteredListings.length}} of {{listings.length}}</span>
+      @if(listingFilter){
+        <button type="button" class="btn-quiet btn-sm" (click)="listingFilter=''">Clear</button>
+      }
+    </div>
+  }
+  @if(groupedListings.length){
+    @for(group of groupedListings;track group.kind){
+      <section class="card zip-group">
+        <div class="zip-group-head">
+          <h2>{{group.title}}</h2>
+          <span class="zip-count">{{group.items.length}}</span>
+        </div>
+        @for(l of group.items;track l.entry){
+          <div class="row">
+            <span><strong>{{l.label}}</strong></span>
+            <button type="button" class="btn-secondary btn-sm" [disabled]="!!busy" (click)="openEntry(l.entry)" [attr.aria-label]="'Open '+l.label">Open</button>
+          </div>
+        }
+      </section>
+    }
+  }@else{
+    <section class="card zip-empty">
+      <p class="hint" style="margin-bottom:10px">No results match "{{listingFilter}}".</p>
+      <button type="button" class="btn-secondary btn-sm" (click)="listingFilter=''">Show all {{listings.length}} results</button>
+    </section>
+  }
 </div>
 }
 
 @if(step===1 && groups.length){
 <div class="narrow">
 <h1 tabindex="-1">Check how the file is read</h1><p class="lede">The app has already filled this in from your file. Change it only if a name below does not match your data.</p>
-<div class="model"><strong>{{model?.name}}</strong><label class="picker" [class.is-disabled]="!!busy">Choose another file<input [disabled]="!!busy" type="file" aria-label="Change model JSON" accept=".json" (change)="uploadModel($event)"></label></div>
+<div class="model"><div><small>Your file</small><strong>{{model?.name}}</strong></div><label class="picker secondary" [class.is-disabled]="!!busy">Choose another file<input [disabled]="!!busy" type="file" aria-label="Change model JSON" accept=".json" (change)="uploadModel($event)"></label></div>
 <srg-mapper [groups]="groups" [filename]="model?.name || ''" [initial]="mapping" [busy]="!!busy" (confirm)="confirmFields($event)"></srg-mapper>
 @if(mapping && info){<button type="button" class="textbtn" [disabled]="!!busy" (click)="goToStep(2)">Back to the report</button>}
 </div>
