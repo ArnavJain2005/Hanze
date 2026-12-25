@@ -6,49 +6,144 @@
 @if(o.participants.length>o.minParticipants){<fieldset class="choices"><legend>Participants in this chart · at least {{o.minParticipants}}</legend>
 @for(p of o.participants;track p.id){<label class="actor"><input type="checkbox" [checked]="participantChecked(o,p.id)" [disabled]="!canUncheckParticipant(o,p.id)" (change)="toggleParticipant(o,p.id)"> {{p.name}}</label>}</fieldset>}
 </div>}}</ng-template>
-<header><div class="mast"><span class="brandmark" aria-hidden="true">≋</span><b>Ecosphere</b><span class="divider"></span>Smart Report Generator</div></header>
-<main>
-<nav aria-label="Report progress"><ol>
-<li [attr.aria-current]="step===1?'step':null">Your file</li>
-<li [attr.aria-current]="step===2?'step':null">Report setup</li>
-<li [attr.aria-current]="step===3?'step':null">Your report</li>
-</ol></nav>
-@if(error){<p class="error" role="alert">{{error}}</p>}
+
+<header class="shell-header">
+  <div class="shell-inner mast">
+    <div class="brand">
+      <span class="brandmark" aria-hidden="true">≋</span>
+      <b>Ecosphere</b>
+      <span class="divider" aria-hidden="true"></span>
+      <span class="brand-sub">Smart Report Generator</span>
+    </div>
+  </div>
+</header>
+
+<div class="stepper-bar">
+  <nav class="shell-inner stepper" aria-label="Report progress">
+    <ol>
+      <li [attr.aria-current]="step===1?'step':null">
+        @if(canReachStep(1)){
+          <button type="button" class="step-pill is-done" (click)="goToStep(1)">
+            <span class="step-num" aria-hidden="true"><srg-icon name="check" [size]="12"></srg-icon></span>
+            Your file
+          </button>
+        }@else{
+          <span class="step-pill" [class.is-current]="step===1" [class.is-done]="step>1">
+            <span class="step-num" aria-hidden="true">@if(step>1){<srg-icon name="check" [size]="12"></srg-icon>}@else{1}</span>
+            Your file
+          </span>
+        }
+      </li>
+      <li [attr.aria-current]="step===2?'step':null">
+        @if(canReachStep(2)){
+          <button type="button" class="step-pill" [class.is-done]="step>2" (click)="goToStep(2)">
+            <span class="step-num" aria-hidden="true">@if(step>2){<srg-icon name="check" [size]="12"></srg-icon>}@else{2}</span>
+            Report setup
+          </button>
+        }@else{
+          <span class="step-pill" [class.is-current]="step===2" [class.is-done]="step>2">
+            <span class="step-num" aria-hidden="true">@if(step>2){<srg-icon name="check" [size]="12"></srg-icon>}@else{2}</span>
+            Report setup
+          </span>
+        }
+      </li>
+      <li [attr.aria-current]="step===3?'step':null">
+        @if(canReachStep(3)){
+          <button type="button" class="step-pill" (click)="goToStep(3)">
+            <span class="step-num" aria-hidden="true">3</span>
+            Your report
+          </button>
+        }@else{
+          <span class="step-pill" [class.is-current]="step===3">
+            <span class="step-num" aria-hidden="true">3</span>
+            Your report
+          </span>
+        }
+      </li>
+    </ol>
+  </nav>
+</div>
+
+<main class="page" [class.page-studio]="step===3 && !!frame">
+<div class="feedback-region">
+  @if(busy){
+    <div class="status-banner is-busy" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>{{busy}}</span>
+    </div>
+  }@else if(statusMessage){
+    <div class="status-banner is-ok" role="status" aria-live="polite">
+      <srg-icon name="check" [size]="16"></srg-icon>
+      <span>{{statusMessage}}</span>
+    </div>
+  }
+  @if(error){
+    <div class="error-card" role="alert" tabindex="-1">
+      <span class="error-card-icon"><srg-icon name="alert" [size]="20"></srg-icon></span>
+      <div class="error-card-body">
+        <p class="error-summary">{{error.summary}}</p>
+        <p class="error-next">{{error.nextStep}}</p>
+        <div class="error-actions">
+          @if(lastRetry){<button type="button" class="btn-secondary btn-sm" (click)="retryLast()"><srg-icon name="refresh" [size]="14"></srg-icon>Try again</button>}
+          <button type="button" class="btn-quiet btn-sm" (click)="clearError()">Dismiss</button>
+        </div>
+        @if(error.technical){
+          <details class="error-details">
+            <summary>Technical details</summary>
+            <pre>{{error.technical}}</pre>
+          </details>
+        }
+      </div>
+    </div>
+  }
+</div>
+
 @if(step===1 && !groups.length && !listings.length){
-<h1>Start with your data file</h1><p class="lede">Pick the file that holds the numbers you want to show.</p>
-<section class="drop"><span class="file-symbol" aria-hidden="true">&#123; &#125;</span><h2>Data file</h2><p class="hint">A JSON file, or a ZIP of Ecosphere results.</p>
-<label class="picker primary">Choose a file<input [disabled]="!!busy" type="file" accept=".json,application/json,.zip,application/zip" aria-label="Upload model JSON" (change)="uploadModel($event)"></label></section>
-<details><summary>Trying it for the first time?</summary><p>Open the <b>try-it</b> folder in your download. Start with <b>community-solar.json</b>. On the next screen, choose <b>Make my report now</b>.</p></details>
+<div class="narrow">
+<h1 tabindex="-1">Start with your data file</h1><p class="lede">Pick the file that holds the numbers you want to show.</p>
+<section class="drop"><span class="file-symbol" aria-hidden="true"><srg-icon name="upload" [size]="24"></srg-icon></span><h2>Data file</h2><p class="hint">A JSON file, or a ZIP of Ecosphere results.</p>
+<label class="picker primary" [class.is-disabled]="!!busy">@if(busy){<span class="spinner" aria-hidden="true"></span>}Choose a file<input [disabled]="!!busy" type="file" accept=".json,application/json,.zip,application/zip" aria-label="Upload model JSON" (change)="uploadModel($event)"></label></section>
+<details class="panel"><summary>Trying it for the first time?</summary><p class="hint" style="margin-top:8px">Open the <b>try-it</b> folder in your download. Start with <b>community-solar.json</b>. On the next screen, choose <b>Make my report now</b>.</p></details>
+@if(info){<button type="button" class="textbtn" (click)="goToStep(2)">Back to report setup</button>}
+</div>
 }
+
 @if(step===1 && listings.length){
-<h1>Choose a result</h1><p class="lede">This ZIP holds {{listings.length}} results. Each report shows one, and compares it with the others where that is possible.</p>
-<div class="model"><strong>{{model?.name}}</strong><label class="picker">Choose another file<input [disabled]="!!busy" type="file" aria-label="Change model JSON" accept=".json,.zip" (change)="uploadModel($event)"></label></div>
-<section class="card">@for(l of listings;track l.entry){<div class="row"><span><strong>{{l.label}}</strong><small class="kind">{{resultKinds[l.kind] || l.kind}}</small></span><button [disabled]="!!busy" (click)="openEntry(l.entry)" [attr.aria-label]="'Open '+l.label">Open</button></div>}</section>
+<div class="narrow">
+<h1 tabindex="-1">Choose a result</h1><p class="lede">This ZIP holds {{listings.length}} results. Each report shows one, and compares it with the others where that is possible.</p>
+<div class="model"><strong>{{model?.name}}</strong><label class="picker" [class.is-disabled]="!!busy">Choose another file<input [disabled]="!!busy" type="file" aria-label="Change model JSON" accept=".json,.zip" (change)="uploadModel($event)"></label></div>
+<section class="card">@for(l of listings;track l.entry){<div class="row"><span><strong>{{l.label}}</strong><small class="kind">{{resultKinds[l.kind] || l.kind}}</small></span><button type="button" [disabled]="!!busy" (click)="openEntry(l.entry)" [attr.aria-label]="'Open '+l.label">Open</button></div>}</section>
+</div>
 }
+
 @if(step===1 && groups.length){
-<h1>Check how the file is read</h1><p class="lede">The app has already filled this in from your file. Change it only if a name below does not match your data.</p>
-<div class="model"><strong>{{model?.name}}</strong><label class="picker">Choose another file<input [disabled]="!!busy" type="file" aria-label="Change model JSON" accept=".json" (change)="uploadModel($event)"></label></div>
+<div class="narrow">
+<h1 tabindex="-1">Check how the file is read</h1><p class="lede">The app has already filled this in from your file. Change it only if a name below does not match your data.</p>
+<div class="model"><strong>{{model?.name}}</strong><label class="picker" [class.is-disabled]="!!busy">Choose another file<input [disabled]="!!busy" type="file" aria-label="Change model JSON" accept=".json" (change)="uploadModel($event)"></label></div>
 <srg-mapper [groups]="groups" [filename]="model?.name || ''" [initial]="mapping" [busy]="!!busy" (confirm)="confirmFields($event)"></srg-mapper>
-@if(mapping && info){<button class="textbtn" [disabled]="!!busy" (click)="step=2">Back to the report</button>}}
+@if(mapping && info){<button type="button" class="textbtn" [disabled]="!!busy" (click)="goToStep(2)">Back to the report</button>}
+</div>
+}
+
 @if(step===2 && info){
-<h1>Set up your report</h1><p class="lede">Open a saved design, or pick the sections you want. You can change this later.</p>
+<h1 tabindex="-1">Set up your report</h1><p class="lede">Open a saved design, or pick the sections you want. You can change this later.</p>
 <fieldset [disabled]="!!busy"><legend class="sr">Report settings</legend>
-<div class="model"><div><small>Your file</small><strong>{{info.name}}</strong></div>@if(listings.length){<button (click)="otherResult()">Choose another result</button>}<label class="picker secondary">Change file<input type="file" accept=".json,.zip" aria-label="Change model JSON" (change)="uploadModel($event)"></label></div>
+<div class="model"><div><small>Your file</small><strong>{{info.name}}</strong></div><div class="actions">@if(listings.length){<button type="button" (click)="otherResult()">Choose another result</button>}<label class="picker secondary" [class.is-disabled]="!!busy">Change file<input type="file" accept=".json,.zip" aria-label="Change model JSON" (change)="uploadModel($event)"></label></div></div>
 @if(planNotes.length){<p class="hint readline">{{planNotes.join(' ')}}</p>}
-@if(info.profile==='mapped'){<details class="reading"><summary>How we read this file</summary><p class="hint">The app chose these columns for you. The report is ready to make. Change them only if a label in the report does not match your data.</p><button class="textbtn" [disabled]="!!busy" (click)="changeReading()">Change how this file is read</button></details>}
+@if(info.profile==='mapped'){<details class="panel reading"><summary>How we read this file</summary><p class="hint" style="margin-top:8px">The app chose these columns for you. The report is ready to make. Change them only if a label in the report does not match your data.</p><button type="button" class="textbtn" [disabled]="!!busy" (click)="changeReading()">Change how this file is read</button></details>}
 @if(cashViews.length){<section class="card"><h2>Cash flow view</h2><p class="hint">The payments, balance, results and charts all follow these two choices.</p>
 <label>Participant<select aria-label="Cash flow participant" (change)="setFocus($any($event.target).value)">@for(v of cashViews;track v.actorId){<option [value]="v.actorId" [selected]="v.actorId===focus">{{actorName(v.actorId)}}</option>}</select></label>
 <label>Interest rate per year<select aria-label="Interest rate" (change)="setRate($any($event.target).value)">@for(r of cashRates;track r.key){<option [value]="r.key" [selected]="r.key===rate">{{r.label}}</option>}</select></label>
 <p class="hint">Only the rates in your file are listed. Another rate changes what later payments are worth today, not the payments themselves.</p></section>}
 <section class="card"><h2>Report design</h2><p class="hint">A saved design is a small file that ends in <b>.srg</b>. It holds the title and the sections.</p>
-<div class="actions"><button class="primary" [disabled]="!!busy" (click)="autoMake()">Make my report now</button>
-<label class="picker secondary">{{template && !editing ? 'Replace design file':'Open a saved design'}}<input type="file" accept=".srg,.txt,text/plain" aria-label="Upload report template" (change)="uploadTemplate($event)"></label>
-@if(!editing){<button (click)="buildLayout()">{{template ? 'Start a new design':'Pick the sections'}}</button>}</div>
-<p class="hint"><b>Make my report now</b> uses every figure and every participant in your file. To choose less, use <b>Pick the sections</b>.</p>
+<div class="actions"><button type="button" class="primary" [disabled]="!!busy" (click)="autoMake()">@if(busy && !editing){<span class="spinner" aria-hidden="true"></span>}Make my report now</button>
+<label class="picker secondary" [class.is-disabled]="!!busy">{{template && !editing ? 'Replace design file':'Open a saved design'}}<input type="file" accept=".srg,.txt,text/plain" aria-label="Upload report template" (change)="uploadTemplate($event)"></label>
+@if(!editing){<button type="button" (click)="buildLayout()">{{template ? 'Start a new design':'Pick the sections'}}</button>}</div>
+<p class="hint" style="margin-top:10px"><b>Make my report now</b> uses every figure and every participant in your file. To choose less, use <b>Pick the sections</b>.</p>
 @if(template && !editing){<p class="filename">{{template.name}}</p>
-@if(!sourceMode){@if(uploadedLayout){<button (click)="editVisual()">Change the design on screen</button>}<button (click)="editSource()">Edit the design text</button>}@else{
+@if(!sourceMode){<div class="actions">@if(uploadedLayout){<button type="button" (click)="editVisual()">Change the design on screen</button>}<button type="button" (click)="editSource()">Edit the design text</button></div>}@else{
 <label>Design text<textarea [value]="sourceText" (input)="sourceText=$any($event.target).value" rows="9"></textarea></label>
-<button (click)="saveSource()">Save the edited design</button>}}
+<button type="button" (click)="saveSource()">Save the edited design</button>}}
 @if(editing){
 <div class="builder">
 @if(goals.length>1){<label>What should the report do?<select aria-label="What should the report help readers do?" [value]="goal" (change)="setGoal($any($event.target).value)">
@@ -57,7 +152,7 @@
 @if(view==='list'){<label for="title">Report title</label><input id="title" maxlength="160" [value]="title" (input)="title=$any($event.target).value">
 @if(!title.trim() || !layoutValid && order.length){<p class="hint">Type a title. Do not use brackets or braces.</p>}
 <label>Short introduction (optional)<input maxlength="200" [value]="intro" (input)="intro=$any($event.target).value"></label>
-}@if(hasSection('metrics') && info.measures.length){<details><summary>Figures to show · {{chosenMetrics.size}} chosen <span>· all are from your file</span></summary>
+}@if(hasSection('metrics') && info.measures.length){<details class="panel"><summary>Figures to show · {{chosenMetrics.size}} chosen <span>· all are from your file</span></summary>
 @for(m of info.measures;track m.key){<label class="actor"><input type="checkbox" [checked]="chosenMetrics.has(m.key)" (change)="chooseMetric(m.key)"> {{m.label}}</label>}</details>}
 @if(view==='blocks'){<srg-blocks [stack]="stackBlocks" [palette]="paletteBlocks" [title]="title" [intro]="intro" [busy]="!!busy" [canRun]="ready" [canUndo]="canUndo" [note]="canvasNote" [settings]="chartSettings" [hasSettings]="blockHasSettings" (titleChange)="setTitle($event)" (introChange)="setIntro($event)" (add)="addBlock($event)" (move)="moveBlock($event)" (remove)="removeBlocks($event)" (text)="setBlockText($event)" (tables)="toggleTables($event)" (undo)="undoBlock()" (run)="make()"></srg-blocks>
 @if(!sectionCount){<p class="hint" role="status">Add at least one table block to make a report.</p>}
@@ -67,10 +162,10 @@
 @if(!chartsValid){<p class="hint">Chart titles and captions must be plain text without brackets or braces.</p>}
 }@else{<h3>Sections, in this order</h3>
 @for(key of order;track key;let i=$index){@if(!isVisual(key)){<div class="row"><strong>{{itemName(key)}}</strong><div class="arrows">
-<button (click)="move(i,-1)" [disabled]="!canMoveSection(i,-1)" [attr.aria-label]="'Move '+itemName(key)+' up'">↑</button>
-<button (click)="move(i,1)" [disabled]="!canMoveSection(i,1)" [attr.aria-label]="'Move '+itemName(key)+' down'">↓</button>
-@if(tableAction(key);as action){<button (click)="toggleTables(key)" [attr.aria-label]="(action==='split'?'Split into tables: ':'Join tables: ')+itemName(key)">{{action==='split'?'Split':'Join'}}</button>}
-<button (click)="removeSection(key)" [attr.aria-label]="'Remove '+itemName(key)">×</button></div></div>}}
+<button type="button" (click)="move(i,-1)" [disabled]="!canMoveSection(i,-1)" [attr.aria-label]="'Move '+itemName(key)+' up'"><srg-icon name="up" [size]="15"></srg-icon></button>
+<button type="button" (click)="move(i,1)" [disabled]="!canMoveSection(i,1)" [attr.aria-label]="'Move '+itemName(key)+' down'"><srg-icon name="down" [size]="15"></srg-icon></button>
+@if(tableAction(key);as action){<button type="button" (click)="toggleTables(key)" [attr.aria-label]="(action==='split'?'Split into tables: ':'Join tables: ')+itemName(key)">{{action==='split'?'Split':'Join'}}</button>}
+<button type="button" (click)="removeSection(key)" [attr.aria-label]="'Remove '+itemName(key)"><srg-icon name="close" [size]="15"></srg-icon></button></div></div>}}
 @if(available.length || missingTables.length){<select aria-label="Add a section" (change)="addSection($any($event.target).value);$any($event.target).value=''"><option value="">Add a section…</option>@for(key of available;track key){<option [value]="key">{{names[key]}}</option>}@for(t of missingTables;track t.key){<option [value]="tableItem(t)">{{tableName(t)}}</option>}</select>}
 <h3>Charts and diagrams</h3>
 <p class="hint">Only charts that fit your file and the sections, figures and participants above are listed. Each chart draws values from a table in this report. You can place charts between the tables on the next screen.</p>
@@ -82,14 +177,16 @@
 <ng-container [ngTemplateOutlet]="chartSettings" [ngTemplateOutletContext]="{$implicit:visualKey(o.type)}"></ng-container></div>}
 @if(chartLimitReached){<p class="hint">A report can hold {{maxVisuals}} charts. Remove one to add another.</p>}
 @if(!chartsValid){<p class="hint">Chart titles and captions must be plain text without brackets or braces.</p>}
-}<button class="textbtn" [disabled]="!layoutValid" (click)="saveLayout()">Save this design</button></div>}
+}<button type="button" class="textbtn" [disabled]="!layoutValid" (click)="saveLayout()">Save this design</button></div>}
 </section>
-<details><summary>Who is included, and number style <span>{{selected.size}} of {{info.actors.length}} · all are from your file</span></summary>
+<details class="panel"><summary>Who is included, and number style <span>{{selected.size}} of {{info.actors.length}} · all are from your file</span></summary>
 @for(a of info.actors;track a.id){<label class="actor"><input type="checkbox" [checked]="selected.has(a.id)" (change)="toggle(a.id)"> {{a.name}}</label>}
 @if(!selected.size){<p class="hint">Select at least one participant.</p>}
 <label for="fmt">Number style</label><select id="fmt" [value]="locale" (change)="setLocale($any($event.target).value)"><option value="en-GB">1,234.56</option><option value="de-DE">1.234,56</option></select></details>
-@if(editing || template){<div class="foot"><button class="primary" [disabled]="!ready || !!busy" (click)="make()">Make the report →</button></div>}</fieldset>}
-@if(step===3 && frame){<div class="reporthead"><div><h1>Your report</h1><p class="lede">Click a number to see where it came from.</p></div><div class="actions"><button (click)="edit()" [disabled]="!!busy">Change the design</button><button class="primary" (click)="save()" [disabled]="!!busy || stale">Save the PDF</button></div></div>
+@if(editing || template){<div class="foot"><button type="button" class="primary" [disabled]="!ready || !!busy" (click)="make()">@if(busy){<span class="spinner" aria-hidden="true"></span>}Make the report →</button></div>}</fieldset>}
+
+@if(step===3 && frame){
+<div class="reporthead"><div><h1 tabindex="-1">Your report</h1><p class="lede">Click a number to see where it came from.</p></div><div class="actions"><button type="button" (click)="edit()" [disabled]="!!busy">Change the design</button><button type="button" class="primary" (click)="save()" [disabled]="!!busy || stale"><srg-icon name="download" [size]="15"></srg-icon>Save the PDF</button></div></div>
 <div class="studio" [class.split]="editing && view==='blocks'"><div>@if(editing){<div class="view-toggle" role="group" aria-label="How to arrange the report"><button type="button" [attr.aria-pressed]="view==='blocks'" (click)="setView('blocks')">Blocks</button><button type="button" [attr.aria-pressed]="view==='list'" (click)="setView('list')">List</button></div>
 @if(view==='blocks'){<srg-blocks [stack]="stackBlocks" [palette]="paletteBlocks" [title]="title" [intro]="intro" [busy]="!!busy" [canRun]="ready && stale" [canUndo]="canUndo" [note]="canvasNote" [settings]="chartSettings" [hasSettings]="blockHasSettings" (titleChange)="setTitle($event)" (introChange)="setIntro($event)" (add)="addBlock($event)" (move)="moveBlock($event)" (remove)="removeBlocks($event)" (text)="setBlockText($event)" (tables)="toggleTables($event)" (undo)="undoBlock()" (run)="make()"></srg-blocks>
 @if(!sectionCount){<p class="hint" role="status">Add at least one table block to make a report.</p>}
@@ -97,19 +194,19 @@
 @if(!title.trim() || !titleValid){<p class="hint">Type a title. Do not use brackets or braces.</p>}
 @if(catalogNote){<p class="hint" role="status">{{catalogNote}}</p>}
 @if(!chartsValid){<p class="hint">Chart titles and captions must be plain text without brackets or braces.</p>}
-<div class="actions"><button class="primary" [disabled]="!stale || !ready || !!busy" (click)="refreshPreview()">Update preview</button>@if(stale){<span class="hint">The preview and PDF still show the previous version. Update the preview to apply your changes.</span>}</div>}@else{<section class="card canvas-card" aria-labelledby="canvas-heading"><h2 id="canvas-heading">Report elements</h2>
+<div class="actions"><button type="button" class="primary" [disabled]="!stale || !ready || !!busy" (click)="refreshPreview()">@if(busy){<span class="spinner" aria-hidden="true"></span>}Update preview</button>@if(stale){<span class="hint">The preview and PDF still show the previous version. Update the preview to apply your changes.</span>}</div>}@else{<section class="card canvas-card" aria-labelledby="canvas-heading"><h2 id="canvas-heading">Report elements</h2>
 <p class="hint">Drag an element to a new place, or use its arrow buttons. The Sources list is added at the end automatically.</p>
 <ul class="canvas">
-@for(key of order;track key;let i=$index){<li class="canvas-item" [class.chart]="isVisual(key)" [class.over]="dragOver===i" draggable="true" (dragstart)="dragStart(i,$event)" (dragover)="dragEnter(i,$event)" (drop)="drop(i,$event)" (dragend)="dragEnd()"><span class="grip" aria-hidden="true">⠿</span><span class="item-text"><strong>{{itemName(key)}}</strong><small>{{itemKind(key)}}</small></span><span class="arrows">
-@if(tableAction(key);as action){<button (click)="toggleTables(key)" [disabled]="!!busy" [attr.aria-label]="(action==='split'?'Split into tables: ':'Join tables: ')+itemName(key)">{{action==='split'?'Split':'Join'}}</button>}
-<button (click)="moveItem(i,i-1)" [disabled]="i===0 || !!busy" [attr.aria-label]="'Move '+itemName(key)+' earlier'">↑</button>
-<button (click)="moveItem(i,i+1)" [disabled]="i===order.length-1 || !!busy" [attr.aria-label]="'Move '+itemName(key)+' later'">↓</button>
-<button (click)="removeItem(key)" [disabled]="(isSection(key) && sectionCount<=1) || !!busy" [attr.aria-label]="'Remove '+itemName(key)">×</button></span></li>}
+@for(key of order;track key;let i=$index){<li class="canvas-item" [class.chart]="isVisual(key)" [class.over]="dragOver===i" draggable="true" (dragstart)="dragStart(i,$event)" (dragover)="dragEnter(i,$event)" (drop)="drop(i,$event)" (dragend)="dragEnd()"><span class="grip" aria-hidden="true"><srg-icon name="grip" [size]="15"></srg-icon></span><span class="item-text"><strong>{{itemName(key)}}</strong><small>{{itemKind(key)}}</small></span><span class="arrows">
+@if(tableAction(key);as action){<button type="button" (click)="toggleTables(key)" [disabled]="!!busy" [attr.aria-label]="(action==='split'?'Split into tables: ':'Join tables: ')+itemName(key)">{{action==='split'?'Split':'Join'}}</button>}
+<button type="button" (click)="moveItem(i,i-1)" [disabled]="i===0 || !!busy" [attr.aria-label]="'Move '+itemName(key)+' earlier'"><srg-icon name="up" [size]="15"></srg-icon></button>
+<button type="button" (click)="moveItem(i,i+1)" [disabled]="i===order.length-1 || !!busy" [attr.aria-label]="'Move '+itemName(key)+' later'"><srg-icon name="down" [size]="15"></srg-icon></button>
+<button type="button" (click)="removeItem(key)" [disabled]="(isSection(key) && sectionCount<=1) || !!busy" [attr.aria-label]="'Remove '+itemName(key)"><srg-icon name="close" [size]="15"></srg-icon></button></span></li>}
 <li class="canvas-item fixed"><span class="grip" aria-hidden="true"></span><span class="item-text"><strong>Sources</strong><small>Added automatically, always last</small></span></li>
 </ul>
 @if(addable.length){<select aria-label="Add a report element" [disabled]="!!busy" (change)="addItem($any($event.target).value);$any($event.target).value=''"><option value="">Add a table or chart…</option>@for(a of addable;track a.key){<option [value]="a.key">{{a.name}}</option>}</select>}
 <p class="sr" role="status" aria-live="polite">{{canvasNote}}</p>
-<div class="actions"><button class="primary" [disabled]="!stale || !ready || !!busy" (click)="refreshPreview()">Update preview</button>@if(stale){<span class="hint">The preview and PDF still show the previous version. Update the preview to apply your changes.</span>}</div>
+<div class="actions"><button type="button" class="primary" [disabled]="!stale || !ready || !!busy" (click)="refreshPreview()">@if(busy){<span class="spinner" aria-hidden="true"></span>}Update preview</button>@if(stale){<span class="hint">The preview and PDF still show the previous version. Update the preview to apply your changes.</span>}</div>
 </section>}}@else{<p class="hint">This design file sets its own order and charts. To arrange tables and charts here, choose <b>Change the design</b>, then build the design on screen.</p>}</div>
 <iframe title="Generated HTML report" sandbox="" [src]="frame"></iframe></div>}
-<p role="status" aria-live="polite">{{busy}}</p></main>
+</main>

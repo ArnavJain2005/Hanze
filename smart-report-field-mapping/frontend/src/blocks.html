@@ -3,27 +3,27 @@
 <div class="block-rail">@for(c of categories;track c.id){<button type="button" (click)="jump(c.id,list)" [attr.aria-label]="'Go to '+c.name+' blocks'"><span class="dot" [class]="'dot '+c.id" aria-hidden="true"></span>{{c.name}}</button>}</div>
 <div class="block-list" #list>
 @for(c of categories;track c.id){<div [attr.data-group]="c.id"><h4>{{c.name}}</h4>
-@for(b of inCategory(c.id);track b.key){<button type="button" class="block" [class]="'block '+b.category" [disabled]="b.disabled || busy" (pointerdown)="grab($event,b,-1)" (click)="addFromPalette(b)" [attr.aria-label]="'Add block: '+b.verb+' '+b.name"><span class="grip" aria-hidden="true">⠿</span><span class="block-words"><span>{{b.verb}} <b>{{b.name}}</b></span>@if(b.note){<small>{{b.note}}</small>}</span></button>}
+@for(b of inCategory(c.id);track b.key){<button type="button" class="block" [class]="'block '+b.category" [disabled]="b.disabled || busy" (pointerdown)="grab($event,b,-1)" (click)="addFromPalette(b)" [attr.aria-label]="'Add block: '+b.verb+' '+b.name"><span class="grip" aria-hidden="true"><srg-icon name="grip" [size]="15"></srg-icon></span><span class="block-words"><span>{{b.verb}} <b>{{b.name}}</b></span>@if(b.note){<small>{{b.note}}</small>}</span></button>}
 @if(!inCategory(c.id).length){<p class="hint">Nothing in your file fits here.</p>}</div>}
 </div>
 @if(overPalette){<p class="bin-note">Drop here to remove</p>}
 </section>
 <section class="block-stage" aria-label="Your report blocks">
-<div class="block-tools"><button type="button" (click)="undo.emit()" [disabled]="!canUndo || busy">Undo</button></div>
-<div class="block hat"><button type="button" class="flag" (click)="run.emit()" [disabled]="!canRun || busy" aria-label="Run these blocks" title="Run these blocks">⚑</button><div class="block-words"><b>when the report is made</b>
+<div class="block-tools"><button type="button" class="btn-sm" (click)="undo.emit()" [disabled]="!canUndo || busy"><srg-icon name="undo" [size]="14"></srg-icon>Undo</button></div>
+<div class="block hat"><button type="button" class="flag" (click)="run.emit()" [disabled]="!canRun || busy" aria-label="Run these blocks" title="Run these blocks"><srg-icon name="flag" [size]="18"></srg-icon></button><div class="block-words"><b>when the report is made</b>
 <label>title<input aria-label="Report title" maxlength="160" [value]="title" [disabled]="busy" (input)="titleChange.emit($any($event.target).value)"></label>
 <label>introduction<input aria-label="Short introduction (optional)" maxlength="200" placeholder="optional" [value]="intro" [disabled]="busy" (input)="introChange.emit($any($event.target).value)"></label></div></div>
 <ol class="stack">
 @for(b of stack;track b.key;let i=$index){<li data-stack-block [class.gap-before]="gap===i" [class.lifted]="lifted(i)">
-<div class="block" [class]="'block '+b.category" [class.invalid]="b.invalid" (pointerdown)="grab($event,b,i)"><span class="grip" aria-hidden="true">⠿</span>
+<div class="block" [class]="'block '+b.category" [class.invalid]="b.invalid" (pointerdown)="grab($event,b,i)"><span class="grip" aria-hidden="true"><srg-icon name="grip" [size]="15"></srg-icon></span>
 <div class="block-words"><span>{{b.verb}} @if(b.text===undefined){<b>{{b.name}}</b>}</span>
 @if(b.text!==undefined){<input [attr.aria-label]="b.name+' text'" [attr.maxlength]="b.maxLength" [attr.aria-invalid]="b.invalid" placeholder="type here" [value]="b.text" [disabled]="busy" (input)="text.emit({key:b.key,text:$any($event.target).value})">}</div>
 <div class="block-buttons">
 @if(b.tables){<button type="button" (click)="tables.emit(b.key)" [disabled]="busy" [title]="b.tables==='split'?'Move each table on its own':'Put the tables of this section back together'" [attr.aria-label]="(b.tables==='split'?'Split into tables: ':'Join tables: ')+b.name">{{b.tables==='split'?'Split':'Join'}}</button>}
-@if(hasSettings(b.key)){<button type="button" (click)="toggle(b.key)" [attr.aria-expanded]="open.has(b.key)" [attr.aria-label]="'Settings for '+(b.text||b.name)">⚙</button>}
-<button type="button" (click)="step(i,-1,$event)" [disabled]="i===0 || busy" [attr.aria-label]="'Move block '+(b.text||b.name)+' up'">↑</button>
-<button type="button" (click)="step(i,1,$event)" [disabled]="i===stack.length-1 || busy" [attr.aria-label]="'Move block '+(b.text||b.name)+' down'">↓</button>
-<button type="button" (click)="remove.emit({from:i,count:1})" [disabled]="busy" [attr.aria-label]="'Remove block '+(b.text||b.name)">×</button></div>
+@if(hasSettings(b.key)){<button type="button" (click)="toggle(b.key)" [attr.aria-expanded]="open.has(b.key)" [attr.aria-label]="'Settings for '+(b.text||b.name)"><srg-icon name="settings" [size]="15"></srg-icon></button>}
+<button type="button" (click)="step(i,-1,$event)" [disabled]="i===0 || busy" [attr.aria-label]="'Move block '+(b.text||b.name)+' up'"><srg-icon name="up" [size]="15"></srg-icon></button>
+<button type="button" (click)="step(i,1,$event)" [disabled]="i===stack.length-1 || busy" [attr.aria-label]="'Move block '+(b.text||b.name)+' down'"><srg-icon name="down" [size]="15"></srg-icon></button>
+<button type="button" (click)="remove.emit({from:i,count:1})" [disabled]="busy" [attr.aria-label]="'Remove block '+(b.text||b.name)"><srg-icon name="close" [size]="15"></srg-icon></button></div>
 @if(settings && open.has(b.key) && hasSettings(b.key)){<div class="block-settings"><ng-container [ngTemplateOutlet]="settings" [ngTemplateOutletContext]="{$implicit:b.key}"></ng-container></div>}
 </div></li>}
 @if(!stack.length){<li class="empty" [class.gap-before]="gap===0">Drag a table block here, or select one to add it.</li>}

@@ -1,7 +1,9 @@
 import {
   Component,
   ChangeDetectorRef,
+  ElementRef,
   OnDestroy,
+  OnInit,
   inject,
   provideZonelessChangeDetection,
 } from "@angular/core";
@@ -15,6 +17,14 @@ import { FieldMapper } from "./mapper";
 import { Group, Mapping, saveFile } from "./mapping";
 import * as api from "./api";
 import { BlockWorkspace, PaletteBlock, StackBlock } from "./blocks";
+import { SrgIcon } from "./icons";
+import {
+  ErrorContext,
+  FriendlyError,
+  formatError,
+  validateModelFile,
+  validateTemplateFile,
+} from "./errors";
 import {
   ChartChoice,
   insertBlocks,
@@ -45,11 +55,12 @@ import {
 @Component({
   selector: "srg-app",
   standalone: true,
-  imports: [BlockWorkspace, FieldMapper, NgTemplateOutlet],
+  imports: [BlockWorkspace, FieldMapper, NgTemplateOutlet, SrgIcon],
   templateUrl: "./workspace.html",
 })
-class Workspace implements OnDestroy {
+class Workspace implements OnInit, OnDestroy {
   private readonly cd = inject(ChangeDetectorRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly sanitizer = inject(DomSanitizer);
   model?: File;
   template?: File;
@@ -140,8 +151,7 @@ class Workspace implements OnDestroy {
     });
   }
   otherResult() {
-    this.resetReport();
-    this.step = 1;
+    this.setStep(1);
   }
   get goals() {
     const sections = this.info?.sections || [];
@@ -216,14 +226,17 @@ class Workspace implements OnDestroy {
     this.potential = [];
     this.potentialFor = "";
     this.catalogNote = "";
-    this.step = 2;
+    this.statusMessage = "";
+    this.hasEdits = false;
+    this.pdfDownloaded = false;
+    this.setStep(2);
   }
   async changeReading() {
     const f = this.model;
     if (!f) return;
     await this.run("Opening the fields…", async () => {
       this.groups = await api.fields(f);
-      this.step = 1;
+      this.setStep(1);
     });
   }
   async confirmFields(mapping: Mapping) {
@@ -235,9 +248,11 @@ class Workspace implements OnDestroy {
         this.info &&
         JSON.stringify(mapping) === JSON.stringify(this.mapping)
       ) {
-        this.step = 2;
+        this.groups = [];
+        this.setStep(2);
         return;
       }
+      this.groups = [];
       this.mapping = structuredClone(mapping);
       this.accept(info, f);
     });
@@ -325,9 +340,69 @@ class Workspace implements OnDestroy {
   }
 
   busy = "";
-  error = "";
+  statusMessage = "";
+  error?: FriendlyError;
+  lastRetry?: () => Promise<void>;
+  hasEdits = false;
+  pdfDownloaded = false;
+
+  private readonly onBeforeUnload = (e: BeforeUnloadEvent) => {
+    if (!this.hasUnsavedWork) return;
+    e.preventDefault();
+    e.returnValue = "";
+  };
+
+  ngOnInit() {
+    window.addEventListener("beforeunload", this.onBeforeUnload);
+  }
   ngOnDestroy() {
+    window.removeEventListener("beforeunload", this.onBeforeUnload);
     this.releaseSnapshot();
+  }
+  get hasUnsavedWork(): boolean {
+    if (!this.model) return false;
+    if (this.hasEdits) return true;
+    if (this.frame && !this.pdfDownloaded) return true;
+    return false;
+  }
+  canReachStep(target: 1 | 2 | 3): boolean {
+    if (target === this.step || !!this.busy) return false;
+    if (target === 1) return this.step > 1;
+    if (target === 2) return !!this.info;
+    return !!this.frame;
+  }
+  goToStep(target: 1 | 2 | 3) {
+    if (!this.canReachStep(target)) return;
+    this.error = undefined;
+    if (target === 1 && !this.listings.length) this.groups = [];
+    this.setStep(target);
+  }
+  private setStep(next: 1 | 2 | 3) {
+    this.step = next;
+    this.cd.detectChanges();
+    this.focusStepHeading();
+  }
+  private focusStepHeading() {
+    queueMicrotask(() => {
+      const heading = this.host.nativeElement.querySelector<HTMLElement>("main h1");
+      heading?.focus({ preventScroll: false });
+    });
+  }
+  private focusError() {
+    this.cd.detectChanges();
+    queueMicrotask(() => {
+      const card = this.host.nativeElement.querySelector<HTMLElement>(".error-card");
+      card?.focus({ preventScroll: false });
+    });
+  }
+  clearError() {
+    this.error = undefined;
+    this.lastRetry = undefined;
+  }
+  async retryLast() {
+    const fn = this.lastRetry;
+    if (!fn || this.busy) return;
+    await fn();
   }
   private releaseSnapshot() {
     if (this.pdfUrl) URL.revokeObjectURL(this.pdfUrl);
@@ -338,19 +413,27 @@ class Workspace implements OnDestroy {
     this.frame = undefined;
     this.stale = false;
     if (this.step === 3) this.step = 2;
-    this.error = "";
+    this.error = undefined;
   }
-  private async run(label: string, work: () => Promise<void>) {
+  private async run(
+    label: string,
+    work: () => Promise<void>,
+    context: ErrorContext = "general",
+    retry?: () => Promise<void>,
+  ) {
     if (this.busy) return;
     this.busy = label;
-    this.error = "";
+    this.error = undefined;
+    this.statusMessage = "";
     this.cd.markForCheck();
     try {
       await work();
+      this.lastRetry = undefined;
     } catch (e) {
       if (e instanceof api.RequestError && e.status === 410) this.resetReport();
-      this.error =
-        e instanceof Error ? e.message : "The request failed. Try again.";
+      this.error = formatError(e, context);
+      this.lastRetry = this.error.retryable ? retry : undefined;
+      this.focusError();
     } finally {
       this.busy = "";
       this.cd.markForCheck();
@@ -365,47 +448,74 @@ class Workspace implements OnDestroy {
   async uploadModel(e: Event) {
     const f = this.file(e);
     if (!f) return;
-    await this.run("Checking model…", async () => {
-      this.resetReport();
-      this.listings = [];
-      this.entry = "";
-      if (/\.zip$/i.test(f.name)) {
-        this.listings = await api.catalogue(f);
-        this.model = f;
-        this.groups = [];
-        this.mapping = undefined;
-        this.info = undefined;
-        this.step = 1;
-        return;
-      }
-      try {
-        const info = await api.inspect(f);
-        this.groups = [];
-        this.mapping = undefined;
-        this.accept(info, f);
-      } catch (e) {
-        if (!(e instanceof api.RequestError) || e.code !== "MAPPING_REQUIRED")
-          throw e;
-        this.groups = await api.fields(f);
-        this.model = f;
-        this.mapping = undefined;
-        this.info = undefined;
-        this.step = 1;
-      }
-    });
+    await this.loadModelFile(f);
+  }
+  async loadModelFile(f: File) {
+    const invalid = validateModelFile(f);
+    if (invalid) {
+      this.error = invalid;
+      this.lastRetry = undefined;
+      this.focusError();
+      return;
+    }
+    await this.run(
+      "Checking your file…",
+      async () => {
+        this.resetReport();
+        this.listings = [];
+        this.entry = "";
+        if (/\.zip$/i.test(f.name)) {
+          this.listings = await api.catalogue(f);
+          this.model = f;
+          this.groups = [];
+          this.mapping = undefined;
+          this.info = undefined;
+          this.setStep(1);
+          return;
+        }
+        try {
+          const info = await api.inspect(f);
+          this.groups = [];
+          this.mapping = undefined;
+          this.accept(info, f);
+        } catch (e) {
+          if (!(e instanceof api.RequestError) || e.code !== "MAPPING_REQUIRED")
+            throw e;
+          this.groups = await api.fields(f);
+          this.model = f;
+          this.mapping = undefined;
+          this.info = undefined;
+          this.setStep(1);
+        }
+      },
+      "upload",
+      () => this.loadModelFile(f),
+    );
   }
   async uploadTemplate(e: Event) {
     const file = this.file(e);
     if (!file) return;
-    await this.run("Opening layout…", async () => {
-      this.resetReport();
-      this.template = file;
-      this.editing = false;
-      this.sourceMode = false;
-      this.uploadedLayout = undefined;
-      if (file.size <= 16384)
-        this.uploadedLayout = this.readVisualLayout(await file.text());
-    });
+    const invalid = validateTemplateFile(file);
+    if (invalid) {
+      this.error = invalid;
+      this.lastRetry = undefined;
+      this.focusError();
+      return;
+    }
+    await this.run(
+      "Opening saved design…",
+      async () => {
+        this.resetReport();
+        this.template = file;
+        this.editing = false;
+        this.sourceMode = false;
+        this.uploadedLayout = undefined;
+        if (file.size <= 16384)
+          this.uploadedLayout = this.readVisualLayout(await file.text());
+        this.statusMessage = "Saved design loaded.";
+      },
+      "template",
+    );
   }
   // Recognise the builder's own layout (version 1 or 2) without dropping custom text.
   private readVisualLayout(text: string) {
@@ -998,6 +1108,7 @@ class Workspace implements OnDestroy {
 
   // ---- Report canvas (report page) -------------------------------------------
   private markStale() {
+    this.hasEdits = true;
     if (this.step === 3) this.stale = true;
     else this.resetReport();
   }
@@ -1103,10 +1214,11 @@ class Workspace implements OnDestroy {
   saveLayout() {
     if (!this.layoutValid) return;
     saveFile(this.layoutFile());
+    this.hasEdits = false;
+    this.statusMessage = "Report design saved.";
   }
   edit() {
-    this.step = 2;
-    this.resetReport();
+    this.setStep(2);
   }
   toggle(id: string) {
     this.resetReport();
@@ -1133,26 +1245,33 @@ class Workspace implements OnDestroy {
         : this.sourceMode
           ? this.sourceFile()
           : this.template!;
-    await this.run("Generating HTML and PDF…", async () => {
-      // On the report page keep the old preview visible (marked out of date)
-      // while the rearranged report is generated.
-      if (this.step === 3) this.releaseSnapshot();
-      else this.resetReport();
-      const ready = await api.generate(
-        model,
-        template,
-        [...this.selected],
-        this.locale,
-        this.mapping,
-        this.viewChoice,
-      );
-      this.pdfUrl = URL.createObjectURL(await api.reportPdf(ready.id));
-      this.frame = this.sanitizer.bypassSecurityTrustResourceUrl(
-        api.reportUrl(ready.id, "html"),
-      );
-      this.stale = false;
-      this.step = 3;
-    });
+    await this.run(
+      this.step === 3 ? "Updating preview and PDF…" : "Making report and PDF…",
+      async () => {
+        const previousStep = this.step;
+        const ready = await api.generate(
+          model,
+          template,
+          [...this.selected],
+          this.locale,
+          this.mapping,
+          this.viewChoice,
+        );
+        const pdfBlob = await api.reportPdf(ready.id);
+        this.releaseSnapshot();
+        this.pdfUrl = URL.createObjectURL(pdfBlob);
+        this.frame = this.sanitizer.bypassSecurityTrustResourceUrl(
+          api.reportUrl(ready.id, "html"),
+        );
+        this.stale = false;
+        this.pdfDownloaded = false;
+        this.statusMessage =
+          previousStep === 3 ? "Preview and PDF updated." : "";
+        if (previousStep !== 3) this.setStep(3);
+      },
+      "generate",
+      () => this.make(),
+    );
   }
   save() {
     if (!this.pdfUrl || this.stale) return;
@@ -1162,6 +1281,8 @@ class Workspace implements OnDestroy {
     document.body.append(link);
     link.click();
     link.remove();
+    this.pdfDownloaded = true;
+    this.hasEdits = false;
   }
 }
 bootstrapApplication(Workspace, {

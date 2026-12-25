@@ -11,6 +11,7 @@ import {
 } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { blocksThatTravel, nearestGap } from "./layout";
+import { SrgIcon } from "./icons";
 
 export type BlockCategory = "table" | "chart" | "text";
 /** A block in the report stack. */
@@ -60,7 +61,7 @@ interface Drag {
 @Component({
   selector: "srg-blocks",
   standalone: true,
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, SrgIcon],
   templateUrl: "./blocks.html",
 })
 export class BlockWorkspace implements OnDestroy {
