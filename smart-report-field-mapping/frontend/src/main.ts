@@ -34,6 +34,7 @@ import {
   redoHistory,
   undoHistory,
 } from "./history";
+import { pdfFilename } from "./filename";
 import {
   ChartChoice,
   insertBlocks,
@@ -222,19 +223,21 @@ class Workspace implements OnInit, OnDestroy {
     return this.info?.actors.find((a) => a.id === id)?.name ?? id;
   }
   setFocus(id: string) {
-    this.resetReport();
     this.focus = id;
     this.rate = ""; // rates differ per participant, so start at the own rate
+    this.markStale();
     this.refreshCatalog();
   }
   setRate(key: string) {
-    this.resetReport();
     this.rate = key;
+    this.markStale();
     this.refreshCatalog();
   }
   private keepFocusSelected() {
-    if (!this.cashViews.some((v) => v.actorId === this.focus))
-      this.setFocus(this.cashViews[0]?.actorId ?? "");
+    if (!this.cashViews.some((v) => v.actorId === this.focus)) {
+      this.focus = this.cashViews[0]?.actorId ?? "";
+      this.rate = "";
+    }
   }
   async openEntry(entry: string) {
     const f = this.model;
@@ -376,6 +379,7 @@ class Workspace implements OnInit, OnDestroy {
   chooseMetric(key: string) {
     if (this.chosenMetrics.has(key)) this.chosenMetrics.delete(key);
     else this.chosenMetrics.add(key);
+    this.markStale();
     this.refreshCatalog();
   }
   private pdfUrl?: string;
@@ -383,6 +387,7 @@ class Workspace implements OnInit, OnDestroy {
   selected = new Set<string>();
   locale = "en-GB";
   step = 1;
+  studioMobileTab: "preview" | "edit" = "preview";
   planNotes: string[] = [];
   editing = false;
   title = "Participant report";
@@ -1430,20 +1435,24 @@ class Workspace implements OnInit, OnDestroy {
     this.setStep(2);
   }
   toggle(id: string) {
-    this.resetReport();
     if (this.selected.has(id)) this.selected.delete(id);
     else this.selected.add(id);
     this.keepFocusSelected();
+    this.markStale();
     this.refreshCatalog();
   }
   selectAll() {
-    this.resetReport();
     this.selected = new Set(this.info?.actors.map((a) => a.id) ?? []);
     this.keepFocusSelected();
+    this.markStale();
+    this.refreshCatalog();
   }
   setLocale(value: string) {
-    this.resetReport();
     this.locale = value;
+    this.markStale();
+  }
+  setStudioMobileTab(tab: "preview" | "edit") {
+    this.studioMobileTab = tab;
   }
   async make() {
     if (this.editing) await this.flushCatalog();
@@ -1474,6 +1483,7 @@ class Workspace implements OnInit, OnDestroy {
         );
         this.stale = false;
         this.pdfDownloaded = false;
+        this.studioMobileTab = "preview";
         this.statusMessage =
           previousStep === 3 ? "Preview and PDF updated." : "";
         if (previousStep !== 3) this.setStep(3);
@@ -1486,7 +1496,13 @@ class Workspace implements OnInit, OnDestroy {
     if (!this.pdfUrl || this.stale) return;
     const link = document.createElement("a");
     link.href = this.pdfUrl;
-    link.download = "smart-report.pdf";
+    const nameSource = this.editing
+      ? this.title
+      : this.uploadedLayout?.title ||
+        this.template?.name?.replace(/\.(srg|txt)$/i, "") ||
+        this.info?.name ||
+        "";
+    link.download = pdfFilename(nameSource);
     document.body.append(link);
     link.click();
     link.remove();

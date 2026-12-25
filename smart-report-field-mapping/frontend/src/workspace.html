@@ -312,6 +312,23 @@
     </div>
   }
 
+  @if(editing || template){
+    <div class="sticky-bar">
+      <div class="sticky-bar-left">
+        @if(editing){
+          <button type="button" class="btn-secondary" [disabled]="!layoutValid" (click)="saveLayout()">Save this design</button>
+        }
+        @if(!ready && disabledReason){
+          <span class="sticky-reason" role="status">{{disabledReason}}</span>
+        }
+      </div>
+      <button type="button" class="primary" [disabled]="!ready || !!busy" (click)="make()">
+        @if(busy){<span class="spinner" aria-hidden="true"></span>}
+        Make the report →
+      </button>
+    </div>
+  }
+
   @if(template && !editing){
     <section class="card">
       <div class="design-head">
@@ -428,82 +445,248 @@
       ></srg-report-editor>
     </section>
   }
-
-  @if(editing || template){
-    <div class="sticky-bar">
-      <div class="sticky-bar-left">
-        @if(editing){
-          <button type="button" class="btn-secondary" [disabled]="!layoutValid" (click)="saveLayout()">Save this design</button>
-        }
-        @if(!ready && disabledReason){
-          <span class="sticky-reason" role="status">{{disabledReason}}</span>
-        }
-      </div>
-      <button type="button" class="primary" [disabled]="!ready || !!busy" (click)="make()">
-        @if(busy){<span class="spinner" aria-hidden="true"></span>}
-        Make the report →
-      </button>
-    </div>
-  }
 </fieldset>
 }
 
 @if(step===3 && frame){
-<div class="reporthead"><div><h1 tabindex="-1">Your report</h1><p class="lede">Click a number to see where it came from.</p></div><div class="actions"><button type="button" (click)="edit()" [disabled]="!!busy">Change the design</button><button type="button" class="primary" (click)="save()" [disabled]="!!busy || stale"><srg-icon name="download" [size]="15"></srg-icon>Save the PDF</button></div></div>
-<div class="studio" [class.split]="editing && view==='blocks'"><div>@if(editing){
-  <srg-report-editor
-    mode="studio"
-    [view]="view"
-    [stackBlocks]="stackBlocks"
-    [paletteBlocks]="paletteBlocks"
-    [order]="order"
-    [title]="title"
-    [intro]="intro"
-    [busy]="!!busy"
-    [canRun]="ready && stale"
-    [canUndo]="canUndo"
-    [canRedo]="canRedo"
-    [showBlockUndo]="true"
-    [showHatTitle]="true"
-    [sectionCount]="sectionCount"
-    [textsValid]="textsValid"
-    [titleValid]="titleValid"
-    [chartsValid]="chartsValid"
-    [layoutValid]="layoutValid"
-    [catalogNote]="catalogNote"
-    [canvasNote]="canvasNote"
-    [catalog]="catalog"
-    [maxVisuals]="maxVisuals"
-    [chartLimitReached]="chartLimitReached"
-    [available]="available"
-    [missingTables]="missingTables"
-    [addable]="addable"
-    [names]="names"
-    [kinds]="kinds"
-    [chartSettings]="chartSettings"
-    [hasSettings]="blockHasSettings"
-    [itemNameFn]="itemNameBound"
-    [itemKindFn]="itemKindBound"
-    [tableNameFn]="tableNameBound"
-    [tableActionFn]="tableActionBound"
-    [canMoveSectionFn]="canMoveSectionBound"
-    [chartFn]="chartBound"
-    (viewChange)="setView($event)"
-    (titleChange)="setTitle($event)"
-    (introChange)="setIntro($event)"
-    (addBlock)="addBlock($event)"
-    (moveBlock)="moveBlock($event)"
-    (removeBlocks)="removeBlocks($event)"
-    (textChange)="setBlockText($event)"
-    (toggleTables)="toggleTables($event)"
-    (undo)="undoBlock()"
-    (redo)="redoBlock()"
-    (run)="make()"
-    (moveCanvasItem)="moveItem($event.from,$event.to)"
-    (removeCanvasItem)="removeItem($event)"
-    (addCanvasItem)="addItem($event)"
-  ></srg-report-editor>
-  <div class="actions"><button type="button" class="primary" [disabled]="!stale || !ready || !!busy" (click)="refreshPreview()">@if(busy){<span class="spinner" aria-hidden="true"></span>}Update preview</button>@if(stale){<span class="hint">The preview and PDF still show the previous version. Update the preview to apply your changes.</span>}</div>
-}@else{<p class="hint">This design file sets its own order and charts. To arrange tables and charts here, choose <b>Change the design</b>, then build the design on screen.</p>}</div>
-<iframe title="Generated HTML report" sandbox="" [src]="frame"></iframe></div>}
+<section class="studio-shell" aria-labelledby="studio-heading">
+  <h1 id="studio-heading" class="sr" tabindex="-1">Your report</h1>
+
+  <div class="studio-toolbar">
+    <div class="studio-toolbar-left">
+      @if(editing){
+        <label class="studio-title-field">
+          <span class="sr">Report title</span>
+          <input
+            aria-label="Report title"
+            maxlength="160"
+            placeholder="Report title"
+            [value]="title"
+            [disabled]="!!busy"
+            [attr.aria-invalid]="(!title.trim() || !titleValid) ? 'true' : null"
+            (input)="setTitle($any($event.target).value)"
+          >
+        </label>
+        <div class="studio-history">
+          <button type="button" class="btn-secondary btn-sm" (click)="undoBlock()" [disabled]="!canUndo || !!busy" title="Undo (Ctrl+Z)">
+            <srg-icon name="undo" [size]="14"></srg-icon>Undo
+          </button>
+          <button type="button" class="btn-secondary btn-sm" (click)="redoBlock()" [disabled]="!canRedo || !!busy" title="Redo (Ctrl+Y)">
+            <srg-icon name="redo" [size]="14"></srg-icon>Redo
+          </button>
+        </div>
+      }@else{
+        <div class="studio-static-title">
+          <strong>{{info?.name}}</strong>
+          @if(template){<small>{{template.name}}</small>}
+        </div>
+      }
+    </div>
+
+    <div class="studio-toolbar-right">
+      <span
+        class="preview-pill"
+        [class.is-busy]="!!busy"
+        [class.is-stale]="!busy && stale"
+        [class.is-fresh]="!busy && !stale"
+        role="status"
+        aria-live="polite"
+      >
+        @if(busy){
+          <span class="spinner" aria-hidden="true"></span>Updating…
+        }@else if(stale){
+          <srg-icon name="alert" [size]="14"></srg-icon>Changes not shown yet
+        }@else{
+          <srg-icon name="check" [size]="14"></srg-icon>Up to date
+        }
+      </span>
+      <button type="button" class="btn-quiet btn-sm" (click)="edit()" [disabled]="!!busy">Change the design</button>
+      <div class="studio-primary-actions">
+        <button
+          type="button"
+          [class]="stale ? 'primary' : 'btn-secondary'"
+          [disabled]="!stale || !ready || !!busy"
+          (click)="refreshPreview()"
+        >
+          @if(busy){<span class="spinner" aria-hidden="true"></span>}@else{<srg-icon name="refresh" [size]="15"></srg-icon>}
+          Update preview
+        </button>
+        <button
+          type="button"
+          [class]="!stale ? 'primary' : 'btn-secondary'"
+          (click)="save()"
+          [disabled]="!!busy || stale"
+        >
+          <srg-icon name="download" [size]="15"></srg-icon>Save the PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="studio-mobile-tabs" role="tablist" aria-label="Report workspace view">
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="studioMobileTab==='preview'"
+      [class.is-active]="studioMobileTab==='preview'"
+      (click)="setStudioMobileTab('preview')"
+    >
+      <srg-icon name="eye" [size]="15"></srg-icon>Preview
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="studioMobileTab==='edit'"
+      [class.is-active]="studioMobileTab==='edit'"
+      (click)="setStudioMobileTab('edit')"
+    >
+      <srg-icon name="edit" [size]="15"></srg-icon>Edit
+      @if(stale){<span class="tab-dot" aria-hidden="true"></span>}
+    </button>
+  </div>
+
+  <div class="studio-body">
+    <div class="studio-pane-edit" [class.mobile-hidden]="studioMobileTab!=='edit'">
+      @if(editing){
+        <srg-report-editor
+          mode="studio"
+          [view]="view"
+          [stackBlocks]="stackBlocks"
+          [paletteBlocks]="paletteBlocks"
+          [order]="order"
+          [title]="title"
+          [intro]="intro"
+          [busy]="!!busy"
+          [canRun]="ready && stale"
+          [canUndo]="canUndo"
+          [canRedo]="canRedo"
+          [showBlockUndo]="false"
+          [showHatTitle]="false"
+          [collapsiblePalette]="true"
+          [sectionCount]="sectionCount"
+          [textsValid]="textsValid"
+          [titleValid]="titleValid"
+          [chartsValid]="chartsValid"
+          [layoutValid]="layoutValid"
+          [catalogNote]="catalogNote"
+          [canvasNote]="canvasNote"
+          [catalog]="catalog"
+          [maxVisuals]="maxVisuals"
+          [chartLimitReached]="chartLimitReached"
+          [available]="available"
+          [missingTables]="missingTables"
+          [addable]="addable"
+          [names]="names"
+          [kinds]="kinds"
+          [chartSettings]="chartSettings"
+          [hasSettings]="blockHasSettings"
+          [itemNameFn]="itemNameBound"
+          [itemKindFn]="itemKindBound"
+          [tableNameFn]="tableNameBound"
+          [tableActionFn]="tableActionBound"
+          [canMoveSectionFn]="canMoveSectionBound"
+          [chartFn]="chartBound"
+          (viewChange)="setView($event)"
+          (titleChange)="setTitle($event)"
+          (introChange)="setIntro($event)"
+          (addBlock)="addBlock($event)"
+          (moveBlock)="moveBlock($event)"
+          (removeBlocks)="removeBlocks($event)"
+          (textChange)="setBlockText($event)"
+          (toggleTables)="toggleTables($event)"
+          (undo)="undoBlock()"
+          (redo)="redoBlock()"
+          (run)="make()"
+          (moveCanvasItem)="moveItem($event.from,$event.to)"
+          (removeCanvasItem)="removeItem($event)"
+          (addCanvasItem)="addItem($event)"
+        ></srg-report-editor>
+      }@else{
+        <div class="card">
+          <p class="hint" style="margin:0">This design file sets its own order and charts. Use <b>Change the design</b> above to open it on screen or edit its text.</p>
+        </div>
+      }
+
+      @if(info){
+        <details class="settings-sub studio-settings">
+          <summary>
+            <srg-icon name="sliders" [size]="14"></srg-icon>
+            Report settings
+            <span>{{selected.size}}/{{info.actors.length}} participants · @if(cashViews.length){{{actorName(focus)}} · {{activeRateLabel}} · }{{localeLabel}}</span>
+          </summary>
+          <div class="settings-body">
+            @if(cashViews.length){
+              <div class="studio-settings-group">
+                <label>Cash flow participant
+                  <select aria-label="Cash flow participant" [disabled]="!!busy" (change)="setFocus($any($event.target).value)">
+                    @for(v of cashViews;track v.actorId){<option [value]="v.actorId" [selected]="v.actorId===focus">{{actorName(v.actorId)}}</option>}
+                  </select>
+                </label>
+                <label>Interest rate per year
+                  <select aria-label="Interest rate" [disabled]="!!busy" (change)="setRate($any($event.target).value)">
+                    @for(r of cashRates;track r.key){<option [value]="r.key" [selected]="r.key===rate">{{r.label}}</option>}
+                  </select>
+                </label>
+              </div>
+            }
+
+            <div class="studio-settings-group">
+              <div class="studio-settings-label">
+                <strong>Participants</strong>
+                @if(selected.size < info.actors.length){
+                  <button type="button" class="btn-quiet btn-sm" [disabled]="!!busy" (click)="selectAll()">Select all</button>
+                }
+              </div>
+              @for(a of info.actors;track a.id){
+                <label class="actor"><input type="checkbox" [disabled]="!!busy" [checked]="selected.has(a.id)" (change)="toggle(a.id)"> {{a.name}}</label>
+              }
+              @if(!selected.size){<p class="field-error">Select at least one participant.</p>}
+            </div>
+
+            @if(editing && hasSection('metrics') && info.measures.length){
+              <div class="studio-settings-group">
+                <strong>Figures to show</strong>
+                @for(m of info.measures;track m.key){
+                  <label class="actor"><input type="checkbox" [disabled]="!!busy" [checked]="chosenMetrics.has(m.key)" (change)="chooseMetric(m.key)"> {{m.label}}</label>
+                }
+                @if(!chosenMetrics.size){<p class="field-error">Select at least one figure to show.</p>}
+              </div>
+            }
+
+            <div class="studio-settings-group">
+              <label for="studio-fmt">Number style</label>
+              <select id="studio-fmt" aria-label="Number style" [disabled]="!!busy" [value]="locale" (change)="setLocale($any($event.target).value)">
+                <option value="en-GB">1,234.56</option>
+                <option value="de-DE">1.234,56</option>
+              </select>
+            </div>
+          </div>
+        </details>
+      }
+    </div>
+
+    <div class="studio-pane-preview" [class.mobile-hidden]="studioMobileTab!=='preview'">
+      <div class="preview-meta" [class.is-stale]="stale">
+        @if(stale){
+          <span class="preview-stale-msg">
+            <srg-icon name="alert" [size]="15"></srg-icon>
+            The preview and PDF still show the previous version. Update the preview to apply your changes.
+          </span>
+        }@else{
+          <span class="hint" style="margin:0">Click any number in the report to see its source.</span>
+        }
+      </div>
+      <div class="preview-frame" [class.is-stale]="stale" [class.is-busy]="!!busy">
+        @if(busy){
+          <div class="preview-busy-badge" role="status">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>{{busy}}</span>
+          </div>
+        }
+        <iframe title="Generated HTML report" sandbox="" [src]="frame"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+}
 </main>

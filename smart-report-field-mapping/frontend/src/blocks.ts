@@ -100,6 +100,8 @@ export class BlockWorkspace implements OnDestroy {
     { id: "text", name: "Text" },
   ];
   open = new Set<string>();
+  paletteOpen = false;
+  showUsed = false;
   drag?: Drag;
   gap = -1;
   overPalette = false;
@@ -108,8 +110,22 @@ export class BlockWorkspace implements OnDestroy {
   ngOnDestroy() {
     this.stopListening();
   }
+  get paletteVisible(): boolean {
+    return !this.collapsiblePalette || this.paletteOpen;
+  }
+  get availableCount(): number {
+    return this.palette.filter((b) => !b.disabled).length;
+  }
+  get usedBlocks(): PaletteBlock[] {
+    return this.palette.filter((b) => b.disabled && b.note === "Already in your report");
+  }
+  togglePalette() {
+    this.paletteOpen = !this.paletteOpen;
+  }
   inCategory(id: BlockCategory) {
-    return this.palette.filter((b) => b.category === id);
+    return this.palette.filter(
+      (b) => b.category === id && !(b.disabled && b.note === "Already in your report"),
+    );
   }
   jump(id: string, list: HTMLElement) {
     const group = list.querySelector<HTMLElement>('[data-group="' + id + '"]');
@@ -190,7 +206,9 @@ export class BlockWorkspace implements OnDestroy {
     if (e.clientY < 50) window.scrollBy(0, -14);
     else if (e.clientY > window.innerHeight - 50) window.scrollBy(0, 14);
     this.overPalette =
-      d.from >= 0 && BlockWorkspace.inside(this.find(".block-palette"), e.clientX, e.clientY);
+      d.from >= 0 &&
+      (BlockWorkspace.inside(this.find(".block-palette"), e.clientX, e.clientY) ||
+        BlockWorkspace.inside(this.find(".drop-trash"), e.clientX, e.clientY));
     this.gap = BlockWorkspace.inside(this.find(".block-stage"), e.clientX, e.clientY)
       ? nearestGap(d.middles, e.clientY + window.scrollY)
       : -1;

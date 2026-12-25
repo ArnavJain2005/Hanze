@@ -1,18 +1,50 @@
-<div class="blocks-frame"><div class="blocks" [class.dragging]="drag?.active">
+<div class="blocks-frame" [class.is-compact]="collapsiblePalette">
+@if(collapsiblePalette){
+  <div class="palette-toggle-bar">
+    <button
+      type="button"
+      class="btn-secondary btn-sm"
+      [attr.aria-expanded]="paletteOpen"
+      (click)="togglePalette()"
+    >
+      <srg-icon [name]="paletteOpen ? 'close' : 'plus'" [size]="14"></srg-icon>
+      {{paletteOpen ? 'Hide blocks to add' : 'Add block' + (availableCount ? ' (' + availableCount + ')' : '')}}
+    </button>
+    @if(usedBlocks.length && !paletteOpen){
+      <span class="palette-used-count">{{usedBlocks.length}} already in report</span>
+    }
+  </div>
+}
+<div class="blocks" [class.dragging]="drag?.active" [class.single-col]="!paletteVisible">
+@if(paletteVisible){
 <section class="block-palette" [class.bin]="overPalette" aria-label="Blocks to add">
 <div class="block-rail">@for(c of categories;track c.id){<button type="button" (click)="jump(c.id,list)" [attr.aria-label]="'Go to '+c.name+' blocks'"><span class="dot" [class]="'dot '+c.id" aria-hidden="true"></span>{{c.name}}</button>}</div>
 <div class="block-list" #list>
 @for(c of categories;track c.id){<div [attr.data-group]="c.id"><h4>{{c.name}}</h4>
 @for(b of inCategory(c.id);track b.key){<button type="button" class="block" [class]="'block '+b.category" [disabled]="b.disabled || busy" (pointerdown)="grab($event,b,-1)" (click)="addFromPalette(b)" [attr.aria-label]="'Add block: '+b.verb+' '+b.name"><span class="grip" aria-hidden="true"><srg-icon name="grip" [size]="15"></srg-icon></span><span class="block-words"><span>{{b.verb}} <b>{{b.name}}</b></span>@if(b.note){<small>{{b.note}}</small>}</span></button>}
-@if(!inCategory(c.id).length){<p class="hint">Nothing in your file fits here.</p>}</div>}
+@if(!inCategory(c.id).length){<p class="hint">All available {{c.name.toLowerCase()}} are already in your report.</p>}</div>}
+@if(usedBlocks.length){
+  <details class="used-blocks-toggle">
+    <summary>Already in your report ({{usedBlocks.length}})</summary>
+    <div class="used-blocks-list">
+      @for(b of usedBlocks;track b.key){
+        <span class="used-chip"><span class="dot" [class]="'dot '+b.category" aria-hidden="true"></span>{{b.name}}</span>
+      }
+    </div>
+  </details>
+}
 </div>
 @if(overPalette){<p class="bin-note">Drop here to remove</p>}
 </section>
+}
 <section class="block-stage" aria-label="Your report blocks">
 @if(showUndo){<div class="block-tools">
   <button type="button" class="btn-sm" (click)="undo.emit()" [disabled]="!canUndo || busy"><srg-icon name="undo" [size]="14"></srg-icon>Undo</button>
   <button type="button" class="btn-sm" (click)="redo.emit()" [disabled]="!canRedo || busy"><srg-icon name="redo" [size]="14"></srg-icon>Redo</button>
 </div>}
+@if(drag?.active && drag!.from >= 0 && !paletteVisible){
+  <div class="drop-trash" [class.is-over]="overPalette">Drop here to remove block</div>
+}
 <div class="block hat"><button type="button" class="flag" (click)="run.emit()" [disabled]="!canRun || busy" aria-label="Run these blocks" title="Run these blocks"><srg-icon name="flag" [size]="18"></srg-icon></button><div class="block-words"><b>when the report is made</b>
 @if(showHatTitle){<label>title<input aria-label="Report title" maxlength="160" [value]="title" [disabled]="busy" (input)="titleChange.emit($any($event.target).value)"></label>}
 <label>introduction<input aria-label="Short introduction (optional)" maxlength="200" placeholder="optional" [value]="intro" [disabled]="busy" (input)="introChange.emit($any($event.target).value)"></label></div></div>
