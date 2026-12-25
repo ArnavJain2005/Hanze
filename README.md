@@ -19,6 +19,7 @@ This version builds on the team's [Smart-Report-Studio](https://github.com/inver
 | Reading Ecosphere's new result files, and picking one from a ZIP | In this repository |
 | Five cash flow charts with matching tables | In this repository |
 | Choosing the participant and interest rate for the cash flow view | In this repository |
+| Finished UI/UX: design tokens, interactive stepper, drag-and-drop & bundled examples, ZIP filtering, mapper guidance, safe "Make my report now", split desktop / tabbed phone report workspace, cross-view Undo/Redo and keyboard shortcuts | In this repository |
 | What-if section: change one input and see the effect | Reported working on 19 December, code still to be added here |
 
 ## Updates
@@ -27,6 +28,7 @@ Newest first. Each major update to this repository gets a line here.
 
 | Date | Update |
 |---|---|
+| 25 December 2026 | Finished the UI/UX across all three steps: sectioned CSS design system with inline SVG icons, interactive step bar, plain-English error cards with technical details, file drag-and-drop and three bundled examples, grouped/filterable ZIP picker, side-by-side field mapper with missing-field focus links, safe "Make my report now" with confirmation and Undo/Redo, split desktop & tabbed phone report workspace with in-place settings, cross-view Undo/Redo (`Ctrl+Z`/`Ctrl+Y`), and title-based PDF filenames. |
 | 24 December 2026 | Added TVE's own example files as `try-it/ecosphere-examples.zip`. The app made a web report and a PDF from all 16 results in it. |
 | 24 December 2026 | Merged the report canvas, snap-together blocks and movable tables with the cash flow version. |
 | 23 December 2026 | Added the reader for Ecosphere's result files, five cash flow charts, and the choice of participant and interest rate. |
@@ -62,8 +64,8 @@ See the [app README](smart-report-field-mapping/README.md) for building and test
 
 ## Tests on this version
 
-| Check | Result on 24 December 2026 |
+| Check | Result on 25 December 2026 |
 |---|---|
 | Java tests | 140 passed |
-| Frontend tests | 24 passed |
-| Browser checks | All three passed: the general flow with blocks, single tables, and cash flow |
+| Frontend tests | 32 passed |
+| Browser checks | All four passed: general flow with blocks, single tables, cash flow, and the UI/UX finish suite |

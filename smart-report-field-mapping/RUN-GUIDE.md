@@ -42,11 +42,12 @@ If an earlier copy is running, stop it with **Ctrl+C** in its terminal before la
 
 ## 3. Create your first report
 
-1. Choose **Choose JSON file**. In the extracted **try-it** folder, pick **community-solar.json**.
-2. Choose **Pick the sections**. Enter a title such as **Solar pilot review**. The report starts with a **Figures from your file** block. Click **show table Participants** to add a participant list. Drag blocks, or use their arrow buttons, to change the order.
-3. **Participants and number format** is optional. Everyone starts selected. Open it to restrict the report or change decimal separators.
-4. Click **Generate report**. Click the cooperative's first net value to identify its source. Use **Download PDF** for the same report. Choose **Edit layout** to change it.
-5. In the layout builder, **Save layout as .srg** downloads your choices. On another run choose **Choose .srg file** to reuse them. The original editable templates also work through this file picker.
+1. Drop a JSON or ZIP file onto the upload box, click **Choose a file** (for example **community-solar.json** in the **try-it** folder), or click one of the three bundled examples under **Try an example** (**Energy business case**, **HVAC model**, or **Cash flow results**).
+2. On **Set up your report**, choose **Make my report now** (recommended) for an immediate full report, or **Pick the sections** to build one yourself. **Open a saved design** lets you reuse a `.srg` file.
+3. If you chose **Pick the sections**, enter a title such as **Solar pilot review**. Click **show table Participants** (or drag it from the palette) to add a participant list. Drag blocks, or use their arrow buttons, to change the order.
+4. Expand **Who is included, and number style** inside the settings bar at the top to restrict participants or change decimal separators.
+5. Click **Make the report →** in the sticky action bar at the top of the design area. On **Your report**, click any figure in the preview to see its source. Use **Save the PDF** to download a matching PDF named after your report title. Choose **Change the design** (or click **Report setup** in the top step bar) to return without losing your choices.
+6. Click **Save this design** to download a `.srg` file you can reopen later with **Open a saved design**.
 
 ### Charts and arranging the report
 
@@ -74,13 +75,13 @@ Charts are pictures made by the server from figures that are already in the repo
 1. Blocks to add are on the left: blue for tables, purple for charts, orange for text. Drag one into the stack. A grey space shows where it will snap in. You can also click a block, or press Enter on it, to add it at the end.
 2. A chart draws from a table. If that table is not in the report yet, the block says **Also adds the table …** and brings it along.
 3. Drag a block in the stack to move it. On a touch screen, drag by the dots on its left. The **↑** and **↓** buttons do the same.
-4. To remove a block, drag it back to the left side or use **×**. **Undo** reverses the last block change. Press **Esc** while dragging to cancel.
+4. To remove a block, drag it back to the palette (or drop it on the remove area) or click its close button. **Undo** and **Redo** (or **Ctrl+Z** and **Ctrl+Y** outside text fields) reverse and reapply changes across both **Blocks** and **List** views, including adding, moving, removing, splitting, joining, chart settings, and replacing a layout with **Make my report now**. Press **Esc** while dragging to cancel. After removing a block, a short banner also offers **Undo removal**.
 5. **write heading** and **write paragraph** add your own plain text between tables and charts. Empty text blocks are not printed.
-6. The gear on a chart block opens its title, caption, measures and participants.
+6. The settings button on a chart block opens its title, caption, measures and participants.
 7. A section with several tables, such as one per participant, has a **Split** button. It turns the section into one block per table, so you can put a table next to its chart or leave one out. **Join** puts them back together. A table you remove waits with the blue blocks. The **List** view has the same buttons.
-8. Click the green flag, or **Make the report**. On **Your report** the blocks stay beside the preview. After a change, click the flag or **Update preview**.
+8. Click the green flag, or **Make the report →**. On **Your report** (desktop), the report stack sits on the left with a collapsible **Add block** palette and an in-place **Report settings** panel (participants, cash flow view, figures, and number style), while the live preview fills the right side and the sticky toolbar holds the title, **Undo**, **Redo**, status pill, **Update preview**, and **Save the PDF**. On phones and small tablets, switch between **Preview** (shown first) and **Edit**, with the main action pinned at the bottom.
 
-The **List** button switches to the earlier list and checkbox screens described above. Both edit the same report, and both save the same .srg file. Switching view clears the undo steps.
+The **List** button switches to the list view. Both edit the same report, share the same **Undo** / **Redo** history, and save the same `.srg` file. Your Blocks/List choice is remembered in your browser; no uploaded data, file names, participant names, or titles are stored.
 
 ## 4. What .srg and UTF-8 mean
 
@@ -96,7 +97,7 @@ The try-it folder contains eight data JSON files and three saved mappings. Its R
 
 The open tab keeps the preview, source links and matching PDF available without a time limit. Editing the layout releases that copy. Reloading or closing the tab clears it. Download the PDF if you want to keep it afterwards.
 
-**Cash flow results.** Choose **cash-flow-results.zip** on the first screen. Pick a result from the list, for example **Pickup service**, and select **Open**. Under **Cash flow view**, choose the participant and the interest rate. Then choose **Make my report now**. To look at another result, go back with **Change the design** and select **Choose another result**. [CASH-FLOW.md](docs/CASH-FLOW.md) explains the tables and charts.
+**Cash flow results.** Click **Cash flow results** under **Try an example**, or upload **cash-flow-results.zip** or **ecosphere-examples.zip** on the first screen. Results are grouped by kind, and archives with more than eight results include a **Filter results** box. Pick a result such as **Pickup service** or **Growth evaluation** and select **Open**. Under **Cash flow view** (on **Set up your report**, or inside **Report settings** right on **Your report**), choose the participant and the interest rate, then click **Make my report now** or **Update preview**. To look at another result, go back with **Change the design** (or click **Your file** in the step bar) and select **Choose another result**. [CASH-FLOW.md](docs/CASH-FLOW.md) explains the tables and charts.
 
 ## 6. Stop or restart
 

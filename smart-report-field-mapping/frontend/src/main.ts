@@ -763,16 +763,18 @@ class Workspace implements OnInit, OnDestroy {
     if (this.busy) return;
     if (this.editing && this.hasEdits) {
       this.confirmingAutoMake = true;
-      this.cd.markForCheck();
+      this.cd.detectChanges();
       return;
     }
     void this.autoMake();
   }
   cancelAutoMake() {
     this.confirmingAutoMake = false;
+    this.cd.detectChanges();
   }
   confirmAutoMake() {
     this.confirmingAutoMake = false;
+    this.cd.detectChanges();
     void this.autoMake();
   }
   // One click: use every section, figure and participant the file offers, plus
@@ -1462,9 +1464,10 @@ class Workspace implements OnInit, OnDestroy {
         ? [...this.chosenMetrics]
         : [];
     const order = withCharts ? items : items.filter(isSection);
+    const title = withCharts ? this.title : this.title.trim() || "Report";
     const text = layoutText(
       {
-        title: this.title,
+        title,
         intro: this.intro,
         order,
         metrics: filter,
@@ -1506,6 +1509,7 @@ class Workspace implements OnInit, OnDestroy {
   }
   setStudioMobileTab(tab: "preview" | "edit") {
     this.studioMobileTab = tab;
+    this.cd.detectChanges();
   }
   async make() {
     if (this.editing) await this.flushCatalog();
