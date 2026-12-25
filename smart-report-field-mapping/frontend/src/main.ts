@@ -7,7 +7,6 @@ import {
   inject,
   provideZonelessChangeDetection,
 } from "@angular/core";
-import { NgTemplateOutlet } from "@angular/common";
 import {
   bootstrapApplication,
   DomSanitizer,
@@ -16,7 +15,8 @@ import {
 import { FieldMapper } from "./mapper";
 import { Group, Mapping, saveFile } from "./mapping";
 import * as api from "./api";
-import { BlockWorkspace, PaletteBlock, StackBlock } from "./blocks";
+import { PaletteBlock, StackBlock } from "./blocks";
+import { ReportEditor } from "./editor";
 import { SrgIcon } from "./icons";
 import {
   ErrorContext,
@@ -25,6 +25,15 @@ import {
   validateModelFile,
   validateTemplateFile,
 } from "./errors";
+import {
+  HistoryState,
+  canRedo as hasRedo,
+  canUndo as hasUndo,
+  createHistory,
+  pushHistory,
+  redoHistory,
+  undoHistory,
+} from "./history";
 import {
   ChartChoice,
   insertBlocks,
@@ -52,10 +61,30 @@ import {
   visualType,
 } from "./layout";
 
+interface LayoutSnapshot {
+  title: string;
+  intro: string;
+  order: string[];
+  charts: ChartChoice[];
+  texts: TextBlock[];
+  chosenMetrics: string[];
+  selected: string[];
+}
+
+const VIEW_KEY = "srg.view";
+
+function loadSavedView(): "blocks" | "list" {
+  try {
+    return localStorage.getItem(VIEW_KEY) === "list" ? "list" : "blocks";
+  } catch {
+    return "blocks";
+  }
+}
+
 @Component({
   selector: "srg-app",
   standalone: true,
-  imports: [BlockWorkspace, FieldMapper, NgTemplateOutlet, SrgIcon],
+  imports: [ReportEditor, FieldMapper, SrgIcon],
   templateUrl: "./workspace.html",
 })
 class Workspace implements OnInit, OnDestroy {
@@ -86,18 +115,17 @@ class Workspace implements OnInit, OnDestroy {
   /** The tables of each section, as the server last listed them. */
   tables: api.TableOption[] = [];
   private maxTables = 40;
-  // The block workspace: author text, every chart the file could support, and undo.
-  view: "blocks" | "list" = "blocks";
+  // The block workspace: author text, every chart the file could support, and undo/redo.
+  view: "blocks" | "list" = loadSavedView();
   texts: TextBlock[] = [];
   potential: api.VisualOption[] = [];
   private potentialFor = "";
   private textSeq = 0;
-  private history: string[] = [];
+  private historyState: HistoryState<LayoutSnapshot> = createHistory(50);
+  confirmingAutoMake = false;
   catalogNote = "";
   canvasNote = "";
   stale = false;
-  dragFrom = -1;
-  dragOver = -1;
   private catalogSeq = 0;
   private catalogTimer?: ReturnType<typeof setTimeout>;
   private recommendNext = false;
@@ -234,6 +262,7 @@ class Workspace implements OnInit, OnDestroy {
     ];
   }
   setGoal(id: string) {
+    if (this.editing && this.order.length) this.remember();
     this.goal = id;
     const sections = this.info?.sections || [];
     const result = sections.find((k) =>
@@ -261,7 +290,8 @@ class Workspace implements OnInit, OnDestroy {
     );
     this.charts = [];
     this.texts = [];
-    this.history = [];
+    this.hasEdits = true;
+    this.confirmingAutoMake = false;
     this.resetReport();
     this.refreshCatalog(true);
   }
@@ -286,7 +316,8 @@ class Workspace implements OnInit, OnDestroy {
     this.order = [];
     this.charts = [];
     this.texts = [];
-    this.history = [];
+    this.historyState = createHistory(50);
+    this.confirmingAutoMake = false;
     this.catalog = [];
     this.tables = [];
     this.potential = [];
@@ -403,6 +434,25 @@ class Workspace implements OnInit, OnDestroy {
       this.selected.size > 0 &&
       (this.editing ? this.layoutValid : !!this.template)
     );
+  }
+  get disabledReason(): string {
+    if (!this.model) return "Upload a data file first.";
+    if (!this.selected.size) return "Select at least one participant.";
+    if (!this.editing) return this.template ? "" : "Choose a design or pick sections.";
+    if (!this.title.trim() || !this.titleValid)
+      return "Enter a report title without brackets or braces.";
+    if (!this.sectionCount) return "Add at least one table block.";
+    if (this.hasSection("metrics") && !this.chosenMetrics.size)
+      return "Select at least one figure to show.";
+    if (!this.textsValid) return "Fix the highlighted text block before continuing.";
+    if (!this.chartsValid) return "Fix the highlighted chart title or caption.";
+    return "";
+  }
+  get localeLabel(): string {
+    return this.locale === "de-DE" ? "1.234,56" : "1,234.56";
+  }
+  get activeRateLabel(): string {
+    return this.cashRates.find((r) => r.key === this.rate)?.label ?? "Own rate";
   }
 
   busy = "";
@@ -659,15 +709,36 @@ class Workspace implements OnInit, OnDestroy {
     this.texts = (layout.texts ?? []).map((t) => ({ ...t, id: String(++this.textSeq) }));
     let next = 0;
     this.order = this.order.map((k) => (isText(k) ? TEXT + this.texts[next++].id : k));
-    this.history = [];
+    this.historyState = createHistory(50);
+    this.confirmingAutoMake = false;
+    this.hasEdits = false;
     this.goal = "custom";
     this.editing = true;
     this.sourceMode = false;
     this.refreshCatalog();
   }
+  requestAutoMake() {
+    if (this.busy) return;
+    if (this.editing && this.hasEdits) {
+      this.confirmingAutoMake = true;
+      this.cd.markForCheck();
+      return;
+    }
+    void this.autoMake();
+  }
+  cancelAutoMake() {
+    this.confirmingAutoMake = false;
+  }
+  confirmAutoMake() {
+    this.confirmingAutoMake = false;
+    void this.autoMake();
+  }
   // One click: use every section, figure and participant the file offers, plus
   // the charts the server recommends for that data.
   async autoMake() {
+    this.confirmingAutoMake = false;
+    const hadLayout = this.editing && this.order.length > 0;
+    if (hadLayout) this.remember();
     const sections = this.info?.sections ?? [];
     this.order = this.allSections.filter(
       (k) => k === "actors" || sections.includes(k),
@@ -676,12 +747,11 @@ class Workspace implements OnInit, OnDestroy {
     this.selected = new Set(this.info?.actors.map((a) => a.id) ?? []);
     this.charts = [];
     this.texts = [];
-    this.history = [];
     this.goal = "custom";
     this.editing = true;
     this.sourceMode = false;
     this.resetReport();
-    await this.run("Choosing charts…", () => this.loadCatalog(true));
+    await this.run("Choosing charts…", () => this.loadCatalog(true), "generate");
     if (!this.error) await this.make();
   }
   private readonly cashSections = [
@@ -735,24 +805,27 @@ class Workspace implements OnInit, OnDestroy {
   move(index: number, delta: number) {
     const other = this.nearSection(index, delta);
     if (other < 0) return;
+    this.remember();
     [this.order[index], this.order[other]] = [
       this.order[other],
       this.order[index],
     ];
-    this.resetReport();
+    this.markStale();
   }
   addSection(key: string) {
     if (!key || this.order.includes(key)) return;
+    this.remember();
     this.order = isTable(key)
       ? insertBlocks(this.order, [key], this.afterSection(sectionOf(key)))
       : [...this.order, key];
-    this.resetReport();
+    this.markStale();
     this.refreshCatalog();
   }
   removeSection(key: string) {
+    this.remember();
     this.order = this.order.filter((k) => k !== key);
     this.texts = this.texts.filter((t) => TEXT + t.id !== key);
-    this.resetReport();
+    this.markStale();
     this.refreshCatalog();
   }
   private afterSection(section: string) {
@@ -841,6 +914,7 @@ class Workspace implements OnInit, OnDestroy {
     return this.charts.length >= this.maxVisuals;
   }
   toggleChart(o: api.VisualOption) {
+    this.remember();
     if (this.chart(o.type)) {
       this.charts = this.charts.filter((c) => c.type !== o.type);
       this.order = this.order.filter((k) => k !== VISUAL + o.type);
@@ -849,7 +923,7 @@ class Workspace implements OnInit, OnDestroy {
       this.charts = [...this.charts, { type: o.type, title: "", caption: "" }];
       this.order = placeChart(this.order, o.type, o.source);
     }
-    this.resetReport();
+    this.markStale();
   }
   setChartText(type: string, field: "title" | "caption", value: string) {
     const c = this.chart(type);
@@ -866,6 +940,7 @@ class Workspace implements OnInit, OnDestroy {
     const now = [...(c.measures ?? o.defaultMeasures)];
     const next = now.includes(key) ? now.filter((k) => k !== key) : [...now, key];
     if (next.length < 1) return;
+    this.remember();
     // A single-measure chart switches to the newly picked measure.
     c.measures = o.maxMeasures === 1 ? [key] : next.slice(0, o.maxMeasures);
     this.markStale();
@@ -884,6 +959,7 @@ class Workspace implements OnInit, OnDestroy {
     if (!c) return;
     const now = c.participants ?? o.participants.map((p) => p.id);
     if (now.includes(id) && now.length <= o.minParticipants) return;
+    this.remember();
     c.participants = now.includes(id)
       ? now.filter((p) => p !== id)
       : o.participants.map((p) => p.id).filter((p) => p === id || now.includes(p));
@@ -1115,29 +1191,56 @@ class Workspace implements OnInit, OnDestroy {
   }
   setView(view: "blocks" | "list") {
     this.view = view;
-    // List changes are not recorded, so older block steps no longer apply.
-    this.history = [];
+    try {
+      localStorage.setItem(VIEW_KEY, view);
+    } catch {
+      // Ignore storage errors in restricted contexts.
+    }
   }
-  private snapshot() {
-    return JSON.stringify({ order: this.order, charts: this.charts, texts: this.texts });
+  private captureSnapshot(): LayoutSnapshot {
+    return structuredClone({
+      title: this.title,
+      intro: this.intro,
+      order: this.order,
+      charts: this.charts,
+      texts: this.texts,
+      chosenMetrics: [...this.chosenMetrics],
+      selected: [...this.selected],
+    });
   }
-  private remember() {
-    this.history = [...this.history.slice(-29), this.snapshot()];
-  }
-  get canUndo() {
-    return this.history.length > 0;
-  }
-  undoBlock() {
-    const last = this.history.pop();
-    if (!last) return;
-    const before: { order: string[]; charts: ChartChoice[]; texts: TextBlock[] } = JSON.parse(last);
-    // Undo restores which blocks there are and where. Text typed since then is kept.
-    this.order = before.order;
-    this.charts = before.charts.map((c) => this.chart(c.type) ?? c);
-    this.texts = before.texts.map((t) => this.textBlock(TEXT + t.id) ?? t);
-    this.canvasNote = "Last block change undone.";
+  private applySnapshot(snap: LayoutSnapshot, note: string) {
+    this.title = snap.title;
+    this.intro = snap.intro;
+    this.order = [...snap.order];
+    this.charts = structuredClone(snap.charts);
+    this.texts = structuredClone(snap.texts);
+    this.chosenMetrics = new Set(snap.chosenMetrics);
+    this.selected = new Set(snap.selected);
+    this.keepFocusSelected();
+    this.canvasNote = note;
     this.markStale();
     this.refreshCatalog();
+  }
+  private remember() {
+    this.historyState = pushHistory(this.historyState, this.captureSnapshot());
+  }
+  get canUndo() {
+    return hasUndo(this.historyState);
+  }
+  get canRedo() {
+    return hasRedo(this.historyState);
+  }
+  undoBlock() {
+    const res = undoHistory(this.historyState, this.captureSnapshot());
+    if (!res.snapshot) return;
+    this.historyState = res.state;
+    this.applySnapshot(res.snapshot, "Last change undone.");
+  }
+  redoBlock() {
+    const res = redoHistory(this.historyState, this.captureSnapshot());
+    if (!res.snapshot) return;
+    this.historyState = res.state;
+    this.applySnapshot(res.snapshot, "Change redone.");
   }
   addBlock({ key, gap }: { key: string; gap: number }) {
     let added = [key];
@@ -1230,6 +1333,7 @@ class Workspace implements OnInit, OnDestroy {
   moveItem(from: number, to: number) {
     const next = moveItem(this.order, from, to);
     if (next === this.order) return;
+    this.remember();
     this.order = next;
     this.canvasNote =
       this.itemName(next[to]) + " moved to position " + (to + 1) + " of " + next.length + ".";
@@ -1237,6 +1341,8 @@ class Workspace implements OnInit, OnDestroy {
   }
   removeItem(key: string) {
     const name = this.itemName(key);
+    if (!isText(key) && !isVisual(key) && this.sectionCount <= 1) return;
+    this.remember();
     if (isText(key)) {
       this.order = this.order.filter((k) => k !== key);
       this.texts = this.texts.filter((t) => TEXT + t.id !== key);
@@ -1244,7 +1350,6 @@ class Workspace implements OnInit, OnDestroy {
       this.charts = this.charts.filter((c) => VISUAL + c.type !== key);
       this.order = this.order.filter((k) => k !== key);
     } else {
-      if (this.sectionCount <= 1) return;
       this.order = this.order.filter((k) => k !== key);
       this.refreshCatalog();
     }
@@ -1268,34 +1373,23 @@ class Workspace implements OnInit, OnDestroy {
     if (isVisual(key)) {
       const o = this.option(visualType(key));
       if (!o || this.chartLimitReached) return;
+      this.remember();
       this.charts = [...this.charts, { type: o.type, title: "", caption: "" }];
       this.order = [...this.order, key];
     } else {
+      this.remember();
       this.order = [...this.order, key];
       this.refreshCatalog();
     }
     this.canvasNote = this.itemName(key) + " added at the end.";
     this.markStale();
   }
-  dragStart(index: number, event: DragEvent) {
-    this.dragFrom = index;
-    event.dataTransfer?.setData("text/plain", String(index));
-    if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
-  }
-  dragEnter(index: number, event: DragEvent) {
-    if (this.dragFrom < 0) return;
-    event.preventDefault();
-    this.dragOver = index;
-  }
-  drop(index: number, event: DragEvent) {
-    event.preventDefault();
-    if (this.dragFrom >= 0) this.moveItem(this.dragFrom, index);
-    this.dragEnd();
-  }
-  dragEnd() {
-    this.dragFrom = -1;
-    this.dragOver = -1;
-  }
+  readonly itemNameBound = (key: string) => this.itemName(key);
+  readonly itemKindBound = (key: string) => this.itemKind(key);
+  readonly tableNameBound = (t: api.TableOption) => this.tableName(t);
+  readonly tableActionBound = (key: string) => this.tableAction(key);
+  readonly canMoveSectionBound = (i: number, d: number) => this.canMoveSection(i, d);
+  readonly chartBound = (type: string) => this.chart(type);
   async refreshPreview() {
     await this.make();
   }

@@ -1,0 +1,163 @@
+<div class="editor-bar">
+  <div class="view-toggle" role="group" aria-label="How to arrange the report">
+    <button type="button" [attr.aria-pressed]="view==='blocks'" (click)="viewChange.emit('blocks')">Blocks</button>
+    <button type="button" [attr.aria-pressed]="view==='list'" (click)="viewChange.emit('list')">List</button>
+  </div>
+  @if(view==='list' && showBlockUndo){
+    <div class="editor-history">
+      <button type="button" class="btn-secondary btn-sm" (click)="undo.emit()" [disabled]="!canUndo || busy">
+        <srg-icon name="undo" [size]="14"></srg-icon>Undo
+      </button>
+      <button type="button" class="btn-secondary btn-sm" (click)="redo.emit()" [disabled]="!canRedo || busy">
+        <srg-icon name="redo" [size]="14"></srg-icon>Redo
+      </button>
+    </div>
+  }
+</div>
+
+@if(view==='blocks'){
+  <srg-blocks
+    [stack]="stackBlocks"
+    [palette]="paletteBlocks"
+    [title]="title"
+    [intro]="intro"
+    [busy]="busy"
+    [canRun]="canRun"
+    [canUndo]="canUndo"
+    [canRedo]="canRedo"
+    [showUndo]="showBlockUndo"
+    [showHatTitle]="showHatTitle"
+    [collapsiblePalette]="collapsiblePalette"
+    [note]="canvasNote"
+    [settings]="chartSettings"
+    [hasSettings]="hasSettings"
+    (titleChange)="titleChange.emit($event)"
+    (introChange)="introChange.emit($event)"
+    (add)="addBlock.emit($event)"
+    (move)="moveBlock.emit($event)"
+    (remove)="removeBlocks.emit($event)"
+    (text)="textChange.emit($event)"
+    (tables)="toggleTables.emit($event)"
+    (undo)="undo.emit()"
+    (redo)="redo.emit()"
+    (run)="run.emit()"
+  ></srg-blocks>
+  @if(!sectionCount){<p class="hint inline-warn" role="status">Add at least one table block to make a report.</p>}
+  @if(!textsValid){<p class="hint inline-error" role="alert">Text must be plain, without brackets or braces. A paragraph cannot start with # or !.</p>}
+  @if(!title.trim() || !titleValid){<p class="hint inline-warn">Type a title. Do not use brackets or braces.</p>}
+  @if(catalogNote){<p class="hint" role="status">{{catalogNote}}</p>}
+  @if(!chartsValid){<p class="hint inline-error">Chart titles and captions must be plain text without brackets or braces.</p>}
+}@else if(mode==='setup'){
+  <div class="list-setup">
+    <div class="mapper-grid" style="margin-bottom:12px">
+      <div>
+        <label for="title">Report title</label>
+        <input id="title" maxlength="160" [value]="title" [attr.aria-invalid]="(!title.trim() || !titleValid) ? 'true' : null" (input)="titleChange.emit($any($event.target).value)">
+        @if(!title.trim() || !titleValid){<span class="field-error">Type a title without brackets or braces.</span>}
+      </div>
+      <div>
+        <label for="intro-input">Short introduction (optional)</label>
+        <input id="intro-input" maxlength="200" [value]="intro" (input)="introChange.emit($any($event.target).value)">
+      </div>
+    </div>
+
+    <h3>Sections, in this order</h3>
+    @for(key of order;track key;let i=$index){
+      @if(!isVisual(key)){
+        <div class="row">
+          <strong>{{itemNameFn(key)}}</strong>
+          <div class="arrows">
+            <button type="button" (click)="moveSection.emit({index:i,delta:-1})" [disabled]="!canMoveSectionFn(i,-1)" [attr.aria-label]="'Move '+itemNameFn(key)+' up'"><srg-icon name="up" [size]="15"></srg-icon></button>
+            <button type="button" (click)="moveSection.emit({index:i,delta:1})" [disabled]="!canMoveSectionFn(i,1)" [attr.aria-label]="'Move '+itemNameFn(key)+' down'"><srg-icon name="down" [size]="15"></srg-icon></button>
+            @if(tableActionFn(key);as action){
+              <button type="button" (click)="toggleTables.emit(key)" [attr.aria-label]="(action==='split'?'Split into tables: ':'Join tables: ')+itemNameFn(key)">{{action==='split'?'Split':'Join'}}</button>
+            }
+            <button type="button" (click)="removeSection.emit(key)" [attr.aria-label]="'Remove '+itemNameFn(key)"><srg-icon name="close" [size]="15"></srg-icon></button>
+          </div>
+        </div>
+      }
+    }
+    @if(available.length || missingTables.length){
+      <select aria-label="Add a section" (change)="addSection.emit($any($event.target).value);$any($event.target).value=''">
+        <option value="">Add a section…</option>
+        @for(key of available;track key){<option [value]="key">{{names[key]}}</option>}
+        @for(t of missingTables;track t.key){<option [value]="tableItem(t)">{{tableNameFn(t)}}</option>}
+      </select>
+    }
+
+    <h3>Charts and diagrams</h3>
+    <p class="hint">Only charts that fit your file and the sections, figures and participants above are listed. Each chart draws values from a table in this report.</p>
+    @if(catalogNote){<p class="hint" role="status">{{catalogNote}}</p>}
+    @if(!catalog.length){<p class="hint">No chart fits the current choices. Add a section with figures over several years or for several participants.</p>}
+    @for(o of catalog;track o.type){
+      <div class="chart-option">
+        <label class="actor">
+          <input type="checkbox" [checked]="!!chartFn(o.type)" [disabled]="!chartFn(o.type) && chartLimitReached" (change)="toggleChart.emit(o)">
+          <span><b>{{o.title}}</b> <span class="kind">{{kinds[o.kind]}}</span>@if(o.recommended){ <span class="badge">Suggested</span>}</span>
+        </label>
+        <p class="hint">{{o.description}}</p>
+        @if(chartSettings){
+          <ng-container [ngTemplateOutlet]="chartSettings" [ngTemplateOutletContext]="{$implicit:visualKey(o.type)}"></ng-container>
+        }
+      </div>
+    }
+    @if(chartLimitReached){<p class="hint">A report can hold {{maxVisuals}} charts. Remove one to add another.</p>}
+    @if(!chartsValid){<p class="hint inline-error">Chart titles and captions must be plain text without brackets or braces.</p>}
+  </div>
+}@else{
+  <section class="card canvas-card" aria-labelledby="canvas-heading">
+    <h2 id="canvas-heading">Report elements</h2>
+    <p class="hint">Drag an element to a new place, or use its arrow buttons. Sources always stay last.</p>
+    <ul class="canvas">
+      @for(key of order;track key;let i=$index){
+        <li
+          class="canvas-item"
+          [class.chart]="isVisual(key)"
+          [class.over]="dragOver===i"
+          draggable="true"
+          (dragstart)="dragStart(i,$event)"
+          (dragover)="dragEnter(i,$event)"
+          (drop)="drop(i,$event)"
+          (dragend)="dragEnd()"
+        >
+          <div class="canvas-item-row">
+            <span class="grip" aria-hidden="true"><srg-icon name="grip" [size]="15"></srg-icon></span>
+            <span class="item-text">
+              <strong>{{itemNameFn(key)}}</strong>
+              <small class="item-kind-pill" [class.is-chart]="isVisual(key)">{{itemKindFn(key)}}</small>
+            </span>
+            <span class="arrows">
+              @if(tableActionFn(key);as action){
+                <button type="button" (click)="toggleTables.emit(key)" [disabled]="busy" [attr.aria-label]="(action==='split'?'Split into tables: ':'Join tables: ')+itemNameFn(key)">{{action==='split'?'Split':'Join'}}</button>
+              }
+              @if(hasSettings(key)){
+                <button type="button" (click)="toggleListSettings(key)" [disabled]="busy" [attr.aria-expanded]="openListChart.has(key)" [attr.aria-label]="'Settings for '+itemNameFn(key)"><srg-icon name="settings" [size]="15"></srg-icon></button>
+              }
+              <button type="button" (click)="moveCanvasItem.emit({from:i,to:i-1})" [disabled]="i===0 || busy" [attr.aria-label]="'Move '+itemNameFn(key)+' earlier'"><srg-icon name="up" [size]="15"></srg-icon></button>
+              <button type="button" (click)="moveCanvasItem.emit({from:i,to:i+1})" [disabled]="i===order.length-1 || busy" [attr.aria-label]="'Move '+itemNameFn(key)+' later'"><srg-icon name="down" [size]="15"></srg-icon></button>
+              <button type="button" (click)="removeCanvasItem.emit(key)" [disabled]="(isSection(key) && sectionCount<=1) || busy" [attr.aria-label]="'Remove '+itemNameFn(key)"><srg-icon name="close" [size]="15"></srg-icon></button>
+            </span>
+          </div>
+          @if(chartSettings && openListChart.has(key) && hasSettings(key)){
+            <div class="canvas-item-settings">
+              <ng-container [ngTemplateOutlet]="chartSettings" [ngTemplateOutletContext]="{$implicit:key}"></ng-container>
+            </div>
+          }
+        </li>
+      }
+      <li class="canvas-item fixed">
+        <div class="canvas-item-row">
+          <span class="grip" aria-hidden="true"></span>
+          <span class="item-text"><strong>Sources</strong><small>Added automatically, always last</small></span>
+        </div>
+      </li>
+    </ul>
+    @if(addable.length){
+      <select aria-label="Add a report element" [disabled]="busy" (change)="addCanvasItem.emit($any($event.target).value);$any($event.target).value=''">
+        <option value="">Add a table or chart…</option>
+        @for(a of addable;track a.key){<option [value]="a.key">{{a.name}}</option>}
+      </select>
+    }
+    <p class="sr" role="status" aria-live="polite">{{canvasNote}}</p>
+  </section>
+}

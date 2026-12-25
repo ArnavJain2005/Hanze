@@ -1149,8 +1149,302 @@ textarea {
   color: var(--ink);
 }
 
-/* 8. Step 2: Builder, Charts & Footer
+/* 8. Step 2: Compact Settings, Path Choices, Builder & Sticky Action Bar
    -------------------------------------------------------------------------- */
+.settings-card {
+  padding: var(--sp-4) var(--sp-5);
+}
+
+.settings-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.settings-file small {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.settings-file strong {
+  display: block;
+  font-size: var(--text-md);
+}
+
+.settings-cash {
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.settings-cash-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-2);
+}
+
+.settings-cash-head small {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.settings-disclosures {
+  margin-top: var(--sp-3);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--sp-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.settings-sub {
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.settings-sub summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.settings-sub summary span {
+  font-weight: 400;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  margin-left: var(--sp-2);
+}
+
+.settings-body {
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.actor-grid {
+  display: grid;
+  gap: 2px var(--sp-4);
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  margin-bottom: var(--sp-2);
+}
+
+.setup-choices {
+  display: grid;
+  gap: var(--sp-4);
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: var(--sp-4);
+}
+
+@media (min-width: 720px) {
+  .setup-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--sp-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-xs);
+}
+
+.choice-card.is-recommended {
+  border-color: var(--green-700);
+  background: linear-gradient(180deg, #f9fbf8 0%, #ffffff 60%);
+}
+
+.choice-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+.choice-head h2 {
+  margin: 0;
+}
+
+.choice-card .hint {
+  flex: 1;
+  margin-bottom: var(--sp-4);
+}
+
+.saved-design-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+.design-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-3);
+}
+
+.design-head h2 {
+  margin-bottom: 2px;
+}
+
+.confirm-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-4);
+  background: var(--amber-100);
+  border: 1px solid var(--amber-border);
+  border-left: 4px solid var(--amber-500);
+  border-radius: var(--r-md);
+}
+
+.confirm-text strong {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.confirm-text span {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+.goal-row {
+  max-width: 420px;
+  margin-bottom: var(--sp-2);
+}
+
+.goal-row label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.editor-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  margin: var(--sp-2) 0 var(--sp-3);
+}
+
+.editor-bar .view-toggle {
+  margin: 0;
+}
+
+.editor-history {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.inline-warn {
+  color: var(--amber-700);
+  font-weight: 600;
+}
+
+.inline-error {
+  color: var(--danger-700);
+  font-weight: 600;
+}
+
+.sticky-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  padding: var(--sp-3) var(--sp-4);
+  margin-top: var(--sp-4);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  box-shadow: 0 -4px 16px rgba(22, 51, 43, 0.08);
+}
+
+.sticky-bar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.sticky-reason {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--amber-700);
+}
+
+.canvas-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+.canvas-item-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+}
+
+.canvas-item-settings {
+  margin-top: var(--sp-2);
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.canvas-item-settings .chart-settings {
+  margin: 0;
+}
+
+.item-kind-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+  margin-top: 2px;
+}
+
+.item-kind-pill.is-chart {
+  background: #ebe0f6;
+  color: #4f2278;
+}
+
 .builder {
   margin-top: var(--sp-5);
   padding-top: var(--sp-4);
@@ -1243,8 +1537,8 @@ textarea {
 
 .canvas-item {
   display: flex;
-  align-items: center;
-  gap: var(--sp-3);
+  flex-direction: column;
+  align-items: stretch;
   padding: var(--sp-2) var(--sp-3);
   margin: 6px 0;
   background: var(--surface);

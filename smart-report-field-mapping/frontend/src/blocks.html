@@ -9,9 +9,12 @@
 @if(overPalette){<p class="bin-note">Drop here to remove</p>}
 </section>
 <section class="block-stage" aria-label="Your report blocks">
-<div class="block-tools"><button type="button" class="btn-sm" (click)="undo.emit()" [disabled]="!canUndo || busy"><srg-icon name="undo" [size]="14"></srg-icon>Undo</button></div>
+@if(showUndo){<div class="block-tools">
+  <button type="button" class="btn-sm" (click)="undo.emit()" [disabled]="!canUndo || busy"><srg-icon name="undo" [size]="14"></srg-icon>Undo</button>
+  <button type="button" class="btn-sm" (click)="redo.emit()" [disabled]="!canRedo || busy"><srg-icon name="redo" [size]="14"></srg-icon>Redo</button>
+</div>}
 <div class="block hat"><button type="button" class="flag" (click)="run.emit()" [disabled]="!canRun || busy" aria-label="Run these blocks" title="Run these blocks"><srg-icon name="flag" [size]="18"></srg-icon></button><div class="block-words"><b>when the report is made</b>
-<label>title<input aria-label="Report title" maxlength="160" [value]="title" [disabled]="busy" (input)="titleChange.emit($any($event.target).value)"></label>
+@if(showHatTitle){<label>title<input aria-label="Report title" maxlength="160" [value]="title" [disabled]="busy" (input)="titleChange.emit($any($event.target).value)"></label>}
 <label>introduction<input aria-label="Short introduction (optional)" maxlength="200" placeholder="optional" [value]="intro" [disabled]="busy" (input)="introChange.emit($any($event.target).value)"></label></div></div>
 <ol class="stack">
 @for(b of stack;track b.key;let i=$index){<li data-stack-block [class.gap-before]="gap===i" [class.lifted]="lifted(i)">

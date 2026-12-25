@@ -74,6 +74,10 @@ export class BlockWorkspace implements OnDestroy {
   @Input() busy = false;
   @Input() canRun = false;
   @Input() canUndo = false;
+  @Input() canRedo = false;
+  @Input() showUndo = true;
+  @Input() showHatTitle = true;
+  @Input() collapsiblePalette = false;
   @Input() note = "";
   /** Settings shown inside a block; the context is the block's key. */
   @Input() settings?: TemplateRef<{ $implicit: string }>;
@@ -87,6 +91,7 @@ export class BlockWorkspace implements OnDestroy {
   /** Split a section into its tables, or join them again. */
   @Output() tables = new EventEmitter<string>();
   @Output() undo = new EventEmitter<void>();
+  @Output() redo = new EventEmitter<void>();
   @Output() run = new EventEmitter<void>();
 
   readonly categories: { id: BlockCategory; name: string }[] = [
