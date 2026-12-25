@@ -56,9 +56,13 @@ cd smart-report-field-mapping
 java -jar smart-report.jar
 ```
 
-Open http://127.0.0.1:8080 and choose `try-it/cash-flow-results.zip`. Open **Pickup service**, then choose **Make my report now**. Drag the blocks beside the report to rearrange it, then choose **Update preview**.
+Open http://127.0.0.1:8080 and either:
+- click **Cash flow results** under **Try an example** (or drop/choose `try-it/cash-flow-results.zip`), open **Pickup service**, and choose **Make my report now**; or
+- click **Energy business case** or **HVAC model** under **Try an example** to try the native models without hunting for files on disk.
 
-For TVE's own examples, choose `try-it/ecosphere-examples.zip`. It holds 12 single models, three evaluations over several periods and a ten-year case. All of it is mock data. **Growth evaluation** shows all five charts.
+On **Your report**, drag blocks beside the preview to rearrange them, open **Add block** to add sections, charts, or notes, adjust participants, interest rate, or number style in **Report settings**, use **Undo** / **Redo** (`Ctrl+Z` / `Ctrl+Y`), and click **Update preview** followed by **Save the PDF** (saved using the report title). On phones and small tablets, switch between **Preview** (shown first) and **Edit**.
+
+For TVE's own examples, drop or choose `try-it/ecosphere-examples.zip`. It holds 12 single models, three evaluations over several periods and a ten-year case (all mock data), grouped by kind with a **Filter results** box. **Growth evaluation** shows all five charts.
 
 See the [app README](smart-report-field-mapping/README.md) for building and testing, and the [run guide](smart-report-field-mapping/RUN-GUIDE.md) for step-by-step help.
 
