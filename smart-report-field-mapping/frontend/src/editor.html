@@ -67,8 +67,8 @@
         <div class="row">
           <strong>{{itemNameFn(key)}}</strong>
           <div class="arrows">
-            <button type="button" (click)="moveSection.emit({index:i,delta:-1})" [disabled]="!canMoveSectionFn(i,-1)" [attr.aria-label]="'Move '+itemNameFn(key)+' up'"><srg-icon name="up" [size]="15"></srg-icon></button>
-            <button type="button" (click)="moveSection.emit({index:i,delta:1})" [disabled]="!canMoveSectionFn(i,1)" [attr.aria-label]="'Move '+itemNameFn(key)+' down'"><srg-icon name="down" [size]="15"></srg-icon></button>
+            <button type="button" (click)="stepSetupSection(i,-1,$event)" [disabled]="!canMoveSectionFn(i,-1)" [attr.aria-label]="'Move '+itemNameFn(key)+' up'"><srg-icon name="up" [size]="15"></srg-icon></button>
+            <button type="button" (click)="stepSetupSection(i,1,$event)" [disabled]="!canMoveSectionFn(i,1)" [attr.aria-label]="'Move '+itemNameFn(key)+' down'"><srg-icon name="down" [size]="15"></srg-icon></button>
             @if(tableActionFn(key);as action){
               <button type="button" (click)="toggleTables.emit(key)" [attr.aria-label]="(action==='split'?'Split into tables: ':'Join tables: ')+itemNameFn(key)">{{action==='split'?'Split':'Join'}}</button>
             }
@@ -133,8 +133,8 @@
               @if(hasSettings(key)){
                 <button type="button" (click)="toggleListSettings(key)" [disabled]="busy" [attr.aria-expanded]="openListChart.has(key)" [attr.aria-label]="'Settings for '+itemNameFn(key)"><srg-icon name="settings" [size]="15"></srg-icon></button>
               }
-              <button type="button" (click)="moveCanvasItem.emit({from:i,to:i-1})" [disabled]="i===0 || busy" [attr.aria-label]="'Move '+itemNameFn(key)+' earlier'"><srg-icon name="up" [size]="15"></srg-icon></button>
-              <button type="button" (click)="moveCanvasItem.emit({from:i,to:i+1})" [disabled]="i===order.length-1 || busy" [attr.aria-label]="'Move '+itemNameFn(key)+' later'"><srg-icon name="down" [size]="15"></srg-icon></button>
+              <button type="button" (click)="stepCanvasItem(i,i-1,$event)" [disabled]="i===0 || busy" [attr.aria-label]="'Move '+itemNameFn(key)+' earlier'"><srg-icon name="up" [size]="15"></srg-icon></button>
+              <button type="button" (click)="stepCanvasItem(i,i+1,$event)" [disabled]="i===order.length-1 || busy" [attr.aria-label]="'Move '+itemNameFn(key)+' later'"><srg-icon name="down" [size]="15"></srg-icon></button>
               <button type="button" (click)="removeCanvasItem.emit(key)" [disabled]="(isSection(key) && sectionCount<=1) || busy" [attr.aria-label]="'Remove '+itemNameFn(key)"><srg-icon name="close" [size]="15"></srg-icon></button>
             </span>
           </div>

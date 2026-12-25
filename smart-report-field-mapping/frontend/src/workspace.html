@@ -71,6 +71,14 @@
       <span class="spinner" aria-hidden="true"></span>
       <span>{{busy}}</span>
     </div>
+  }@else if(removedNotice){
+    <div class="undo-toast" role="status" aria-live="polite">
+      <span>{{removedNotice}}</span>
+      <div class="undo-toast-actions">
+        <button type="button" class="btn-secondary btn-sm" (click)="undoBlock()"><srg-icon name="undo" [size]="14"></srg-icon>Undo removal</button>
+        <button type="button" class="btn-quiet btn-sm" (click)="dismissRemovedNotice()" aria-label="Dismiss removal notice"><srg-icon name="close" [size]="14"></srg-icon></button>
+      </div>
+    </div>
   }@else if(statusMessage){
     <div class="status-banner is-ok" role="status" aria-live="polite">
       <srg-icon name="check" [size]="16"></srg-icon>

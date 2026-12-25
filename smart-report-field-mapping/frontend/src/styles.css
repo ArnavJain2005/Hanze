@@ -446,6 +446,29 @@ main.page.page-studio {
   color: var(--ok-700);
 }
 
+.undo-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-md);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--green-800);
+  color: var(--ink);
+  box-shadow: var(--sh-sm);
+}
+
+.undo-toast-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
 .error-card {
   display: flex;
   gap: var(--sp-3);
@@ -1738,8 +1761,23 @@ srg-blocks {
   color: inherit;
 }
 
+.stack li {
+  animation: srg-snap-in var(--dur-fast) var(--ease);
+}
+
 .stack li::after {
   content: none;
+}
+
+@keyframes srg-snap-in {
+  from {
+    opacity: 0.72;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .dot.table,
@@ -1973,26 +2011,28 @@ srg-blocks {
 .gap-before::before {
   content: "";
   display: block;
-  height: 36px;
-  margin-bottom: 3px;
+  height: 38px;
+  margin-bottom: 4px;
   border-radius: var(--r-sm);
-  background: #c7d5c9;
-  border: 2px dashed var(--green-700);
+  background: rgba(32, 86, 64, 0.14);
+  border: 2px dashed var(--green-800);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45);
 }
 
 .block.cap.gap-before {
-  margin-top: 39px;
+  margin-top: 42px;
 }
 
 .block-stage .block.cap.gap-before::before {
   left: 0;
-  top: -39px;
+  top: -42px;
   width: 100%;
-  height: 36px;
+  height: 38px;
   margin: 0;
   border-radius: var(--r-sm);
-  background: #c7d5c9;
-  border: 2px dashed var(--green-700);
+  background: rgba(32, 86, 64, 0.14);
+  border: 2px dashed var(--green-800);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45);
 }
 
 .stack .empty {
@@ -2470,6 +2510,16 @@ main.page.page-studio {
   .stepper li:not(:last-child)::after {
     width: 6px;
     margin-left: 2px;
+  }
+
+  .block.hat label {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .studio-title-field {
+    max-width: none;
+    flex-basis: 100%;
   }
 }
 

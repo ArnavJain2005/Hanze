@@ -106,6 +106,9 @@ export class BlockWorkspace implements OnDestroy {
   gap = -1;
   overPalette = false;
   private suppressClick = false;
+  private scrollHost: HTMLElement | null = null;
+  private startScrollY = 0;
+  private startHostScrollTop = 0;
 
   ngOnDestroy() {
     this.stopListening();
@@ -196,21 +199,33 @@ export class BlockWorkspace implements OnDestroy {
     if (!d.active) {
       if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < 5) return;
       d.active = true;
+      this.scrollHost = this.host.nativeElement.closest<HTMLElement>(".studio-pane-edit");
+      this.startScrollY = window.scrollY;
+      this.startHostScrollTop = this.scrollHost?.scrollTop ?? 0;
       d.middles = Array.from(
         this.host.nativeElement.querySelectorAll<HTMLElement>("[data-stack-block]"),
       ).map((el) => {
         const r = el.getBoundingClientRect();
-        return r.top + r.height / 2 + window.scrollY;
+        return r.top + r.height / 2;
       });
     }
-    if (e.clientY < 50) window.scrollBy(0, -14);
-    else if (e.clientY > window.innerHeight - 50) window.scrollBy(0, 14);
+    const edge = 56;
+    if (this.scrollHost) {
+      const hr = this.scrollHost.getBoundingClientRect();
+      if (e.clientY < hr.top + edge) this.scrollHost.scrollTop -= 14;
+      else if (e.clientY > hr.bottom - edge) this.scrollHost.scrollTop += 14;
+    }
+    if (e.clientY < edge) window.scrollBy(0, -14);
+    else if (e.clientY > window.innerHeight - edge) window.scrollBy(0, 14);
     this.overPalette =
       d.from >= 0 &&
       (BlockWorkspace.inside(this.find(".block-palette"), e.clientX, e.clientY) ||
         BlockWorkspace.inside(this.find(".drop-trash"), e.clientX, e.clientY));
+    const scrollDelta =
+      (window.scrollY - this.startScrollY) +
+      ((this.scrollHost?.scrollTop ?? 0) - this.startHostScrollTop);
     this.gap = BlockWorkspace.inside(this.find(".block-stage"), e.clientX, e.clientY)
-      ? nearestGap(d.middles, e.clientY + window.scrollY)
+      ? nearestGap(d.middles, e.clientY + scrollDelta)
       : -1;
     this.cd.detectChanges();
     const ghost = this.find(".block-ghost");
@@ -238,6 +253,7 @@ export class BlockWorkspace implements OnDestroy {
   private endDrag() {
     this.stopListening();
     this.drag = undefined;
+    this.scrollHost = null;
     this.gap = -1;
     this.overPalette = false;
     this.cd.markForCheck();

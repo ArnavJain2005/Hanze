@@ -462,6 +462,9 @@ class Workspace implements OnInit, OnDestroy {
 
   busy = "";
   statusMessage = "";
+  removedNotice = "";
+  private removedTimer?: ReturnType<typeof setTimeout>;
+  private chartEditKey = "";
   error?: FriendlyError;
   lastRetry?: () => Promise<void>;
   hasEdits = false;
@@ -473,12 +476,46 @@ class Workspace implements OnInit, OnDestroy {
     e.returnValue = "";
   };
 
+  private readonly onKeyDown = (e: KeyboardEvent) => {
+    if (!this.editing || this.busy || (this.step !== 2 && this.step !== 3)) return;
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
+    const key = e.key.toLowerCase();
+    if (key === "z" && !e.shiftKey) {
+      if (!this.canUndo) return;
+      e.preventDefault();
+      this.undoBlock();
+      this.cd.detectChanges();
+    } else if (key === "y" || (key === "z" && e.shiftKey)) {
+      if (!this.canRedo) return;
+      e.preventDefault();
+      this.redoBlock();
+      this.cd.detectChanges();
+    }
+  };
+
   ngOnInit() {
     window.addEventListener("beforeunload", this.onBeforeUnload);
+    window.addEventListener("keydown", this.onKeyDown);
   }
   ngOnDestroy() {
     window.removeEventListener("beforeunload", this.onBeforeUnload);
+    window.removeEventListener("keydown", this.onKeyDown);
+    clearTimeout(this.removedTimer);
     this.releaseSnapshot();
+  }
+  private showRemovedNotice(label: string) {
+    clearTimeout(this.removedTimer);
+    this.removedNotice = label + " removed.";
+    this.removedTimer = setTimeout(() => {
+      this.removedNotice = "";
+      this.cd.markForCheck();
+    }, 10000);
+  }
+  dismissRemovedNotice() {
+    clearTimeout(this.removedTimer);
+    this.removedNotice = "";
   }
   get hasUnsavedWork(): boolean {
     if (!this.model) return false;
@@ -827,9 +864,11 @@ class Workspace implements OnInit, OnDestroy {
     this.refreshCatalog();
   }
   removeSection(key: string) {
+    const name = this.itemName(key);
     this.remember();
     this.order = this.order.filter((k) => k !== key);
     this.texts = this.texts.filter((t) => TEXT + t.id !== key);
+    this.showRemovedNotice(name);
     this.markStale();
     this.refreshCatalog();
   }
@@ -933,6 +972,11 @@ class Workspace implements OnInit, OnDestroy {
   setChartText(type: string, field: "title" | "caption", value: string) {
     const c = this.chart(type);
     if (!c) return;
+    const editId = type + ":" + field;
+    if (this.chartEditKey !== editId) {
+      this.remember();
+      this.chartEditKey = editId;
+    }
     c[field] = value;
     this.markStale();
   }
@@ -1227,6 +1271,8 @@ class Workspace implements OnInit, OnDestroy {
     this.refreshCatalog();
   }
   private remember() {
+    this.chartEditKey = "";
+    this.dismissRemovedNotice();
     this.historyState = pushHistory(this.historyState, this.captureSnapshot());
   }
   get canUndo() {
@@ -1236,12 +1282,16 @@ class Workspace implements OnInit, OnDestroy {
     return hasRedo(this.historyState);
   }
   undoBlock() {
+    this.chartEditKey = "";
+    this.dismissRemovedNotice();
     const res = undoHistory(this.historyState, this.captureSnapshot());
     if (!res.snapshot) return;
     this.historyState = res.state;
     this.applySnapshot(res.snapshot, "Last change undone.");
   }
   redoBlock() {
+    this.chartEditKey = "";
+    this.dismissRemovedNotice();
     const res = redoHistory(this.historyState, this.captureSnapshot());
     if (!res.snapshot) return;
     this.historyState = res.state;
@@ -1294,11 +1344,13 @@ class Workspace implements OnInit, OnDestroy {
   removeBlocks({ from, count }: { from: number; count: number }) {
     const gone = this.order.slice(from, from + count);
     if (!gone.length) return;
+    const label = gone.map((k) => this.itemName(k)).join(", ");
     this.remember();
-    this.canvasNote = gone.map((k) => this.itemName(k)).join(", ") + " removed.";
+    this.canvasNote = label + " removed.";
     this.order = this.order.filter((k) => !gone.includes(k));
     this.charts = this.charts.filter((c) => !gone.includes(VISUAL + c.type));
     this.texts = this.texts.filter((t) => !gone.includes(TEXT + t.id));
+    this.showRemovedNotice(label);
     this.markStale();
     this.refreshCatalog();
   }
@@ -1359,6 +1411,7 @@ class Workspace implements OnInit, OnDestroy {
       this.refreshCatalog();
     }
     this.canvasNote = name + " removed.";
+    this.showRemovedNotice(name);
     this.markStale();
   }
   get addable(): { key: string; name: string }[] {

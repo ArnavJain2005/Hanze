@@ -93,6 +93,22 @@ export class ReportEditor {
   toggleListSettings(key: string) {
     if (!this.openListChart.delete(key)) this.openListChart.add(key);
   }
+  stepSetupSection(index: number, delta: number, event: Event) {
+    const button = event.currentTarget as HTMLButtonElement;
+    this.moveSection.emit({ index, delta });
+    setTimeout(() => {
+      const twin = button.parentElement?.querySelector<HTMLButtonElement>("button:enabled");
+      (button.disabled ? twin : button)?.focus();
+    });
+  }
+  stepCanvasItem(from: number, to: number, event: Event) {
+    const button = event.currentTarget as HTMLButtonElement;
+    this.moveCanvasItem.emit({ from, to });
+    setTimeout(() => {
+      const twin = button.parentElement?.querySelector<HTMLButtonElement>("button:enabled");
+      (button.disabled ? twin : button)?.focus();
+    });
+  }
   dragStart(index: number, event: DragEvent) {
     this.dragFrom = index;
     event.dataTransfer?.setData("text/plain", String(index));
