@@ -1,55 +1,155 @@
-# Smart Report Generator: Arnav's working version
+<div align="center">
 
-Hanze VIP2 internship project with The Value Engineers (TVE). The app takes a file of results that are already calculated and turns it into a readable report, as a web page and a matching PDF. It never calculates business results itself.
+# Smart Report Generator
 
-This version builds on the team's [Smart-Report-Studio](https://github.com/inver-byte/Smart-Report-Studio). The team's code and commit history are kept, so changes can be merged in either direction.
+**Turn pre-calculated Ecosphere and business-case results into traceable web reports and matching PDFs.**
 
-![Running cash balance chart with both payback dates marked](smart-report-field-mapping/docs/images/running-cash-balance.png)
+*Hanze VIP2 internship project for The Value Engineers (TVE) — Arnav's working version*
 
-*Example from the invented sample data in this repository.*
+[![Java 21](https://img.shields.io/badge/Java-21-193e34?style=flat-square)](https://adoptium.net/)
+[![Spring Boot 3.5](https://img.shields.io/badge/Spring%20Boot-3.5.8-205640?style=flat-square)](https://spring.io/projects/spring-boot)
+[![Angular 20](https://img.shields.io/badge/Angular-20.3%20Zoneless-193e34?style=flat-square)](https://angular.dev/)
+[![WCAG 2.2 AA](https://img.shields.io/badge/Accessibility-WCAG%202.2%20AA-205640?style=flat-square)](#ui--ux-walkthrough)
+[![Offline First](https://img.shields.io/badge/Runtime-100%25%20Offline-2c5e4f?style=flat-square)](#core-principles)
+[![Tests](https://img.shields.io/badge/Tests-147%20Java%20%7C%2032%20Frontend%20%7C%205%20E2E-1f6f4a?style=flat-square)](#verification--test-results)
 
-## Progress
+[Overview](#overview) · [UI & UX Walkthrough](#ui--ux-walkthrough) · [Cash Flow Charts](#cash-flow-charts) · [Pie Charts](#pie-charts) · [Quick Start](#quick-start) · [Updates & Progress](#updates) · [Verification](#verification--test-results) · [Documentation](#documentation)
 
-| Work | State |
+</div>
+
+---
+
+<p align="center">
+  <img src="smart-report-field-mapping/docs/images/ui-step3-workspace.png" alt="Smart Report Generator split-screen desktop workspace with Scratch-style blocks and live cash flow report preview" width="100%" />
+  <br />
+  <em>Step 3 desktop Report Studio: Scratch-style report blocks on the left, live sandboxed report preview with charts on the right, and a sticky toolbar on top.</em>
+</p>
+
+## Overview
+
+The **Smart Report Generator** takes a JSON model file or a ZIP archive of Ecosphere results whose numbers are already calculated and turns them into a clean, readable HTML report and a matching PDF. Users can generate a complete report in one click or arrange tables, charts, and notes visually using **Scratch-style snap-together blocks** or a keyboard-first **List** view—then save and reuse layouts as `.srg` design files.
+
+This repository builds directly on the team's [Smart-Report-Studio](https://github.com/inver-byte/Smart-Report-Studio). The team's code and full commit history are preserved so changes can be merged cleanly in either direction.
+
+### Core Principles
+
+| Principle | Guarantee |
 |---|---|
-| Charts and e3value diagrams made from the report's own tables | In this repository |
-| Choosing and configuring charts, and arranging them on a report canvas | In this repository |
-| Building a report from snap-together blocks | In this repository |
-| Moving, splitting and joining single tables | In this repository |
-| Reading Ecosphere's new result files, and picking one from a ZIP | In this repository |
-| Five cash flow charts with matching tables | In this repository |
-| Choosing the participant and interest rate for the cash flow view | In this repository |
-| Finished UI/UX: design tokens, interactive stepper, drag-and-drop & bundled examples, ZIP filtering, mapper guidance, safe "Make my report now", split desktop / tabbed phone report workspace, cross-view Undo/Redo and keyboard shortcuts | In this repository |
-| Pie charts, offered only when the parts add up to a total in the file | In this repository |
-| What-if section: change one input and see the effect | Reported working on 19 December, code still to be added here |
+| **No invented figures** | The app never calculates business results, estimates, or totals. Every printed number comes directly from the uploaded file; missing values display a clear reason, never `0`. |
+| **End-to-end traceability** | Clicking any figure in the HTML preview reveals its exact source path. Matching `S` references and a Sources appendix carry that audit trail into the PDF. |
+| **Strict participant privacy** | Unselected participants appear nowhere in tables, charts, HTML, or PDFs. Only the `Blocks`/`List` view preference is stored locally—never uploaded data, filenames, participant names, or titles. |
+| **HTML & PDF parity** | Preview and PDF are generated together from the same snapshot. **Save the PDF** remains disabled while edits are pending so the download always matches what is on screen. |
+| **Offline & sandboxed** | Runs locally on `127.0.0.1` with zero external requests, CDNs, or web fonts. The live report renders inside a `sandbox=""` iframe with a strict Content-Security-Policy. |
 
-## Updates
+---
 
-Newest first. Each major update to this repository gets a line here.
+## UI & UX Walkthrough
 
-| Date | Update |
-|---|---|
-| 27 December 2026 | Added pie charts for parts of a whole, such as a cost breakdown. The app lists one only when the file has a total, the parts add up to it and none is negative. |
-| 25 December 2026 | Finished the UI/UX across all three steps: sectioned CSS design system with inline SVG icons, interactive step bar, plain-English error cards with technical details, file drag-and-drop and three bundled examples, grouped/filterable ZIP picker, side-by-side field mapper with missing-field focus links, safe "Make my report now" with confirmation and Undo/Redo, split desktop & tabbed phone report workspace with in-place settings, cross-view Undo/Redo (`Ctrl+Z`/`Ctrl+Y`), and title-based PDF filenames. |
-| 24 December 2026 | Added TVE's own example files as `try-it/ecosphere-examples.zip`. The app made a web report and a PDF from all 16 results in it. |
-| 24 December 2026 | Merged the report canvas, snap-together blocks and movable tables with the cash flow version. |
-| 23 December 2026 | Added the reader for Ecosphere's result files, five cash flow charts, and the choice of participant and interest rate. |
+The interface follows a calm, three-step financial document workflow—**Your file → Report setup → Your report**—built on a sectioned CSS design system (`#193e34` / `#205640` forest green, `#f6f6f1` warm paper surface, crisp inline SVG icons, and WCAG 2.2 AA contrast and keyboard navigation). Completed steps in the top bar act as interactive buttons so you can move back and forth without losing your choices.
 
-## Cash flow charts
+### Step 1 — File Drop, Bundled Examples & Archive Picker
 
-These changes follow the request from TVE on 23 December 2026.
+Users can drag and drop JSON files or Ecosphere ZIP archives directly onto the upload zone (with instant file-type and 2 MB checks and plain-English error cards with expandable *Technical details*), or launch immediately with three bundled mock datasets: **Energy business case**, **HVAC model**, and **Cash flow results**.
 
-1. **Running cash balance**, nominal and discounted, with the payback dates marked and the gap between the two lines.
-2. **Revenue, expenses and net cash** for each contract period.
-3. **Net present value at each interest rate**, with the break-even rate (IRR) marked.
-4. **Timeline** of which variant runs when.
-5. **Net present value compared** across the evaluations in one ZIP.
+<p align="center">
+  <img src="smart-report-field-mapping/docs/images/ui-step1-upload.png" alt="Step 1 file upload screen with drag-and-drop dropzone and three bundled examples" width="100%" />
+  <br />
+  <em>Step 1: Real drag-and-drop upload area alongside three one-click bundled examples labeled as mock data.</em>
+</p>
 
-These charts are blocks like all others: they can be moved, renamed, removed and saved in a report design.
+When a ZIP archive contains multiple evaluations (such as TVE's 16-result `ecosphere-examples.zip`), the **Choose a result** screen groups entries by type (*Several contract periods*, *One contract period*) and automatically reveals a live **Filter results** search box when there are more than eight items.
 
-Every figure can be traced to its place in the source file. A result that does not exist shows the reason, never a zero. Participants who are left out do not appear anywhere in the report. [How the cash flow reports work](smart-report-field-mapping/docs/CASH-FLOW.md) has the details.
+<p align="center">
+  <img src="smart-report-field-mapping/docs/images/ui-zip-picker.png" alt="Grouped and filterable ZIP result picker showing 16 Ecosphere example results" width="100%" />
+  <br />
+  <em>Multi-result ZIP picker: grouped by evaluation type with instant search filtering across 16 results.</em>
+</p>
 
-## Pie charts
+<details>
+<summary><strong>Guided field mapping for unfamiliar JSON files</strong> (click to preview)</summary>
+<br />
+<p>For non-standard JSON structures (such as <code>partner-ledger.json</code>), <strong>Check how the file is read</strong> places each figure's report name and unit side by side, highlights any field needing attention, explains why <strong>Use these choices</strong> is disabled, and provides a one-click link that moves keyboard focus directly to the missing input.</p>
+<p align="center">
+  <img src="smart-report-field-mapping/docs/images/ui-field-mapper.png" alt="Check how the file is read screen highlighting a missing unit on Balance after fees" width="100%" />
+</p>
+</details>
+
+---
+
+### Step 2 — Report Setup & Scratch-Style Block Builder
+
+**Set up your report** gives users a clear split between **Make my report now** (recommended, one-click full report) and **Pick the sections** (visual builder), with **Open a saved design** available as a quiet third option. Once custom edits exist, **Make my report now** moves to a secondary button with an inline confirmation dialog and full single-step **Undo / Redo** so work is never silently overwritten.
+
+- **Compact settings bar:** File switcher, Cash flow participant & interest rate selectors, and collapsible *Who is included, and number style* summary.
+- **Sticky action bar:** Keeps **Save this design** and **Make the report →** immediately reachable without scrolling.
+- **Scratch-style Blocks & List views:** Snap together blue table blocks, purple chart blocks (with per-chart title, caption, measure, and participant settings), and orange heading/paragraph notes, or switch seamlessly to the keyboard-first **List** view—both edit the same report and share one **Undo / Redo** stack. Multi-table sections can be **Split** into individual blocks and **Joined** back together.
+
+<p align="center">
+  <img src="smart-report-field-mapping/docs/images/ui-step2-blocks.png" alt="Step 2 Scratch-style block workspace with compact settings bar, sticky action bar, and coloured palette" width="100%" />
+  <br />
+  <em>Step 2: Compact cash flow settings, sticky action bar, colour-coded block palette, and snap-together report stack.</em>
+</p>
+
+---
+
+### Step 3 — Split Desktop Report Studio & In-Place Settings
+
+On desktop (`≥ 1000 px`), **Your report** opens as a dedicated split workspace designed to fit cleanly inside `1366 × 768` with independent pane scrolling:
+
+- **Sticky top toolbar:** Report title input (automatically sanitized into a Windows-safe PDF filename, falling back to `smart-report.pdf`), unified **Undo / Redo** (`Ctrl+Z` / `Ctrl+Y` outside text inputs), clear preview status pill (*Up to date*, *Changes not shown yet*, or *Updating…*), **Update preview**, and **Save the PDF**.
+- **Focused editing column:** Your report's stack appears first; already-included blocks stay out of the way behind a collapsible **+ Add block** drawer instead of cluttering the screen. Removing a block displays an inline **Undo removal** notice.
+- **In-place Report settings:** Change participants, cash flow participant, interest rate, figures, or number formatting directly on the report screen—every change marks the preview stale and updates in place without discarding your workspace.
+
+<p align="center">
+  <img src="smart-report-field-mapping/docs/images/ui-step3-settings.png" alt="Step 3 desktop workspace with in-place Report settings expanded alongside the live preview" width="100%" />
+  <br />
+  <em>In-place Report settings: adjust participants, cash flow view, interest rate, and number formatting directly beside the live preview.</em>
+</p>
+
+---
+
+### Responsive Mobile & Tablet Workspace
+
+On phones and small tablets, Step 3 switches automatically to a clean **Preview** / **Edit** segmented layout—showing **Preview** immediately after report generation while keeping **Update preview** and **Save the PDF** pinned at the bottom. Verified with zero horizontal overflow from `360 px` to `1920 px` and at `200%` browser zoom.
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="smart-report-field-mapping/docs/images/ui-mobile-preview.png" alt="Mobile Step 3 Preview tab at 390x844" width="320" />
+      <br />
+      <em><strong>Preview tab</strong> (default on mobile) with live status banner and pinned PDF export bar.</em>
+    </td>
+    <td align="center" width="50%">
+      <img src="smart-report-field-mapping/docs/images/ui-mobile-edit.png" alt="Mobile Step 3 Edit tab showing Scratch-style blocks at 390x844" width="320" />
+      <br />
+      <em><strong>Edit tab</strong> with touch-friendly Blocks/List editing, Undo/Redo, and collapsible Add block drawer.</em>
+    </td>
+  </tr>
+</table>
+</div>
+
+---
+
+## Cash Flow Charts
+
+Implemented following TVE's requirements on 23 December 2026, all five cash flow visualizations are first-class blocks that can be reordered, renamed, configured, removed, and saved inside `.srg` layouts:
+
+1. **Running cash balance** — nominal and discounted curves with both payback dates marked and the discounting gap highlighted.
+2. **Revenue, expenses and net cash** — grouped comparison across each contract period.
+3. **Net present value at each interest rate** — sensitivity curve with the break-even rate (IRR) marked.
+4. **Timeline** — visual schedule of which model variant runs in each period.
+5. **Net present value compared** — side-by-side comparison across evaluations within the same ZIP archive.
+
+<p align="center">
+  <img src="smart-report-field-mapping/docs/images/running-cash-balance.png" alt="Running cash balance chart with nominal and discounted lines and both payback dates marked" width="85%" />
+  <br />
+  <em>Running cash balance chart generated from the repository's invented cash flow sample data. See <a href="smart-report-field-mapping/docs/CASH-FLOW.md">docs/CASH-FLOW.md</a> for details.</em>
+</p>
+
+---
+
+## Pie Charts
 
 ![Pie chart of one participant's expenses, with the amounts and the total from the file](smart-report-field-mapping/docs/images/expenses-pie.png)
 
@@ -62,29 +162,115 @@ A pie chart shows how one total is made up. If the data cannot support one, it i
 
 To add one, open **Pick the sections** or **Add block** and choose **draw pie chart**. Use its settings button to pick another total. [The exact rules](smart-report-field-mapping/docs/VISUALIZATIONS.md#when-a-pie-chart-is-offered) are in the docs.
 
-## Try it
+---
 
-You need Java 21.
+## Quick Start
+
+### Run the Packaged App (Java 21 Only)
 
 ```sh
 cd smart-report-field-mapping
 java -jar smart-report.jar
 ```
 
-Open http://127.0.0.1:8080 and either:
-- click **Cash flow results** under **Try an example** (or drop/choose `try-it/cash-flow-results.zip`), open **Pickup service**, and choose **Make my report now**; or
-- click **Energy business case** or **HVAC model** under **Try an example** to try the native models without hunting for files on disk.
+Open **http://127.0.0.1:8080** in your browser and try one of the built-in paths:
 
-On **Your report**, drag blocks beside the preview to rearrange them, open **Add block** to add sections, charts, or notes, adjust participants, interest rate, or number style in **Report settings**, use **Undo** / **Redo** (`Ctrl+Z` / `Ctrl+Y`), and click **Update preview** followed by **Save the PDF** (saved using the report title). On phones and small tablets, switch between **Preview** (shown first) and **Edit**.
+1. **Cash flow evaluation:** Click **Cash flow results** under **Try an example** (or drop `try-it/cash-flow-results.zip`), open **Pickup service**, and click **Make my report now**.
+2. **TVE's 16-result archive:** Drop or choose `try-it/ecosphere-examples.zip` (12 single models, 3 multi-period evaluations, and 1 ten-year mock case). Use **Filter results** and open **Growth evaluation** to see all five cash flow charts.
+3. **Native business cases:** Click **Energy business case** (`vpp.json`) or **HVAC model** (`hvac.json`) under **Try an example**.
+4. **Unfamiliar JSON mapping:** Drop `try-it/partner-ledger.json`, open **How we read this file → Change how this file is read**, fill in the highlighted unit, and generate a report.
 
-For TVE's own examples, drop or choose `try-it/ecosphere-examples.zip`. It holds 12 single models, three evaluations over several periods and a ten-year case (all mock data), grouped by kind with a **Filter results** box. **Growth evaluation** shows all five charts.
+### Build & Test from Source
 
-See the [app README](smart-report-field-mapping/README.md) for building and testing, and the [run guide](smart-report-field-mapping/RUN-GUIDE.md) for step-by-step help.
+Requires **JDK 21**, **Maven 3.9.9**, and **Node 22.12+ / 24**.
 
-## Tests on this version
+```sh
+# 1. Build Angular frontend bundle & run frontend unit tests
+cd smart-report-field-mapping/frontend
+npm ci
+npm run build
+npm test
 
-| Check | Result on 27 December 2026 |
+# 2. Compile Spring Boot backend, run Java tests & package JAR
+cd ../backend
+mvn clean package
+java -jar target/smart-report-1.0.0.jar
+```
+
+With the server running on `http://127.0.0.1:8080`, run the Playwright end-to-end suites from a second terminal:
+
+```sh
+cd smart-report-field-mapping/frontend
+npx playwright install chromium
+npm run e2e
+```
+
+---
+
+## Progress
+
+| Feature / Milestone | Status |
 |---|---|
-| Java tests | 147 passed |
-| Frontend tests | 32 passed |
-| Browser checks | All five passed: general flow with blocks, single tables, cash flow, the UI/UX finish suite, and pie charts |
+| Charts and e3value diagrams rendered directly from the report's own tables | Included |
+| Configurable charts and interactive report element canvas | Included |
+| Scratch-style snap-together block workspace with custom heading/paragraph notes | Included |
+| Splitting, moving, and joining individual tables within multi-table sections | Included |
+| Ecosphere result file reader & grouped/filterable multi-result ZIP picker | Included |
+| Five cash flow charts with matching auditable tables | Included |
+| Cash flow participant & interest rate selection (Step 2 & in-place on Step 3) | Included |
+| Complete UI/UX polish: CSS design tokens, inline SVG icons, interactive stepper, drag-and-drop & bundled examples, mapper guidance, safe *Make my report now*, split desktop & tabbed mobile workspace, cross-view Undo/Redo (`Ctrl+Z`/`Ctrl+Y`), title-based PDF filenames, WCAG 2.2 AA accessibility | Included |
+| Pie charts, offered only when the parts add up to a total in the file | In this repository |
+| What-if section: adjust an input and inspect the effect | Reported working on 19 December; awaiting client decision before integration here |
+
+## Updates
+
+Newest first. Each major update to this repository is logged here.
+
+| Date | Update |
+|---|---|
+| **27 December 2026** | Added pie charts for parts of a whole, such as a cost breakdown. The app lists one only when the file has a total, the parts add up to it and none is negative. |
+| **25 December 2026** | Completed the full UI/UX finish across all three steps: sectioned CSS design system and inline SVG icon set, interactive stepper, plain-English error cards with expandable technical details, real file drag-and-drop and three bundled examples, grouped/filterable ZIP picker, side-by-side field mapper with missing-field focus links, safe *Make my report now* with inline confirmation and single-step Undo/Redo, split desktop & Preview-first mobile report workspace with in-place settings, unified cross-view Undo/Redo (`Ctrl+Z`/`Ctrl+Y`), Windows-safe title-based PDF filenames, new `browser-ui-ux.mjs` Playwright suite, and updated `smart-report.jar`. |
+| **24 December 2026** | Added TVE's example dataset as `try-it/ecosphere-examples.zip` and verified web + PDF report generation across all 16 results. |
+| **24 December 2026** | Merged the configurable report canvas, Scratch-style snap-together block workspace, and movable/splittable tables with the Ecosphere cash flow release. |
+| **23 December 2026** | Added the Ecosphere result reader, five cash flow charts, and participant + interest rate controls. |
+
+---
+
+## Verification & Test Results
+
+Recorded on **27 December 2026** against the packaged `smart-report.jar` with zero browser console errors and zero external network requests:
+
+| Test Suite | Coverage | Result |
+|---|---|---|
+| **Backend (JUnit / Spring Boot)** | Model readers, field mapping, actor privacy filtering, templates, cash flow charts, PDF generation, API contracts | **147 passed** |
+| **Frontend Unit Tests** | Layout ordering & `.srg` serialization (`layout.ts`), unified Undo/Redo history (`history.ts`), friendly error formatting (`errors.ts`), safe PDF filenames (`filename.ts`) | **32 passed** |
+| **Browser E2E (`browser.mjs`)** | Upload, HTML/PDF generation, figure-to-source tracing, `.srg` round-trip | **Passed** |
+| **Browser E2E (`tables.mjs`)** | Splitting, dragging/moving, removing, and rejoining individual tables | **Passed** |
+| **Browser E2E (`browser-cash-flow.mjs`)** | Cash flow ZIP results, participant/interest rate switching, all five charts | **Passed** |
+| **Browser E2E (`browser-ui-ux.mjs`)** | File drop, bundled examples, ZIP filtering, mapper guidance, safe *Make my report now*, cross-view Undo/Redo & shortcuts, in-place Step 3 settings, privacy & `localStorage` check, mobile Preview/Edit tabs, error handling, keyboard-only flow, responsive widths (`360–1920 px` & 200% zoom) | **Passed** |
+| **Browser E2E (`browser-pie.mjs`)** | A pie chart is offered for a file with a matching total, not for one without; picking another total; PDF | **Passed** |
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Backend** | Java 21, Spring Boot 3.5.8, FreeMarker 2.3.34, OpenHTMLtoPDF 1.1.31 |
+| **Frontend** | Angular 20.3.16 (standalone, zoneless), TypeScript 5.9.3, esbuild 0.25.12, plain CSS with design tokens & inline SVGs |
+| **Testing** | JUnit 5, Spring MockMvc, Node test runner, Playwright 1.56.1 (Chromium) |
+
+---
+
+## Documentation
+
+| Document | Purpose |
+|---|---|
+| [smart-report-field-mapping/README.md](smart-report-field-mapping/README.md) | App folder layout, build commands, and HTTP API examples |
+| [smart-report-field-mapping/RUN-GUIDE.md](smart-report-field-mapping/RUN-GUIDE.md) | Step-by-step guide for Windows, Ubuntu/WSL, blocks, list view, examples, and troubleshooting |
+| [docs/CASH-FLOW.md](smart-report-field-mapping/docs/CASH-FLOW.md) | How Ecosphere cash flow results, tables, and the five charts work |
+| [docs/VISUALIZATIONS.md](smart-report-field-mapping/docs/VISUALIZATIONS.md) | Chart rules, report canvas ordering, and `.srg` layout format |
+| [docs/FIELD-MAPPING.md](smart-report-field-mapping/docs/FIELD-MAPPING.md) | Walkthrough for mapping unfamiliar JSON files |
+| [docs/INPUT-CONTRACT.md](smart-report-field-mapping/docs/INPUT-CONTRACT.md) | Input validation limits and disclosure/privacy contract |
+| [docs/CODE-WALKTHROUGH.md](smart-report-field-mapping/docs/CODE-WALKTHROUGH.md) | Trace a single figure from uploaded JSON to printed PDF |
+| [docs/VERIFICATION.md](smart-report-field-mapping/docs/VERIFICATION.md) | Verification scope, evidence, and known limits |
