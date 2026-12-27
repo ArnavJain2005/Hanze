@@ -4,7 +4,7 @@
 
 **Turn pre-calculated Ecosphere and business-case results into traceable web reports and matching PDFs.**
 
-*Hanze VIP2 internship project for The Value Engineers (TVE) — Arnav's working version*
+*A Hanze VIP2 team internship project for **The Value Engineers (TVE)** — built by Anagha, Armaan, Arnav, Dhruv, Saketh, and Satvik*
 
 <p align="center">
   <a href="https://adoptium.net/"><img src="smart-report-field-mapping/docs/images/badges/java-21.svg" alt="Java 21" /></a>
@@ -15,7 +15,7 @@
   <a href="#verification--test-results"><img src="smart-report-field-mapping/docs/images/badges/tests-passing.svg" alt="Tests: 147 Java, 32 Frontend, 5 E2E" /></a>
 </p>
 
-[Overview](#overview) · [UI & UX Walkthrough](#ui--ux-walkthrough) · [Cash Flow Charts](#cash-flow-charts) · [Pie Charts](#pie-charts) · [Quick Start](#quick-start) · [Updates & Progress](#updates) · [Verification](#verification--test-results) · [Documentation](#documentation)
+[Overview](#overview) · [UI & UX Walkthrough](#ui--ux-walkthrough) · [Cash Flow Charts](#cash-flow-charts) · [Pie Charts](#pie-charts) · [Quick Start](#quick-start) · [Updates & Progress](#updates) · [Verification](#verification--test-results) · [Team](#team) · [Documentation](#documentation)
 
 </div>
 
@@ -31,7 +31,7 @@
 
 The **Smart Report Generator** takes a JSON model file or a ZIP archive of Ecosphere results whose numbers are already calculated and turns them into a clean, readable HTML report and a matching PDF. Users can generate a complete report in one click or arrange tables, charts, and notes visually using **Scratch-style snap-together blocks** or a keyboard-first **List** view—then save and reuse layouts as `.srg` design files.
 
-This repository builds directly on the team's [Smart-Report-Studio](https://github.com/inver-byte/Smart-Report-Studio). The team's code and full commit history are preserved so changes can be merged cleanly in either direction.
+This is a collaborative **Hanze VIP2 team project** for **The Value Engineers (TVE)**, built together with the team's shared repository [Smart-Report-Studio](https://github.com/inver-byte/Smart-Report-Studio). The team's code and full commit history are preserved so changes can be merged cleanly in either direction.
 
 ### Core Principles
 
@@ -153,16 +153,20 @@ Implemented following TVE's requirements on 23 December 2026, all five cash flow
 
 ## Pie Charts
 
-![Pie chart of one participant's expenses, with the amounts and the total from the file](smart-report-field-mapping/docs/images/expenses-pie.png)
+Pie charts break down how a single total from the uploaded file is made up. To guarantee data integrity, a pie chart is offered **only** when a total in the file has two to six non-negative parts that add up to it, and it is never added automatically. Every slice lists the exact amounts directly from the file.
 
-A pie chart shows how one total is made up. If the data cannot support one, it is not in the list of charts. It is never added automatically.
+- **Energy business case:** expenses or revenue of FlexPool VPP in each year, by item.
+- **HVAC model:** breakdown of retailers' revenue (participants with a loss are excluded from pie charts).
+- **Cash flow results:** revenue or costs per contract period, or where revenue goes in a single period.
+- **Other files:** offered only when one figure equals the sum of its parts, or when percentages total 100%.
 
-- **Energy business case:** the expenses or revenue of FlexPool VPP in each year, by item.
-- **HVAC model:** where the retailers' revenue goes. The participants with a loss have no pie chart.
-- **Cash flow results:** revenue or costs per contract period, or where the revenue goes in a single period.
-- **Other files:** only when one figure is the sum of the others, or when percentages make 100.
+To add one, open **Pick the sections** (Step 2) or **+ Add block** (Step 3) and choose **draw pie chart**, then use its settings button to switch totals. See [when a pie chart is offered](smart-report-field-mapping/docs/VISUALIZATIONS.md#when-a-pie-chart-is-offered) for the exact rules.
 
-To add one, open **Pick the sections** or **Add block** and choose **draw pie chart**. Use its settings button to pick another total. [The exact rules](smart-report-field-mapping/docs/VISUALIZATIONS.md#when-a-pie-chart-is-offered) are in the docs.
+<p align="center">
+  <img src="smart-report-field-mapping/docs/images/expenses-pie.png" alt="Pie chart of one participant's expenses, with the amounts and the total from the file" width="75%" />
+  <br />
+  <em>Expense breakdown pie chart showing exact amounts and the file's own total.</em>
+</p>
 
 ---
 
@@ -221,7 +225,7 @@ npm run e2e
 | Five cash flow charts with matching auditable tables | Included |
 | Cash flow participant & interest rate selection (Step 2 & in-place on Step 3) | Included |
 | Complete UI/UX polish: CSS design tokens, inline SVG icons, interactive stepper, drag-and-drop & bundled examples, mapper guidance, safe *Make my report now*, split desktop & tabbed mobile workspace, cross-view Undo/Redo (`Ctrl+Z`/`Ctrl+Y`), title-based PDF filenames, WCAG 2.2 AA accessibility | Included |
-| Pie charts, offered only when the parts add up to a total in the file | In this repository |
+| Pie charts, offered only when two to six non-negative parts add up to a total in the file | Included |
 | What-if section: adjust an input and inspect the effect | Reported working on 19 December; awaiting client decision before integration here |
 
 ## Updates
@@ -244,7 +248,7 @@ Recorded on **27 December 2026** against the packaged `smart-report.jar` with ze
 
 | Test Suite | Coverage | Result |
 |---|---|---|
-| **Backend (JUnit / Spring Boot)** | Model readers, field mapping, actor privacy filtering, templates, cash flow charts, PDF generation, API contracts | **147 passed** |
+| **Backend (JUnit / Spring Boot)** | Model readers, field mapping, actor privacy filtering, templates, cash flow & pie charts, PDF generation, API contracts | **147 passed** |
 | **Frontend Unit Tests** | Layout ordering & `.srg` serialization (`layout.ts`), unified Undo/Redo history (`history.ts`), friendly error formatting (`errors.ts`), safe PDF filenames (`filename.ts`) | **32 passed** |
 | **Browser E2E (`browser.mjs`)** | Upload, HTML/PDF generation, figure-to-source tracing, `.srg` round-trip | **Passed** |
 | **Browser E2E (`tables.mjs`)** | Splitting, dragging/moving, removing, and rejoining individual tables | **Passed** |
@@ -261,6 +265,21 @@ Recorded on **27 December 2026** against the packaged `smart-report.jar` with ze
 | **Backend** | Java 21, Spring Boot 3.5.8, FreeMarker 2.3.34, OpenHTMLtoPDF 1.1.31 |
 | **Frontend** | Angular 20.3.16 (standalone, zoneless), TypeScript 5.9.3, esbuild 0.25.12, plain CSS with design tokens & inline SVGs |
 | **Testing** | JUnit 5, Spring MockMvc, Node test runner, Playwright 1.56.1 (Chromium) |
+
+---
+
+## Team
+
+Built as a **Hanze VIP2 team internship project** in collaboration with **The Value Engineers (TVE)** for the ECOSPHERE ecosystem:
+
+- **Anagha**
+- **Armaan**
+- **Arnav**
+- **Dhruv**
+- **Saketh**
+- **Satvik**
+
+Shared team repository: [inver-byte/Smart-Report-Studio](https://github.com/inver-byte/Smart-Report-Studio)
 
 ---
 
