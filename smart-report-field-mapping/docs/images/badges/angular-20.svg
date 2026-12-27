@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="169" height="22" viewBox="0 0 169 22" role="img" aria-label="Angular: 20.3 Zoneless">
+  <title>Angular: 20.3 Zoneless</title>
+  <rect width="169" height="22" rx="3" fill="#193e34"/>
+  <path d="M3,0 H63 V22 H3 A3,3 0 0 1 0,19 V3 A3,3 0 0 1 3,0 Z" fill="#4a5552"/>
+  <g fill="#ffffff" text-anchor="middle" font-family='Verdana, Geneva, "DejaVu Sans", sans-serif' font-size="11">
+    <text x="31.5" y="15" font-weight="400">Angular</text>
+    <text x="116.0" y="15" font-weight="700">20.3 Zoneless</text>
+  </g>
+</svg>
