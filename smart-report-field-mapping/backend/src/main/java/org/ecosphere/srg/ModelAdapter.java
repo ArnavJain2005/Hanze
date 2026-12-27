@@ -139,6 +139,10 @@ record Table(String title, List<String> columns, List<Row> rows, String owner, S
    * a saved layout does not spell out actor IDs. Someone who has the model can still match it.
    */
   String key(String block) {
+    return digest(block, owner, part);
+  }
+
+  static String digest(String block, String owner, String part) {
     try {
       var digest =
           MessageDigest.getInstance("SHA-256")

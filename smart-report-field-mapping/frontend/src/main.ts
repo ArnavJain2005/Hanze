@@ -929,7 +929,10 @@ class Workspace implements OnInit, OnDestroy {
   chartTitle(type: string) {
     const c = this.chart(type);
     const o = this.option(type) ?? this.potential.find((p) => p.type === type);
-    return c?.title.trim() || o?.title || type;
+    if (c?.title.trim()) return c.title.trim();
+    // A pie chart names the total it splits, so its name follows the total picked in its settings.
+    const picked = o?.kind === "pie" ? c?.measures?.[0] : undefined;
+    return o?.measures.find((m) => m.key === picked)?.label || o?.title || type;
   }
   itemName(key: string) {
     if (isVisual(key)) return this.chartTitle(visualType(key));
@@ -945,6 +948,7 @@ class Workspace implements OnInit, OnDestroy {
     grouped: "Grouped bars",
     bars: "Bar chart",
     timeline: "Timeline",
+    pie: "Pie chart",
     diagram: "Diagram",
   };
   itemKind(key: string) {
@@ -1125,6 +1129,7 @@ class Workspace implements OnInit, OnDestroy {
     grouped: "draw grouped bars",
     bars: "draw bar chart",
     timeline: "draw timeline",
+    pie: "draw pie chart",
     diagram: "draw diagram",
   };
   /** Every chart the file could support, so the palette can offer one before its table is there. */

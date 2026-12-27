@@ -1,6 +1,6 @@
 <ng-template #chartSettings let-key>@if(optionFor(key); as o){@if(chart(o.type); as c){<div class="chart-settings">
-<label>Chart title<input maxlength="120" [placeholder]="o.title" [value]="c.title" (input)="setChartText(o.type,'title',$any($event.target).value)"></label>
-<label>Caption<input maxlength="240" [placeholder]="o.caption" [value]="c.caption" (input)="setChartText(o.type,'caption',$any($event.target).value)"></label>
+<label>Chart title<input maxlength="120" [placeholder]="o.kind==='pie' && o.measures.length>1 ? 'Written from the total you pick below' : o.title" [value]="c.title" (input)="setChartText(o.type,'title',$any($event.target).value)"></label>
+<label>Caption<input maxlength="240" [placeholder]="o.kind==='pie' && o.measures.length>1 ? 'Written from the total you pick below' : o.caption" [value]="c.caption" (input)="setChartText(o.type,'caption',$any($event.target).value)"></label>
 @if(o.measures.length>1){<fieldset class="choices"><legend>{{o.maxMeasures===1 ? 'Measure to show' : 'Measures to show, up to '+o.maxMeasures}}</legend>
 @for(m of o.measures;track m.key){<label class="actor">@if(o.maxMeasures===1){<input type="radio" [name]="'measure-'+o.type" [checked]="measureChecked(o,m.key)" (change)="toggleMeasure(o,m.key)">}@else{<input type="checkbox" [checked]="measureChecked(o,m.key)" (change)="toggleMeasure(o,m.key)">} {{m.label}}</label>}</fieldset>}
 @if(o.participants.length>o.minParticipants){<fieldset class="choices"><legend>Participants in this chart · at least {{o.minParticipants}}</legend>

@@ -34,7 +34,7 @@ export interface ViewChoice {
 /** One visualization the server allows for the model, selection and draft layout. */
 export interface VisualOption {
   type: string;
-  kind: "line" | "grouped" | "bars" | "timeline" | "diagram";
+  kind: "line" | "grouped" | "bars" | "timeline" | "pie" | "diagram";
   source: string;
   title: string;
   caption: string;
