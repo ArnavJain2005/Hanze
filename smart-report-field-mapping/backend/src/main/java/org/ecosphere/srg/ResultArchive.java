@@ -96,7 +96,20 @@ final class ResultArchive {
             new ReportingAdapter.Sibling(
                 shortName(other.listing().entry()),
                 other == item ? null : reporting(other.listing().entry(), inputs)));
-    return new ReportingAdapter(inputs.json(files.get(entry)), others);
+    String folder =
+        item.catalogue().substring(0, item.catalogue().length() - "index.json".length());
+    return new ReportingAdapter(
+        inputs.json(files.get(entry)), others, source -> source(folder, source, inputs));
+  }
+
+  /** The result file a contract period names, relative to its catalogue, or null without it. */
+  private JsonNode source(String folder, String path, Inputs inputs) {
+    if (!safe(path) || !files.containsKey(folder + path)) return null;
+    try {
+      return inputs.json(files.get(folder + path));
+    } catch (Problem unreadable) {
+      return null; // Only the drawing needs this file, so the report goes on without it.
+    }
   }
 
   /** The file name alone, or the whole path when another result in the ZIP has the same name. */

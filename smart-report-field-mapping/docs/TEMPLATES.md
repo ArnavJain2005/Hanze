@@ -22,6 +22,7 @@ ${modelName} · ${period}
 | `!layout 2` | First non-empty line. Turns on layout version 2: charts appear only where the layout places them. |
 | `!visual ID {json}` | Version 2 only. Declares a chart or diagram and its settings: `type`, optional `title`, `caption`, `measures` and `participants`. See [Visualizations](VISUALIZATIONS.md). |
 | `{{> visual ID}}` | Version 2 only. On its own line, places that chart. Place each declared chart exactly once. |
+| `!diagram {json}` | Version 2 only, at most once, and only with a `diagram` visual. Holds an e3value diagram that was changed in e3value mode. See [Visualizations](VISUALIZATIONS.md#e3value-diagram-and-e3value-mode). |
 | `{{> table name KEY}}` | Version 2 only. On its own line, places one table of a section. Use either this or `{{> name}}` for a section, not both. Get the keys by splitting a section on screen and saving the design, or from `/api/visuals`. |
 
 | Supported block | Profile | Contents |
@@ -42,5 +43,5 @@ A source appendix is added automatically when the report contains numeric cells.
 
 Spring parses the small authoring language, checks the available fields, and compiles it to a FreeMarker program. Literal text is passed as escaped string data. Only the compiler can emit an include. The bundled FreeMarker table, actor and appendix templates receive maps, lists, booleans and strings projected from the selected actors. Class resolution, the API built-in and automatic template-error logging are disabled. Uploaded HTML, raw FreeMarker/Jinja, arbitrary expressions, scripts, external images, custom CSS and ZIP packages are outside the grammar. A missing block, unknown field or bad directive fails generation; error messages for line-level mistakes identify the line.
 
-Defaults are 16 KiB per template, 120 lines, 480 characters per line and 3,000 table cells plus table overhead per output. These bounds keep template work finite. More than five year columns are split into panels. Native profiles store percentages as fractions. Mapped percentages use the convention confirmed in the field mapper. Other quantities retain their stored scale up to two decimal places, rounded half up. The locale option changes thousands and decimal separators.
+Defaults are 64 KiB per template, 120 lines, 480 characters per line (40,000 for an edited diagram) and 3,000 table cells plus table overhead per output. These bounds keep template work finite. More than five year columns are split into panels. Native profiles store percentages as fractions. Mapped percentages use the convention confirmed in the field mapper. Other quantities retain their stored scale up to two decimal places, rounded half up. The locale option changes thousands and decimal separators.
 

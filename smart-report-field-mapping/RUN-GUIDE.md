@@ -60,13 +60,24 @@ To choose for yourself, use the blocks described in the next section, or the lis
    - type a **Chart title** or **Caption** (leave them empty to keep the suggested text);
    - pick the **Measure to show** or **Measures to show**, when the chart offers more than one;
    - untick some **Participants in this chart**, when the chart compares participants. A chart never shows anyone who is not in the report.
-   The e3value **diagram** is listed but never ticked for you. Tick it if you want the model picture.
+   The e3value **diagram** is listed but never ticked for you. Tick it if you want the model picture, and use **Edit in e3value mode** to change it.
 3. Click **Make the report →**.
 4. On **Your report**, in the **List** view, **Report elements** lists the table sections and charts in report order. Drag an element to a new place, or use its **↑** and **↓** buttons (these also work with the keyboard and on touch screens). **×** removes an element. **Add a table or chart…** puts it back. **Sources** always stays last.
 5. After any change, click **Update preview**. **Save the PDF** stays disabled until the preview is up to date, so the PDF always matches what you see.
 6. Choose **Change the design**, then **Save this design**, to keep the order and chart settings in a .srg file. When you open it again, **Change the design on screen** restores the charts and their places.
 
 Charts are pictures made by the server from figures that are already in the report's tables. Under each chart, **Plotted figures: S…** lists the Sources entries of the plotted values. Older .srg files still work. They get the suggested charts automatically in a **Visualizations** section before Sources. [Visualizations](docs/VISUALIZATIONS.md) explains the chart types and the layout file format.
+
+### Changing the e3value diagram
+
+1. On **Set up your report** click **Open e3value mode**. It is also in the builder, in the diagram's settings and on **Your report**.
+2. Your file opens as an e3value diagram. Drag a box to move it, or drag its corner to resize it. Click any part to change it on the right.
+3. Add actors, market segments, value activities, customer needs and boundary elements on the left.
+4. To add an exchange, drag the round handle of a participant onto a partner, or choose the partner on the right. Then name what each side gives. Click the arrow between the two names to turn it around.
+5. **Undo**, **Redo** and **Arrange** are at the top. **Back to my file** restores the diagram from your file.
+6. Click **Use in report**. The report says that the diagram was edited. The figures stay those of your file, because the app does not calculate.
+
+**Save this design** keeps the edited diagram in the .srg file. If your file has no value exchanges, only the participants are shown and you can draw the exchanges yourself.
 
 ### Building the report with blocks
 

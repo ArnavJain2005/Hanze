@@ -166,6 +166,43 @@ final class ReportApi {
         2, ReportTemplate.MAX_VISUALS, options, ReportTemplate.MAX_TABLES, catalog.tables());
   }
 
+  /** What the e3value mode draws on screen: the shapes, and the diagram with every position. */
+  record DiagramView(
+      E3Diagram diagram,
+      List<E3Scene.Item> items,
+      E3Scene.Bounds bounds,
+      Map<String, E3Scene.Bounds> parts) {
+    static DiagramView of(E3Diagram d) {
+      var scene = E3Scene.of(d);
+      return new DiagramView(scene.placed(), scene.items(), scene.bounds(), scene.parts());
+    }
+  }
+
+  /** The value model of the file for this selection, ready to edit. */
+  @PostMapping(path = "/e3value", consumes = "multipart/form-data")
+  DiagramView diagram(
+      @RequestParam MultipartFile model,
+      @RequestParam(required = false) String actors,
+      @RequestParam(required = false) String mapping,
+      @RequestParam(required = false) String entry,
+      @RequestParam(required = false) String version)
+      throws IOException {
+    var m = inputs.loaded(bytes(model, modelLimit), mapping, entry).adapter();
+    var versions = m.project(m.selection(actorIds(actors))).graph().versions();
+    boolean first = version == null || version.isBlank();
+    var chosen = versions.stream().filter(v -> first || v.key().equals(version)).findFirst();
+    Problem.require(chosen.isPresent(), "That version of the value model is not in this file.");
+    return DiagramView.of(chosen.get().diagram());
+  }
+
+  /** Checks an edited diagram and draws it again. Nothing is stored. */
+  @PostMapping(path = "/e3value/scene", consumes = "application/json")
+  DiagramView scene(@RequestBody byte[] body) {
+    if (body.length > 2 * E3Diagram.MAX_JSON)
+      throw new Problem(413, "UPLOAD_LIMIT", "This e3value diagram is too large.");
+    return DiagramView.of(E3Diagram.parse(inputs.json(body)));
+  }
+
   @PostMapping(path = "/reports", consumes = "multipart/form-data")
   ReportStore.Ready generate(
       @RequestParam MultipartFile model,

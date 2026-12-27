@@ -2,6 +2,7 @@ package org.ecosphere.srg;
 
 import static org.ecosphere.srg.Problem.require;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -23,6 +24,9 @@ import java.util.regex.*;
  *
  * <p>Version 2 may also place single tables of a section with {@code {{> table <block> <key>}}}.
  * A section is placed whole or table by table, never both. Tables left out are not in the report.
+ *
+ * <p>One {@code !diagram {json}} line may hold an e3value diagram edited by the author. It replaces
+ * the drawing of the diagram visualization, and nothing else in the report.
  */
 record ReportTemplate(
         String program,
@@ -32,7 +36,8 @@ record ReportTemplate(
         int version,
         List<VisualSpec> visuals,
         List<String> items,
-        Map<String, List<String>> tables) {
+        Map<String, List<String>> tables,
+        E3Diagram diagram) {
 
     /** One visualization a version 2 layout asks for. Null lists mean "use the default". */
     record VisualSpec(
@@ -78,12 +83,18 @@ record ReportTemplate(
             version = 2;
         }
 
+        E3Diagram diagram = null;
         // Pass 1: declarations, so a placement may come before or after its settings line.
         var declared = new LinkedHashMap<String, VisualSpec>();
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i).strip();
-            if (!line.startsWith("!visual ")) continue;
             String loc = " at template line " + (i + 1) + ".";
+            if (line.startsWith("!diagram ")) {
+                require(version == 2, "An edited diagram needs !layout 2 as the first line" + loc);
+                require(diagram == null, "Include one edited diagram" + loc);
+                diagram = diagram(line.substring(9), loc);
+            }
+            if (!line.startsWith("!visual ")) continue;
             require(version == 2, "Visualization settings need !layout 2 as the first line" + loc);
             require(line.length() <= 1600, "Visualization settings are too long" + loc);
             var m = DECLARE.matcher(line);
@@ -107,9 +118,9 @@ record ReportTemplate(
             line = line.strip();
             String loc = " at template line " + lineNo + ".";
             require(
-                    lineNo <= 120 && (line.length() <= 480 || line.startsWith("!visual ")),
+                    lineNo <= 120 && (line.length() <= 480 || settings(line)),
                     "Template too long" + loc);
-            if (line.isEmpty() || line.startsWith("!visual ")) continue;
+            if (line.isEmpty() || settings(line)) continue;
             if (version == 2 && line.equals("!layout 2") && lineNo == firstLine + 1) continue;
             if (line.startsWith("!metric ")) {
                 require(
@@ -202,6 +213,10 @@ record ReportTemplate(
         require(
                 placed.size() == declared.size(),
                 "Every visualization with !visual settings must be placed with {{> visual name}}.");
+        require(
+                diagram == null
+                        || declared.values().stream().anyMatch(v -> v.type().equals("diagram")),
+                "An edited diagram needs a diagram visualization in the layout.");
         tables.replaceAll((k, keys) -> List.copyOf(keys));
         code.append("<#include 'end.ftlh'>");
         return new ReportTemplate(
@@ -212,7 +227,23 @@ record ReportTemplate(
                 version,
                 List.copyOf(declared.values()),
                 List.copyOf(items),
-                Collections.unmodifiableMap(tables));
+                Collections.unmodifiableMap(tables),
+                diagram);
+    }
+
+    private static boolean settings(String line) {
+        return line.startsWith("!visual ") || line.startsWith("!diagram ");
+    }
+
+    private static E3Diagram diagram(String json, String loc) {
+        require(
+                json.length() <= E3Diagram.MAX_JSON,
+                "This e3value diagram is too large to store in a layout" + loc);
+        try {
+            return E3Diagram.parse(JSON.readTree(json));
+        } catch (JsonProcessingException e) {
+            throw Problem.input("The edited diagram must be valid JSON" + loc);
+        }
     }
 
     private static VisualSpec visual(String id, String json, String loc) {

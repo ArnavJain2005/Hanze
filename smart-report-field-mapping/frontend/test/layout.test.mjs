@@ -259,3 +259,31 @@ test("single tables follow the participant selection", () => {
   // Whole sections already show every table.
   assert.deepEqual(reconcileTables(["trend"], all.slice(0, 1), all).order, ["trend"]);
 });
+
+test("an edited e3value diagram is kept with the design", () => {
+  const diagram = {
+    nodes: [
+      { id: "a", kind: "actor", name: "Shop" },
+      { id: "b", kind: "segment", name: "Buyers" },
+    ],
+    exchanges: [
+      { id: "x1", from: "a", to: "b", flows: [{ label: "Bread", back: false, money: false }] },
+    ],
+    elements: [],
+    links: [],
+  };
+  const layout = {
+    title: "Review",
+    intro: "",
+    order: ["npv", "visual:diagram"],
+    metrics: [],
+    charts: [{ type: "diagram", title: "", caption: "" }],
+    diagram,
+  };
+  const text = layoutText(layout, names);
+  assert.deepEqual(parseLayout(text, ["npv"], names, []).diagram, diagram);
+  // Without the diagram block there is nothing to draw it in.
+  const without = layoutText({ ...layout, order: ["npv"], charts: [] }, names);
+  assert.ok(!without.includes("!diagram"));
+  assert.equal(parseLayout(text.replace('"name":"Shop"', '"name":""'), ["npv"], names, []), undefined);
+});

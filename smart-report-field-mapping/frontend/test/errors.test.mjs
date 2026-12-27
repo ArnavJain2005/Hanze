@@ -24,7 +24,7 @@ test("client-side model validation checks file extension, empty files and 2 MB l
   assert.equal(tooBig?.code, "UPLOAD_LIMIT");
 });
 
-test("client-side template validation checks extension and 16 KB limit", () => {
+test("client-side template validation checks extension and 64 KB limit", () => {
   assert.equal(validateTemplateFile({ name: "design.srg", size: 200 }), null);
   assert.equal(validateTemplateFile({ name: "notes.txt", size: 200 }), null);
   assert.equal(validateTemplateFile({ name: "photo.png", size: 200 })?.code, "UNSUPPORTED_TYPE");

@@ -1,7 +1,11 @@
 <ng-template #chartSettings let-key>@if(optionFor(key); as o){@if(chart(o.type); as c){<div class="chart-settings">
 <label>Chart title<input maxlength="120" [placeholder]="o.kind==='pie' && o.measures.length>1 ? 'Written from the total you pick below' : o.title" [value]="c.title" (input)="setChartText(o.type,'title',$any($event.target).value)"></label>
 <label>Caption<input maxlength="240" [placeholder]="o.kind==='pie' && o.measures.length>1 ? 'Written from the total you pick below' : o.caption" [value]="c.caption" (input)="setChartText(o.type,'caption',$any($event.target).value)"></label>
-@if(o.measures.length>1){<fieldset class="choices"><legend>{{o.maxMeasures===1 ? 'Measure to show' : 'Measures to show, up to '+o.maxMeasures}}</legend>
+@if(o.type==='diagram'){<div class="e3-setting">
+<button type="button" class="btn-secondary btn-sm" [disabled]="!!busy" (click)="openDrawing()"><srg-icon name="edit" [size]="14"></srg-icon>Edit in e3value mode</button>
+@if(diagram){<p class="hint" style="margin:0">You changed this diagram. The report says so below its title.</p><button type="button" class="btn-quiet btn-sm" [disabled]="!!busy" (click)="resetDiagram()">Use the one from my file</button>}
+</div>}
+@if(o.measures.length>1 && !(o.type==='diagram' && diagram)){<fieldset class="choices"><legend>{{o.type==='diagram' ? 'Model version to show' : o.maxMeasures===1 ? 'Measure to show' : 'Measures to show, up to '+o.maxMeasures}}</legend>
 @for(m of o.measures;track m.key){<label class="actor">@if(o.maxMeasures===1){<input type="radio" [name]="'measure-'+o.type" [checked]="measureChecked(o,m.key)" (change)="toggleMeasure(o,m.key)">}@else{<input type="checkbox" [checked]="measureChecked(o,m.key)" (change)="toggleMeasure(o,m.key)">} {{m.label}}</label>}</fieldset>}
 @if(o.participants.length>o.minParticipants){<fieldset class="choices"><legend>Participants in this chart · at least {{o.minParticipants}}</legend>
 @for(p of o.participants;track p.id){<label class="actor"><input type="checkbox" [checked]="participantChecked(o,p.id)" [disabled]="!canUncheckParticipant(o,p.id)" (change)="toggleParticipant(o,p.id)"> {{p.name}}</label>}</fieldset>}
@@ -309,6 +313,14 @@
         <p class="hint">Choose which tables, charts and notes to include using blocks or a plain list.</p>
         <button type="button" class="secondary" [disabled]="!!busy" (click)="buildLayout()">Pick the sections</button>
       </div>
+
+      <div class="choice-card">
+        <div class="choice-head">
+          <h2>Draw the value model</h2>
+        </div>
+        <p class="hint">Opens your file as an e3value diagram. Move, rename, add and connect parts, then use it in the report.</p>
+        <button type="button" class="secondary" [disabled]="!!busy || !selected.size" (click)="openDrawing()">Open e3value mode</button>
+      </div>
     </section>
 
     <div class="saved-design-bar">
@@ -371,6 +383,7 @@
         </div>
         <div class="actions">
           <label class="picker quiet btn-sm" [class.is-disabled]="!!busy">Open a saved design<input type="file" accept=".srg,.txt,text/plain" aria-label="Upload report template" (change)="uploadTemplate($event)"></label>
+          <button type="button" class="btn-secondary btn-sm" [disabled]="!!busy || !selected.size" (click)="openDrawing()">e3value mode</button>
           <button type="button" class="btn-secondary btn-sm" [disabled]="!!busy" (click)="requestAutoMake()">Make my report now</button>
         </div>
       </div>
@@ -508,6 +521,7 @@
           <srg-icon name="check" [size]="14"></srg-icon>Up to date
         }
       </span>
+      @if(editing){<button type="button" class="btn-quiet btn-sm" (click)="openDrawing()" [disabled]="!!busy || !selected.size">e3value mode</button>}
       <button type="button" class="btn-quiet btn-sm" (click)="edit()" [disabled]="!!busy">Change the design</button>
       <div class="studio-primary-actions">
         <button
@@ -698,3 +712,8 @@
 </section>
 }
 </main>
+
+@if(drawing && model){
+  <srg-e3-mode [model]="model" [actors]="selectedIds" [mapping]="mapping" [entry]="entry" [versions]="diagramVersions"
+    [version]="diagramVersion" [initial]="diagram" (use)="closeDrawing($event)" (cancel)="closeDrawing()"></srg-e3-mode>
+}

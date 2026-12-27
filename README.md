@@ -12,10 +12,10 @@
   <a href="https://angular.dev/"><img src="smart-report-field-mapping/docs/images/badges/angular-20.svg" alt="Angular 20.3 Zoneless" /></a>
   <a href="#ui--ux-walkthrough"><img src="smart-report-field-mapping/docs/images/badges/wcag-aa.svg" alt="Accessibility WCAG 2.2 AA" /></a>
   <a href="#core-principles"><img src="smart-report-field-mapping/docs/images/badges/offline-first.svg" alt="Runtime 100% Offline" /></a>
-  <a href="#verification--test-results"><img src="smart-report-field-mapping/docs/images/badges/tests-passing.svg" alt="Tests: 147 Java, 32 Frontend, 5 E2E" /></a>
+  <a href="#verification--test-results"><img src="smart-report-field-mapping/docs/images/badges/tests-passing.svg" alt="Tests: 157 Java, 42 Frontend, 6 E2E" /></a>
 </p>
 
-[Overview](#overview) · [UI & UX Walkthrough](#ui--ux-walkthrough) · [Cash Flow Charts](#cash-flow-charts) · [Pie Charts](#pie-charts) · [Quick Start](#quick-start) · [Updates & Progress](#updates) · [Verification](#verification--test-results) · [Team](#team) · [Documentation](#documentation)
+[Overview](#overview) · [UI & UX Walkthrough](#ui--ux-walkthrough) · [Cash Flow Charts](#cash-flow-charts) · [e3value Mode](#e3value-mode) · [Pie Charts](#pie-charts) · [Quick Start](#quick-start) · [Updates & Progress](#updates) · [Verification](#verification--test-results) · [Team](#team) · [Documentation](#documentation)
 
 </div>
 
@@ -151,6 +151,27 @@ Implemented following TVE's requirements on 23 December 2026, all five cash flow
 
 ---
 
+## e3value Mode
+
+The value model of the uploaded file is drawn in e3value notation: actors, market segments, value activities, value interfaces with their ports, and an arrow for everything that changes hands. Green arrows are products or services, orange arrows are money.
+
+**Open e3value mode** in Step 2 (or **e3value mode** in the Step 3 toolbar) makes the diagram editable:
+
+- Drag boxes to move them. Drag the round handle of a participant onto a partner to add a value exchange.
+- Rename any part, turn an arrow around, and add actors, market segments, activities, customer needs and boundary elements.
+- Use **Undo**, **Redo**, **Arrange** and **Back to my file** at any time. Everything also works without a mouse, through the lists and the panel on the right.
+- **Use in report** puts the result in the HTML report and the PDF, and **Save this design** keeps it in the `.srg` file.
+
+The app does not calculate, so an edited diagram never changes the figures. The report says so under the diagram. See [the notation and the rules](smart-report-field-mapping/docs/VISUALIZATIONS.md#e3value-diagram-and-e3value-mode).
+
+<p align="center">
+  <img src="smart-report-field-mapping/docs/images/e3value-mode.png" alt="e3value mode with the HVAC model: participants, value interfaces and labelled arrows, with parts to add on the left and the selected exchange on the right" width="100%" />
+  <br />
+  <em>e3value mode with the HVAC example, after adding an installer and an exchange.</em>
+</p>
+
+---
+
 ## Pie Charts
 
 Pie charts break down how a single total from the uploaded file is made up. To guarantee data integrity, a pie chart is offered **only** when a total in the file has two to six non-negative parts that add up to it, and it is never added automatically. Every slice lists the exact amounts directly from the file.
@@ -226,6 +247,8 @@ npm run e2e
 | Cash flow participant & interest rate selection (Step 2 & in-place on Step 3) | Included |
 | Complete UI/UX polish: CSS design tokens, inline SVG icons, interactive stepper, drag-and-drop & bundled examples, mapper guidance, safe *Make my report now*, split desktop & tabbed mobile workspace, cross-view Undo/Redo (`Ctrl+Z`/`Ctrl+Y`), title-based PDF filenames, WCAG 2.2 AA accessibility | Included |
 | Pie charts, offered only when two to six non-negative parts add up to a total in the file | Included |
+| e3value diagram in e3value notation, with the flows between participants | Included |
+| e3value mode: change actors, activities, exchanges, needs and boundary elements on screen and use the result in the report | Included |
 | What-if section: adjust an input and inspect the effect | Reported working on 19 December; awaiting client decision before integration here |
 
 ## Updates
@@ -234,6 +257,7 @@ Newest first. Each major update to this repository is logged here.
 
 | Date | Update |
 |---|---|
+| **27 December 2026** | Fixed the e3value diagrams, which showed blocks without arrows. The diagram now uses the notation of The Value Engineers' manual, reads the direction of each flow from the model, and finds the models inside cash flow ZIP files. Added **e3value mode**, where the diagram can be changed on screen and used in the report, PDF and saved design. |
 | **27 December 2026** | Added pie charts for parts of a whole, such as a cost breakdown. The app lists one only when the file has a total, the parts add up to it and none is negative. |
 | **25 December 2026** | Completed the full UI/UX finish across all three steps: sectioned CSS design system and inline SVG icon set, interactive stepper, plain-English error cards with expandable technical details, real file drag-and-drop and three bundled examples, grouped/filterable ZIP picker, side-by-side field mapper with missing-field focus links, safe *Make my report now* with inline confirmation and single-step Undo/Redo, split desktop & Preview-first mobile report workspace with in-place settings, unified cross-view Undo/Redo (`Ctrl+Z`/`Ctrl+Y`), Windows-safe title-based PDF filenames, new `browser-ui-ux.mjs` Playwright suite, and updated `smart-report.jar`. |
 | **24 December 2026** | Added TVE's example dataset as `try-it/ecosphere-examples.zip` and verified web + PDF report generation across all 16 results. |
@@ -248,13 +272,14 @@ Recorded on **27 December 2026** against the packaged `smart-report.jar` with ze
 
 | Test Suite | Coverage | Result |
 |---|---|---|
-| **Backend (JUnit / Spring Boot)** | Model readers, field mapping, actor privacy filtering, templates, cash flow & pie charts, PDF generation, API contracts | **147 passed** |
-| **Frontend Unit Tests** | Layout ordering & `.srg` serialization (`layout.ts`), unified Undo/Redo history (`history.ts`), friendly error formatting (`errors.ts`), safe PDF filenames (`filename.ts`) | **32 passed** |
+| **Backend (JUnit / Spring Boot)** | Model readers, field mapping, actor privacy filtering, templates, cash flow & pie charts, e3value diagrams, PDF generation, API contracts | **157 passed** |
+| **Frontend Unit Tests** | Layout ordering & `.srg` serialization (`layout.ts`), unified Undo/Redo history (`history.ts`), e3value diagram edits (`e3doc.ts`), friendly error formatting (`errors.ts`), safe PDF filenames (`filename.ts`) | **42 passed** |
 | **Browser E2E (`browser.mjs`)** | Upload, HTML/PDF generation, figure-to-source tracing, `.srg` round-trip | **Passed** |
 | **Browser E2E (`tables.mjs`)** | Splitting, dragging/moving, removing, and rejoining individual tables | **Passed** |
 | **Browser E2E (`browser-cash-flow.mjs`)** | Cash flow ZIP results, participant/interest rate switching, all five charts | **Passed** |
 | **Browser E2E (`browser-ui-ux.mjs`)** | File drop, bundled examples, ZIP filtering, mapper guidance, safe *Make my report now*, cross-view Undo/Redo & shortcuts, in-place Step 3 settings, privacy & `localStorage` check, mobile Preview/Edit tabs, error handling, keyboard-only flow, responsive widths (`360–1920 px` & 200% zoom) | **Passed** |
 | **Browser E2E (`browser-pie.mjs`)** | A pie chart is offered for a file with a matching total, not for one without; picking another total; PDF | **Passed** |
+| **Browser E2E (`browser-e3value.mjs`)** | Flows are drawn; renaming, adding, connecting, moving and undoing in e3value mode; the edited diagram in the report, PDF and saved design; files without exchanges; phone width | **Passed** |
 
 ---
 

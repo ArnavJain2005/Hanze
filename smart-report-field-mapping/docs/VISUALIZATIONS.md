@@ -41,7 +41,7 @@ The default view of both screens is a Scratch-style workspace (`blocks.ts`). It 
 | `period-pie` | Pie | `period` where a participant's revenue covers its expenses | which participant | never |
 | `statement-pie` | Pie | cash flow results with `statement`: contract periods that add up to the total, or revenue that covers the costs | which total | never |
 | `metrics-pie` | Pie | `metrics` where one figure is the sum of the others in its unit, or percentages make 100 | which total and period | never |
-| `diagram` | e3value diagram or participant overview | any model | title and caption only | never |
+| `diagram` | e3value diagram | any model | title, caption, the model version when the results have several, and e3value mode | never |
 
 The five cash flow charts follow the participant and interest rate chosen under **Cash flow view**. [CASH-FLOW.md](CASH-FLOW.md) explains them.
 
@@ -62,6 +62,27 @@ A pie chart says that its slices make up a whole. The app offers one only when t
 If no total passes, the pie chart is not in the list. The slice list shows the amounts from the file. It shows no percentages, because the app would have to calculate them. The numbers in the slices match the list, so the chart also works without colour. Items hidden behind "Exchange with other party" count as missing, so that total is not offered.
 
 `measures` holds one key. The key is a digest, like a table key, so it does not spell out a participant ID.
+
+### e3value diagram and e3value mode
+
+The diagram uses the notation of The Value Engineers' [e3value user manual](https://e3value-user-manual.thevalueengineers.nl/):
+
+| Sign | Meaning |
+|---|---|
+| Box | Actor, one party |
+| Stacked boxes | Market segment, many parties that value things alike |
+| Rounded box inside a participant | Value activity |
+| Pill with triangles on an edge | Value interface with its value ports. A triangle that points out gives, one that points in receives. |
+| Arrow with a label | Value transfer and its value object. Green is a product or service, orange is money. |
+| Dot in a circle | Customer need, the start of a dependency path |
+| Cross in a circle | Boundary element, the end of a dependency path |
+| Dotted line | Dependency path |
+
+**Where the flows come from.** `E3Reader.java` reads the exchanges from the model. In the Ecosphere metamodel the first offering of a value interface comes in and the second goes out, so the direction follows from that order. If the order gives no answer, the direction in which the line was drawn is used. Cash flow results hold no model themselves. The reader opens the model named in `periods[].source` inside the same ZIP. If the periods use different models, **Model version** picks one. Files without exchanges, such as ledgers, show their participants only, and the caption says so.
+
+**e3value mode** (`e3.ts`) edits a copy of that diagram. The browser changes only the outline: names, parts, exchanges and positions. The server checks each version and works out the drawing (`E3Scene.java`), so the screen, the HTML report and the PDF show the same picture. The edited diagram is one `!diagram` line in the layout. The report then says that the diagram was edited and that the figures were not recalculated. A participant who is left out of the report also leaves the edited diagram.
+
+Not supported: AND and OR gates, cardinality, and one value interface drawn with several partners at once (each exchange gets its own interface).
 
 ### Why the e3value diagram is optional
 
@@ -106,6 +127,7 @@ ${modelName} · ${period}
 |---|---|
 | `!layout 2` | First non-empty line. Any other `!layout` value is rejected. |
 | `!visual ID {json}` | Declares one visualization. `ID` is `[a-z][a-z0-9-]{0,23}`. The JSON object may contain only `type` (required), `title`, `caption`, `measures` (1–12 option keys) and `participants` (1–32 actor IDs). Duplicate keys, unknown keys and extra tokens are rejected. Lines may be up to 1,600 characters. |
+| `!diagram {json}` | An edited e3value diagram: `nodes`, `exchanges`, `elements` and `links`. At most one, up to 40,000 characters, and only with a `diagram` visual. Unknown keys, unknown references and names with markup are rejected. |
 | `{{> visual ID}}` | Places that visualization here. Each declared visualization must be placed exactly once. |
 | `{{> table SECTION KEY}}` | Places one table of a section. `KEY` is 12 hexadecimal digits from `/api/visuals`. Each table can be placed once, and a section is placed whole or table by table, never both. |
 
@@ -145,6 +167,15 @@ Omitted settings mean the server default: the suggested measures and every parti
 
 `POST /api/reports` validates every `!visual` line again against the projected, filtered view. The following are rejected with 422: an unknown type, a type the active data does not support, a measure that is not an option, measures for a type without that setting, participants for the diagram, a chart participant who is not shown in the report, a single table that is not available, and too few participants. Error messages never echo submitted IDs or measure keys.
 
+Two more calls serve e3value mode:
+
+| Call | Input | Answer |
+|---|---|---|
+| `POST /api/e3value` | multipart `model`, and optional `actors`, `mapping`, `entry` and `version` | The file's diagram and how to draw it |
+| `POST /api/e3value/scene` | an edited diagram as JSON | The checked diagram and how to draw it. 422 if it is not valid. |
+
+The answer holds `diagram`, `items` (shapes and text with coordinates), `bounds` and `parts` (where each part stands). Nothing is stored.
+
 ## 5. Privacy, traceability and determinism
 
 - **Only active data.** Charts read only the tables of sections placed in the layout, after the actor filter and the `!metric` filter. A chart cannot use an excluded participant, an unselected measure or a section that is not in the report.
@@ -158,6 +189,7 @@ Omitted settings mean the server default: the suggested measures and every parti
 | File | Role |
 |---|---|
 | `Visuals.java` | Type analysers (`plan`), catalog and suggestions, Java2D renderers, alt text |
+| `E3Reader.java`, `E3Diagram.java`, `E3Scene.java` | Reads the e3value model; the diagram and its checks; layout and drawing |
 | `ReportTemplate.java` | `!layout 2`, `!visual`, `{{> visual ID}}` and `{{> table …}}` parsing and validation |
 | `ModelAdapter.java` | `Table.key`, the stable name of a single table |
 | `Renderer.java` | Active tables, catalog, per-chart validation, participant subsets, source references |
@@ -165,4 +197,5 @@ Omitted settings mean the server default: the suggested measures and every parti
 | `blocks/visual.ftlh`, `blocks/end.ftlh` | One placed chart; the automatic section for version 1 layouts |
 | `frontend/src/layout.ts` | Builds, reads and reorders version 2 layouts (unit-tested) |
 | `frontend/src/blocks.ts`, `blocks.html` | Block palette, stack and pointer dragging |
+| `frontend/src/e3doc.ts`, `e3.ts`, `e3.html` | Edits of a diagram (unit-tested); e3value mode |
 | `frontend/src/main.ts`, `workspace.html` | Charts catalog on Report setup; report canvas on Your report |

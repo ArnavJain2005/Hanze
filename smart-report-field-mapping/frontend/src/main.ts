@@ -16,6 +16,8 @@ import { FieldMapper } from "./mapper";
 import { Group, Mapping, saveFile } from "./mapping";
 import * as api from "./api";
 import { PaletteBlock, StackBlock } from "./blocks";
+import { E3Mode } from "./e3";
+import { dropParticipants, E3Doc } from "./e3doc";
 import { ReportEditor } from "./editor";
 import { SrgIcon } from "./icons";
 import {
@@ -44,6 +46,7 @@ import {
   isVisual,
   joinSection,
   layoutText,
+  MAX_LAYOUT,
   MAX_TEXTS,
   moveBlocks,
   moveItem,
@@ -68,6 +71,7 @@ interface LayoutSnapshot {
   order: string[];
   charts: ChartChoice[];
   texts: TextBlock[];
+  diagram?: E3Doc;
   chosenMetrics: string[];
   selected: string[];
 }
@@ -85,7 +89,7 @@ function loadSavedView(): "blocks" | "list" {
 @Component({
   selector: "srg-app",
   standalone: true,
-  imports: [ReportEditor, FieldMapper, SrgIcon],
+  imports: [E3Mode, ReportEditor, FieldMapper, SrgIcon],
   templateUrl: "./workspace.html",
 })
 class Workspace implements OnInit, OnDestroy {
@@ -108,11 +112,15 @@ class Workspace implements OnInit, OnDestroy {
     metrics: string[];
     charts: ChartChoice[];
     texts?: TextBlock[];
+    diagram?: E3Doc;
   };
   // Charts and diagrams: the server's catalog for the current draft and the user's choices.
   catalog: api.VisualOption[] = [];
   maxVisuals = 6;
   charts: ChartChoice[] = [];
+  /** The e3value diagram as changed in e3value mode; undefined means the one in the file. */
+  diagram?: E3Doc;
+  drawing = false;
   /** The tables of each section, as the server last listed them. */
   tables: api.TableOption[] = [];
   private maxTables = 40;
@@ -293,6 +301,7 @@ class Workspace implements OnInit, OnDestroy {
     );
     this.charts = [];
     this.texts = [];
+    this.diagram = undefined;
     this.hasEdits = true;
     this.confirmingAutoMake = false;
     this.resetReport();
@@ -319,6 +328,7 @@ class Workspace implements OnInit, OnDestroy {
     this.order = [];
     this.charts = [];
     this.texts = [];
+    this.diagram = undefined;
     this.historyState = createHistory(50);
     this.confirmingAutoMake = false;
     this.catalog = [];
@@ -361,7 +371,7 @@ class Workspace implements OnInit, OnDestroy {
     const f = this.template;
     if (!f) return;
     await this.run("Opening template…", async () => {
-      if (f.size > 16384) throw new Error("Choose a template under 16 KiB.");
+      if (f.size > MAX_LAYOUT) throw new Error("Choose a template under 64 KiB.");
       this.sourceText = new TextDecoder("utf-8", { fatal: true }).decode(
         await f.arrayBuffer(),
       );
@@ -717,7 +727,7 @@ class Workspace implements OnInit, OnDestroy {
         this.editing = false;
         this.sourceMode = false;
         this.uploadedLayout = undefined;
-        if (file.size <= 16384)
+        if (file.size <= MAX_LAYOUT)
           this.uploadedLayout = this.readVisualLayout(await file.text());
         this.statusMessage = "Saved design loaded.";
       },
@@ -749,6 +759,7 @@ class Workspace implements OnInit, OnDestroy {
     this.chosenMetrics = new Set(layout.metrics);
     this.charts = layout.charts.map((c) => ({ ...c }));
     this.texts = (layout.texts ?? []).map((t) => ({ ...t, id: String(++this.textSeq) }));
+    this.diagram = this.ownDiagram(layout.diagram);
     let next = 0;
     this.order = this.order.map((k) => (isText(k) ? TEXT + this.texts[next++].id : k));
     this.historyState = createHistory(50);
@@ -757,7 +768,20 @@ class Workspace implements OnInit, OnDestroy {
     this.goal = "custom";
     this.editing = true;
     this.sourceMode = false;
+    if (layout.diagram && !this.diagram)
+      this.canvasNote = "This design holds an e3value diagram of another file, so yours is shown.";
     this.refreshCatalog();
+  }
+  /** A saved diagram, unless it was drawn for a file with other participants. */
+  private ownDiagram(saved?: E3Doc) {
+    if (!saved || !this.info) return;
+    const actors = this.info.actors.map((a) => a.id);
+    if (!saved.nodes.some((n) => actors.includes(n.id))) return;
+    return this.withSelected(saved);
+  }
+  private withSelected(doc: E3Doc) {
+    const out = (this.info?.actors ?? []).filter((a) => !this.selected.has(a.id));
+    return dropParticipants(doc, out.map((a) => a.id));
   }
   requestAutoMake() {
     if (this.busy) return;
@@ -791,6 +815,7 @@ class Workspace implements OnInit, OnDestroy {
     this.selected = new Set(this.info?.actors.map((a) => a.id) ?? []);
     this.charts = [];
     this.texts = [];
+    this.diagram = undefined;
     this.goal = "custom";
     this.editing = true;
     this.sourceMode = false;
@@ -1260,6 +1285,7 @@ class Workspace implements OnInit, OnDestroy {
       order: this.order,
       charts: this.charts,
       texts: this.texts,
+      diagram: this.diagram,
       chosenMetrics: [...this.chosenMetrics],
       selected: [...this.selected],
     });
@@ -1270,6 +1296,7 @@ class Workspace implements OnInit, OnDestroy {
     this.order = [...snap.order];
     this.charts = structuredClone(snap.charts);
     this.texts = structuredClone(snap.texts);
+    this.diagram = snap.diagram;
     this.chosenMetrics = new Set(snap.chosenMetrics);
     this.selected = new Set(snap.selected);
     this.keepFocusSelected();
@@ -1449,6 +1476,56 @@ class Workspace implements OnInit, OnDestroy {
     this.canvasNote = this.itemName(key) + " added at the end.";
     this.markStale();
   }
+
+  // ---- e3value mode ------------------------------------------------------------
+  private get diagramOption() {
+    return this.option("diagram") ?? this.potential.find((p) => p.type === "diagram");
+  }
+  get diagramVersions() {
+    return this.diagramOption?.measures ?? [];
+  }
+  get diagramVersion() {
+    return this.chart("diagram")?.measures?.[0] ?? "";
+  }
+  get selectedIds() {
+    return [...this.selected];
+  }
+  openDrawing() {
+    if (!this.editing) this.buildLayout();
+    this.drawing = true;
+  }
+  async closeDrawing(result?: { doc?: E3Doc; version: string }) {
+    this.drawing = false;
+    if (result) {
+      this.remember();
+      this.diagram = result.doc;
+      if (!this.chart("diagram")) {
+        if (this.chartLimitReached) {
+          this.canvasNote =
+            "Your diagram is kept, but a report can hold " + this.maxVisuals +
+            " charts. Remove one, then add the value model diagram.";
+          this.markStale();
+          return;
+        }
+        this.charts = [...this.charts, { type: "diagram", title: "", caption: "" }];
+        this.order = placeChart(this.order, "diagram", "actors");
+      }
+      const c = this.chart("diagram");
+      if (c && result.version) c.measures = [result.version];
+      this.canvasNote = result.doc
+        ? "Your e3value diagram is in the report."
+        : "The e3value diagram from your file is in the report.";
+      this.markStale();
+      this.refreshCatalog();
+    }
+    this.cd.detectChanges();
+  }
+  resetDiagram() {
+    this.remember();
+    this.diagram = undefined;
+    this.canvasNote = "The report shows the e3value diagram from your file again.";
+    this.markStale();
+  }
   readonly itemNameBound = (key: string) => this.itemName(key);
   readonly itemKindBound = (key: string) => this.itemKind(key);
   readonly tableNameBound = (t: api.TableOption) => this.tableName(t);
@@ -1478,6 +1555,7 @@ class Workspace implements OnInit, OnDestroy {
         metrics: filter,
         charts: withCharts ? this.charts : [],
         texts: this.texts,
+        diagram: this.diagram,
       },
       this.names,
       this.catalog,
@@ -1496,8 +1574,15 @@ class Workspace implements OnInit, OnDestroy {
     this.setStep(2);
   }
   toggle(id: string) {
+    const inDiagram = this.selected.has(id) && this.diagram?.nodes.some((n) => n.id === id);
+    if (inDiagram) this.remember();
     if (this.selected.has(id)) this.selected.delete(id);
     else this.selected.add(id);
+    if (inDiagram && this.diagram) {
+      const left = this.withSelected(this.diagram);
+      this.diagram = left.nodes.length ? left : undefined;
+      this.canvasNote = this.actorName(id) + " also left your e3value diagram.";
+    }
     this.keepFocusSelected();
     this.markStale();
     this.refreshCatalog();

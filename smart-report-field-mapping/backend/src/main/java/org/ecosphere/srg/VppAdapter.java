@@ -41,7 +41,7 @@ final class VppAdapter implements ModelAdapter {
     private final List<String> years;
     private final Map<String, String> types = new LinkedHashMap<>();
     private final Map<String, Actor> actors = new LinkedHashMap<>();
-    private final Map<String, List<String>> actorActivities = new LinkedHashMap<>();
+    private final E3Diagram diagram;
     private final Map<Source, Series> sources = new HashMap<>();
     private final Map<String, String> activityOwners = new HashMap<>();
     private final Map<String, Transfer> transfers = new LinkedHashMap<>();
@@ -85,6 +85,19 @@ final class VppAdapter implements ModelAdapter {
                             Assets.logo(a.path("logo").asText(""))));
         }
         require(!actors.isEmpty(), "Model needs at least one actor.");
+        var names = new E3Reader.Names(actors.keySet());
+        var nodes = new ArrayList<E3Diagram.Node>();
+        for (var a : actors.values())
+            nodes.add(
+                    new E3Diagram.Node(
+                            a.id(),
+                            "MarketSegment".equals(types.get(a.id()))
+                                    ? E3Diagram.SEGMENT
+                                    : E3Diagram.ACTOR,
+                            E3Diagram.clean(a.name()),
+                            E3Diagram.clean(a.role()),
+                            null));
+        var exchanges = new ArrayList<E3Diagram.Exchange>();
         var objects = new LinkedHashMap<String, JsonNode>();
         for (var o : array(root, "valueObjects", 128)) objects.put(register(o, "ValueObject"), o);
         for (var a : array(root, "valueActivities", 128)) {
@@ -92,9 +105,11 @@ final class VppAdapter implements ModelAdapter {
             var owner = token(a, "performedBy");
             require(actors.containsKey(owner), "Activity has an unknown performing actor.");
             activityOwners.put(id, owner);
-            String actName = a.path("name").isTextual() ? a.path("name").textValue().strip() : "";
+            String actName = E3Diagram.clean(a.path("name").asText(""));
             if (!actName.isEmpty())
-                actorActivities.computeIfAbsent(owner, k -> new ArrayList<>()).add(actName);
+                nodes.add(
+                        new E3Diagram.Node(
+                                names.next("v"), E3Diagram.ACTIVITY, actName, "", owner));
             for (var p : array(a, "properties", 48)) {
                 var prop = token(p, "property");
                 putSource(
@@ -108,6 +123,9 @@ final class VppAdapter implements ModelAdapter {
         }
         for (var tx : array(root, "valueTransactions", 128)) {
             register(tx, "ValueTransaction");
+            // One exchange per pair of partners: what one gives and what it gets back.
+            var pairs = new LinkedHashMap<Set<String>, List<E3Diagram.Flow>>();
+            var first = new HashMap<Set<String>, List<String>>();
             for (var t : array(tx, "transfers", 64)) {
                 var id = register(t, "ValueTransfer");
                 var from = token(t, "from");
@@ -121,8 +139,25 @@ final class VppAdapter implements ModelAdapter {
                 var s = new Series(str(o, "name"), unit, series(t, id, prop, unit, false));
                 putSource(id, prop, s);
                 transfers.put(id, new Transfer(from, to, s));
+                if (from.equals(to)) continue;
+                var ends = first.computeIfAbsent(Set.of(from, to), k -> List.of(from, to));
+                pairs.computeIfAbsent(Set.of(from, to), k -> new ArrayList<>())
+                        .add(
+                                new E3Diagram.Flow(
+                                        E3Diagram.clean(s.label),
+                                        !ends.getFirst().equals(from),
+                                        E3Reader.money(s.label, unit)));
             }
+            pairs.forEach(
+                    (pair, flows) ->
+                            exchanges.add(
+                                    new E3Diagram.Exchange(
+                                            names.next("x"),
+                                            first.get(pair).get(0),
+                                            first.get(pair).get(1),
+                                            flows)));
         }
+        diagram = new E3Diagram(nodes, exchanges, List.of(), List.of()).limited();
         var parameters = new HashMap<String, Series>();
         for (var p : array(root, "parameters", 256)) {
             var id = register(p, "Parameter");
@@ -346,7 +381,6 @@ final class VppAdapter implements ModelAdapter {
         var cash = new ArrayList<Row>();
         var trend = new ArrayList<Row>();
         var details = new ArrayList<Table>();
-        var graphNodes = new ArrayList<ValueGraph.Node>();
         for (var a : shown) {
             var result = accounts.get(a.id());
             npv.add(new Row(a.name(), visible(List.of(result.npv), allowed)));
@@ -367,21 +401,12 @@ final class VppAdapter implements ModelAdapter {
                     .values()
                     .forEach(r -> rows.add(new Row(r.label(), visible(r.cells(), allowed))));
             details.add(new Table(a.name() + " · " + currency, years, rows, a.id(), ""));
-            graphNodes.add(
-                    new ValueGraph.Node(
-                            a.id(),
-                            a.name(),
-                            a.role(),
-                            "MarketSegment".equals(types.get(a.id())),
-                            actorActivities.getOrDefault(a.id(), List.of())));
         }
         blocks.put("npv", List.of(new Table("Full-period value", List.of(currency), npv)));
         blocks.put("cash", List.of(new Table("Net cash flow · " + currency, years, cash)));
         blocks.put("trend", List.of(new Table("Cumulative NPV · " + currency, years, trend)));
         blocks.put("financials", details);
         var exchange = new ArrayList<Row>();
-        var graphEdges = new LinkedHashSet<ValueGraph.Edge>();
-        boolean needsOther = false;
         for (var t : transfers.values())
             if (selected.contains(t.from) || selected.contains(t.to)) {
                 var from = selected.contains(t.from) ? actors.get(t.from).name() : "Other party";
@@ -397,14 +422,7 @@ final class VppAdapter implements ModelAdapter {
                                         + t.series.unit
                                         + ")",
                                 visible(t.series.cells, allowed)));
-                String fromId = selected.contains(t.from) ? t.from : "__other__";
-                String toId = selected.contains(t.to) ? t.to : "__other__";
-                if (!selected.contains(t.from) || !selected.contains(t.to)) needsOther = true;
-                graphEdges.add(new ValueGraph.Edge(fromId, toId, t.series.label));
             }
-        if (needsOther)
-            graphNodes.add(
-                    new ValueGraph.Node("__other__", "Other party", "External", false, List.of()));
         blocks.put("exchanges", List.of(new Table("Direction and unit", years, exchange)));
         var fixed = new ArrayList<Row>();
         var annual = new ArrayList<Row>();
@@ -430,6 +448,6 @@ final class VppAdapter implements ModelAdapter {
                                 : " · formulas with private or unrecognised operands withheld"),
                 shown,
                 blocks,
-                new ValueGraph(viewTitle, graphNodes, List.copyOf(graphEdges)));
+                ValueGraph.of(viewTitle, diagram.restrict(selected)));
     }
 }
