@@ -37,6 +37,10 @@ The default view of both screens is a Scratch-style workspace (`blocks.ts`). It 
 | `rates-curve` | Line | cash flow results with `rates` | title and caption only | always |
 | `timeline-lanes` | Timeline | cash flow results with `timeline` | title and caption only | always |
 | `comparison-bars` | Grouped bars or bars | cash flow results with `comparison`, 2+ results | title and caption only | always |
+| `financials-pie` | Pie | `financials` where a year's items add up to its total | which total: participant, expenses, revenue or investment, and year | never |
+| `period-pie` | Pie | `period` where a participant's revenue covers its expenses | which participant | never |
+| `statement-pie` | Pie | cash flow results with `statement`: contract periods that add up to the total, or revenue that covers the costs | which total | never |
+| `metrics-pie` | Pie | `metrics` where one figure is the sum of the others in its unit, or percentages make 100 | which total and period | never |
 | `diagram` | e3value diagram or participant overview | any model | title and caption only | never |
 
 The five cash flow charts follow the participant and interest rate chosen under **Cash flow view**. [CASH-FLOW.md](CASH-FLOW.md) explains them.
@@ -44,6 +48,20 @@ The five cash flow charts follow the participant and interest rate chosen under 
 Every type has an optional **title** (up to 120 characters) and **caption** (up to 240). Both are plain text. Brackets, braces and control characters are rejected, as in template text.
 
 The relevance gate from the archive is unchanged. A type is offered only when the active tables hold comparable figures, with at least two points or bars in one unit. A single scalar, or figures in mixed units, produce no chart. Only one time series and one comparison are suggested, as before.
+
+### When a pie chart is offered
+
+A pie chart says that its slices make up a whole. The app offers one only when the file shows that:
+
+- The parts and their total are in the same table, in the same unit. For percentages the total is 100.
+- The parts add up to that total. A difference up to 0.1% of the total counts as rounding.
+- No part is negative or missing. A participant with a loss therefore gets no revenue pie chart.
+- There are 2 to 6 slices. More cannot be told apart, and merging small ones would invent a figure. A part that is zero has no slice.
+- In files without a known structure (`metrics`), the sum must hold in every period. In one period it could be a coincidence. Two participants' figures are never added up, because the file does not say that they form a whole.
+
+If no total passes, the pie chart is not in the list. The slice list shows the amounts from the file. It shows no percentages, because the app would have to calculate them. The numbers in the slices match the list, so the chart also works without colour. Items hidden behind "Exchange with other party" count as missing, so that total is not offered.
+
+`measures` holds one key. The key is a digest, like a table key, so it does not spell out a participant ID.
 
 ### Why the e3value diagram is optional
 
@@ -132,7 +150,7 @@ Omitted settings mean the server default: the suggested measures and every parti
 - **Only active data.** Charts read only the tables of sections placed in the layout, after the actor filter and the `!metric` filter. A chart cannot use an excluded participant, an unselected measure or a section that is not in the report.
 - **Participant subsets.** A chart's participant list must be a subset of the report's selection. The server projects the model again for that subset and builds the chart from that projection. Nothing outside the report selection can enter.
 - **Images are scanned.** Each image's alt text names every participant, series, category and label drawn in it, together with the bar values. Because the alt text is part of the HTML, the existing excluded-actor scan (`ModelAdapter.checkDisclosure`) also covers the words inside the images. Screen readers get the same description.
-- **Traceable figures.** Each chart ends with "Plotted figures: S…". Each reference is the Sources-appendix entry of a table value the chart draws. Charts never add totals, averages or other derived numbers. Missing values make a chart unavailable. They are never drawn as zero.
+- **Traceable figures.** Each chart ends with "Plotted figures: S…". Each reference is the Sources-appendix entry of a table value the chart draws. Charts never add totals, averages or other derived numbers. A pie chart adds its parts only to check them against the total in the file. Missing values make a chart unavailable. They are never drawn as zero.
 - **Deterministic and offline.** Images are Java2D PNG data URIs drawn with the bundled DejaVu fonts. The strict CSP (`img-src data:`) and the PDF renderer's resource rules are unchanged. The same model, layout, selection and locale give byte-identical HTML, and the PDF embeds the same images.
 
 ## 6. Code map

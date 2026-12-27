@@ -14,7 +14,7 @@ The app reads Ecosphere result files that have a `reporting` object, version 1.x
 
 | Block | Table | Chart |
 |---|---|---|
-| `statement` | Revenue, expenses, equipment, net cash | Grouped bars |
+| `statement` | Revenue, expenses, equipment, net cash | Grouped bars; optional pie chart |
 | `timeline` | Variant and dates for each period | Lanes, one for each evaluation |
 | `payments` | Every payment, its discount factor and present value | |
 | `balances` | Running balance, nominal and discounted | Step lines, payback dates and the gap |

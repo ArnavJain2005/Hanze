@@ -39,7 +39,8 @@ class VisualLayoutTest {
   void catalogListsOnlyVisualsSupportedByTheActiveSections() {
     var full = catalog(vppAll(), text("business.srg"));
     assertEquals(
-        List.of("trend-line", "cash-line", "npv-bars", "diagram"), List.copyOf(full.keySet()));
+        List.of("trend-line", "cash-line", "npv-bars", "financials-pie", "diagram"),
+        List.copyOf(full.keySet()));
     assertTrue(full.get("trend-line").recommended());
     assertTrue(full.get("npv-bars").recommended());
     assertFalse(full.get("cash-line").recommended());

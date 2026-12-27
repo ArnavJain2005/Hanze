@@ -12,10 +12,10 @@
   <a href="https://angular.dev/"><img src="smart-report-field-mapping/docs/images/badges/angular-20.svg" alt="Angular 20.3 Zoneless" /></a>
   <a href="#ui--ux-walkthrough"><img src="smart-report-field-mapping/docs/images/badges/wcag-aa.svg" alt="Accessibility WCAG 2.2 AA" /></a>
   <a href="#core-principles"><img src="smart-report-field-mapping/docs/images/badges/offline-first.svg" alt="Runtime 100% Offline" /></a>
-  <a href="#verification--test-results"><img src="smart-report-field-mapping/docs/images/badges/tests-passing.svg" alt="Tests: 140 Java, 32 Frontend, 4 E2E" /></a>
+  <a href="#verification--test-results"><img src="smart-report-field-mapping/docs/images/badges/tests-passing.svg" alt="Tests: 147 Java, 32 Frontend, 5 E2E" /></a>
 </p>
 
-[Overview](#overview) · [UI & UX Walkthrough](#ui--ux-walkthrough) · [Cash Flow Charts](#cash-flow-charts) · [Quick Start](#quick-start) · [Updates & Progress](#updates) · [Verification](#verification--test-results) · [Documentation](#documentation)
+[Overview](#overview) · [UI & UX Walkthrough](#ui--ux-walkthrough) · [Cash Flow Charts](#cash-flow-charts) · [Pie Charts](#pie-charts) · [Quick Start](#quick-start) · [Updates & Progress](#updates) · [Verification](#verification--test-results) · [Documentation](#documentation)
 
 </div>
 
@@ -151,6 +151,21 @@ Implemented following TVE's requirements on 23 December 2026, all five cash flow
 
 ---
 
+## Pie Charts
+
+![Pie chart of one participant's expenses, with the amounts and the total from the file](smart-report-field-mapping/docs/images/expenses-pie.png)
+
+A pie chart shows how one total is made up. If the data cannot support one, it is not in the list of charts. It is never added automatically.
+
+- **Energy business case:** the expenses or revenue of FlexPool VPP in each year, by item.
+- **HVAC model:** where the retailers' revenue goes. The participants with a loss have no pie chart.
+- **Cash flow results:** revenue or costs per contract period, or where the revenue goes in a single period.
+- **Other files:** only when one figure is the sum of the others, or when percentages make 100.
+
+To add one, open **Pick the sections** or **Add block** and choose **draw pie chart**. Use its settings button to pick another total. [The exact rules](smart-report-field-mapping/docs/VISUALIZATIONS.md#when-a-pie-chart-is-offered) are in the docs.
+
+---
+
 ## Quick Start
 
 ### Run the Packaged App (Java 21 Only)
@@ -206,6 +221,7 @@ npm run e2e
 | Five cash flow charts with matching auditable tables | Included |
 | Cash flow participant & interest rate selection (Step 2 & in-place on Step 3) | Included |
 | Complete UI/UX polish: CSS design tokens, inline SVG icons, interactive stepper, drag-and-drop & bundled examples, mapper guidance, safe *Make my report now*, split desktop & tabbed mobile workspace, cross-view Undo/Redo (`Ctrl+Z`/`Ctrl+Y`), title-based PDF filenames, WCAG 2.2 AA accessibility | Included |
+| Pie charts, offered only when the parts add up to a total in the file | In this repository |
 | What-if section: adjust an input and inspect the effect | Reported working on 19 December; awaiting client decision before integration here |
 
 ## Updates
@@ -214,6 +230,7 @@ Newest first. Each major update to this repository is logged here.
 
 | Date | Update |
 |---|---|
+| **27 December 2026** | Added pie charts for parts of a whole, such as a cost breakdown. The app lists one only when the file has a total, the parts add up to it and none is negative. |
 | **25 December 2026** | Completed the full UI/UX finish across all three steps: sectioned CSS design system and inline SVG icon set, interactive stepper, plain-English error cards with expandable technical details, real file drag-and-drop and three bundled examples, grouped/filterable ZIP picker, side-by-side field mapper with missing-field focus links, safe *Make my report now* with inline confirmation and single-step Undo/Redo, split desktop & Preview-first mobile report workspace with in-place settings, unified cross-view Undo/Redo (`Ctrl+Z`/`Ctrl+Y`), Windows-safe title-based PDF filenames, new `browser-ui-ux.mjs` Playwright suite, and updated `smart-report.jar`. |
 | **24 December 2026** | Added TVE's example dataset as `try-it/ecosphere-examples.zip` and verified web + PDF report generation across all 16 results. |
 | **24 December 2026** | Merged the configurable report canvas, Scratch-style snap-together block workspace, and movable/splittable tables with the Ecosphere cash flow release. |
@@ -223,16 +240,17 @@ Newest first. Each major update to this repository is logged here.
 
 ## Verification & Test Results
 
-Recorded on **25 December 2026** against the packaged `smart-report.jar` with zero browser console errors and zero external network requests:
+Recorded on **27 December 2026** against the packaged `smart-report.jar` with zero browser console errors and zero external network requests:
 
 | Test Suite | Coverage | Result |
 |---|---|---|
-| **Backend (JUnit / Spring Boot)** | Model readers, field mapping, actor privacy filtering, templates, cash flow charts, PDF generation, API contracts | **140 passed** |
+| **Backend (JUnit / Spring Boot)** | Model readers, field mapping, actor privacy filtering, templates, cash flow charts, PDF generation, API contracts | **147 passed** |
 | **Frontend Unit Tests** | Layout ordering & `.srg` serialization (`layout.ts`), unified Undo/Redo history (`history.ts`), friendly error formatting (`errors.ts`), safe PDF filenames (`filename.ts`) | **32 passed** |
 | **Browser E2E (`browser.mjs`)** | Upload, HTML/PDF generation, figure-to-source tracing, `.srg` round-trip | **Passed** |
 | **Browser E2E (`tables.mjs`)** | Splitting, dragging/moving, removing, and rejoining individual tables | **Passed** |
 | **Browser E2E (`browser-cash-flow.mjs`)** | Cash flow ZIP results, participant/interest rate switching, all five charts | **Passed** |
 | **Browser E2E (`browser-ui-ux.mjs`)** | File drop, bundled examples, ZIP filtering, mapper guidance, safe *Make my report now*, cross-view Undo/Redo & shortcuts, in-place Step 3 settings, privacy & `localStorage` check, mobile Preview/Edit tabs, error handling, keyboard-only flow, responsive widths (`360–1920 px` & 200% zoom) | **Passed** |
+| **Browser E2E (`browser-pie.mjs`)** | A pie chart is offered for a file with a matching total, not for one without; picking another total; PDF | **Passed** |
 
 ---
 
