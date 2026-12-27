@@ -279,7 +279,7 @@ Built as a **Hanze VIP2 team internship project** in collaboration with **The Va
 - **Saketh**
 - **Satvik**
 
-Shared team repository: [inver-byte/Smart-Report-Studio](https://github.com/inver-byte/Smart-Report-Studio)
+This is the Shared team repository
 
 ---
 
