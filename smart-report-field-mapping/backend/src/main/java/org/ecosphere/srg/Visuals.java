@@ -4,6 +4,7 @@ import java.awt.*;
 import java.awt.geom.*;
 import java.awt.image.BufferedImage;
 import java.io.*;
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.*;
 import java.util.List;
@@ -36,6 +37,10 @@ final class Visuals {
           "balances-line",
           "rates-curve",
           "comparison-bars",
+          "financials-pie",
+          "period-pie",
+          "statement-pie",
+          "metrics-pie",
           "diagram");
 
   /** Dated results bring their own chart data. Each of these charts belongs to one section. */
@@ -90,6 +95,7 @@ final class Visuals {
     GROUPED,
     BARS,
     TIMELINE,
+    PIE,
     DIAGRAM
   }
 
@@ -112,6 +118,7 @@ final class Visuals {
       boolean participantChoice,
       int minParticipants,
       CashChart cash,
+      Cell whole,
       DecimalFormat format) {
     Plan(
         String type,
@@ -132,7 +139,7 @@ final class Visuals {
         int minParticipants) {
       this(
           type, kind, source, title, caption, description, axis, series, bars, unit, graph,
-          measureOptions, chosen, maxMeasures, participantChoice, minParticipants, null, null);
+          measureOptions, chosen, maxMeasures, participantChoice, minParticipants, null, null, null);
     }
   }
 
@@ -224,8 +231,8 @@ final class Visuals {
   /**
    * The archive's automatic selection, kept for one-click defaults and version 1 layouts: one
    * time series and one comparison when the data supports them, and every cash flow chart whose
-   * section is in the report. The e3value diagram is never
-   * recommended; it stays an explicit choice (see docs/VISUALIZATIONS.md).
+   * section is in the report. Pie charts and the e3value diagram are never
+   * recommended; they stay an explicit choice (see docs/VISUALIZATIONS.md).
    */
   static List<String> recommended(Map<String, Plan> plans) {
     var out = new ArrayList<String>();
@@ -263,6 +270,10 @@ final class Visuals {
       case "metrics-breakdown" -> metricsBreakdown(d, measures);
       case "statement-bars", "timeline-lanes", "balances-line", "rates-curve", "comparison-bars" ->
           cash(d, type, measures);
+      case "financials-pie" -> pie(type, "financials", financialSplits(d), d, measures);
+      case "period-pie" -> pie(type, "period", periodSplits(d), d, measures);
+      case "statement-pie" -> pie(type, "statement", statementSplits(d), d, measures);
+      case "metrics-pie" -> pie(type, "metrics", metricSplits(d), d, measures);
       case "diagram" -> diagram(d, measures);
       default -> throw Problem.input("Unknown visualization type.");
     };
@@ -281,6 +292,11 @@ final class Visuals {
           case LINE -> renderLineChart(p.axis(), p.series(), p.unit());
           case GROUPED -> renderGroupedBars(p.axis(), p.series(), p.unit());
           case BARS -> renderHorizontalBars(p.bars(), p.unit());
+          case PIE ->
+              renderPie(
+                  p.bars(),
+                  p.unit(),
+                  p.whole() == null ? "" : formatCell(p.whole(), p.format()));
           case DIAGRAM ->
               p.graph().edges().isEmpty()
                   ? renderParticipantOverview(p.graph())
@@ -289,6 +305,7 @@ final class Visuals {
     var cells = new ArrayList<Cell>();
     for (var s : p.series()) cells.addAll(s.cells());
     for (var b : p.bars()) cells.add(b.cell());
+    if (p.whole() != null) cells.add(p.whole());
     return new Visual(id, p.type(), t, c, image, alt(t, p), List.copyOf(cells));
   }
 
@@ -615,9 +632,222 @@ final class Visuals {
           };
       return new Plan(
           type, kind, block, chart.title(), chart.caption(), description, List.of(), List.of(),
-          List.of(), "", null, List.of(), List.of(), 0, false, 1, chart, d.format());
+          List.of(), "", null, List.of(), List.of(), 0, false, 1, chart, null, d.format());
     }
     return null;
+  }
+
+  /** One whole and its parts. {@code whole} is null when the parts are percentages of 100. */
+  private record Split(
+      String key, String label, String title, String caption, List<BarItem> parts, Cell whole) {}
+
+  /** More slices than this cannot be told apart. Merging small ones would invent a figure. */
+  static final int MAX_SLICES = 6;
+
+  private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
+
+  /**
+   * A pie chart states that its slices make up a whole, so it exists only when the file itself
+   * shows that. Each analyser below pairs parts with a total from the same table, and {@link
+   * #addSplit} keeps the pairs that really add up. Each remaining split is one choice for the user.
+   */
+  private static Plan pie(
+      String type, String source, List<Split> splits, Data d, List<String> measures) {
+    if (splits.isEmpty()) return null;
+    var options = splits.stream().map(s -> new Option(s.key(), s.label())).toList();
+    // Suggest the split with the most slices; the first one wins a tie.
+    var best = splits.getFirst();
+    for (var s : splits) if (s.parts().size() > best.parts().size()) best = s;
+    var chosen = choose(measures, options, List.of(best.key()), 1);
+    var split =
+        splits.stream().filter(s -> s.key().equals(chosen.getFirst())).findFirst().orElseThrow();
+    String unit = cellUnit(split.parts().getFirst().cell());
+    return new Plan(
+        type, Kind.PIE, source, split.title(), split.caption() + unitSuffix(unit) + ".",
+        "Pie chart of how one total in the file is made up. Offered only when the parts add up to"
+            + " that total and none is negative.",
+        List.of(), List.of(), split.parts(), unit, null, options, chosen, 1, false, 1, null,
+        split.whole(), d.format());
+  }
+
+  /** Adds a split when its parts are comparable, not negative and add up to the whole. */
+  private static void addSplit(
+      List<Split> out, Data d, String key, String label, String title, String caption,
+      List<Row> parts, Cell whole) {
+    if (parts.isEmpty()) return;
+    String unit = cellUnit(whole == null ? parts.getFirst().cells().getFirst() : whole);
+    var total = whole == null ? HUNDRED : displayValue(whole);
+    if (total == null || total.signum() <= 0) return;
+    var sum = BigDecimal.ZERO;
+    var slices = new ArrayList<BarItem>();
+    for (var r : parts) {
+      var c = r.cells().getFirst();
+      var v = displayValue(c);
+      if (v == null || v.signum() < 0 || !cellUnit(c).equals(unit)) return;
+      sum = sum.add(v);
+      if (v.signum() > 0)
+        slices.add(
+            new BarItem(r.label(), r.label(), v.doubleValue(), formatCell(c, d.format()), c));
+    }
+    // Room for rounding in the file: 0.1% of the total.
+    if (sum.subtract(total).abs().compareTo(total.movePointLeft(3)) > 0) return;
+    if (slices.size() < 2 || slices.size() > MAX_SLICES) return;
+    out.add(new Split(key, label, title, caption, List.copyOf(slices), whole));
+  }
+
+  /** Each year's revenue, expense and investment lines, checked against that year's total. */
+  private static List<Split> financialSplits(Data d) {
+    var out = new ArrayList<Split>();
+    var kinds = new LinkedHashMap<String, String>();
+    kinds.put("cashFlow.expenses", " · expense");
+    kinds.put("cashFlow.revenue", " · revenue");
+    kinds.put("cashFlow.investment", " · investment");
+    for (var t : active(d, "financials")) {
+      String who = t.title().replaceFirst(" · [^·]*$", "");
+      for (var kind : kinds.entrySet())
+        for (var total : t.rows()) {
+          if (!total.measureKey().equals(kind.getKey())) continue;
+          for (int i = 0; i < t.columns().size(); i++) {
+            var parts = new ArrayList<Row>();
+            for (var r : t.rows())
+              if (r != total && r.label().endsWith(kind.getValue()))
+                parts.add(
+                    new Row(
+                        r.label().substring(0, r.label().length() - kind.getValue().length()),
+                        List.of(r.cells().get(i))));
+            String when = t.columns().get(i);
+            addSplit(
+                out, d, Table.digest("financials", t.owner(), kind.getKey() + "\0" + when),
+                who + " · " + total.label() + " · " + when,
+                total.label() + " by item — " + who + ", " + when,
+                "Items that make up the " + total.label().toLowerCase(Locale.ROOT) + " of " + who
+                    + " in " + when,
+                parts, total.cells().get(i));
+          }
+        }
+    }
+    return out;
+  }
+
+  /** Revenue that covers the expenses splits into those expenses and what is left over. */
+  private static List<Split> periodSplits(Data d) {
+    var out = new ArrayList<Split>();
+    for (var t : active(d, "period")) {
+      var cells = new HashMap<String, Cell>();
+      for (var r : t.rows()) if (r.cells().size() == 1) cells.put(r.measureKey(), r.cells().getFirst());
+      revenueSplit(
+          out, d, Table.digest("period", t.owner(), "revenue"), t.title(), cells, "TOTAL_REVENUE",
+          Map.of("TOTAL_EXPENSES", "Expenses", "NET_VALUE", "Net value"));
+    }
+    return out;
+  }
+
+  /**
+   * Several contract periods: a row's periods, checked against its Total column. One contract
+   * period: each participant's revenue, as in {@link #periodSplits}.
+   */
+  private static List<Split> statementSplits(Data d) {
+    var out = new ArrayList<Split>();
+    for (var t : active(d, "statement"))
+      for (var r : t.rows()) {
+        if (r.cells().size() != t.columns().size() || r.cells().size() < 3) continue;
+        var first = r.cells().getFirst();
+        if (r.cells().stream().allMatch(c -> c.property().equals(first.property()))) {
+          int last = t.columns().size() - 1;
+          if (!t.columns().get(last).equals("Total")) continue;
+          var parts = new ArrayList<Row>();
+          for (int i = 0; i < last; i++)
+            parts.add(new Row(t.columns().get(i), List.of(r.cells().get(i))));
+          String what = r.label().replaceFirst(" \\([^()]*\\)$", "");
+          addSplit(
+              out, d, Table.digest("statement", first.element(), first.property()),
+              t.title() + " · " + what,
+              what + " by contract period — " + t.title(),
+              "How the total is spread over the contract periods, which can differ in length",
+              parts, r.cells().get(last));
+        } else {
+          var cells = new HashMap<String, Cell>();
+          for (var c : r.cells()) cells.put(c.property(), c);
+          revenueSplit(
+              out, d, Table.digest("statement", first.element(), "revenue"), r.label(), cells,
+              "revenue",
+              Map.of(
+                  "operatingExpenses", "Operating expenses",
+                  "investment", "Investment",
+                  "netValue", "Net value"));
+        }
+      }
+    return out;
+  }
+
+  private static void revenueSplit(
+      List<Split> out, Data d, String key, String who, Map<String, Cell> cells, String revenue,
+      Map<String, String> labels) {
+    if (!cells.containsKey(revenue) || !cells.keySet().containsAll(labels.keySet())) return;
+    var parts =
+        labels.entrySet().stream()
+            .sorted(Map.Entry.comparingByValue(Comparator.comparing(l -> SPLIT_ORDER.indexOf(l))))
+            .map(e -> new Row(e.getValue(), List.of(cells.get(e.getKey()))))
+            .toList();
+    addSplit(
+        out, d, key, who + " · Revenue", "Where the revenue goes — " + who,
+        "Revenue of " + who + ", split into costs and the net value that is left", parts,
+        cells.get(revenue));
+  }
+
+  private static final List<String> SPLIT_ORDER =
+      List.of("Expenses", "Operating expenses", "Investment", "Net value");
+
+  /**
+   * Any other file does not say which figures belong together. A participant's figures in one unit
+   * count as parts when one of them is the sum of all the others, or when percentages make 100, in
+   * every period. A match in one period only could be a coincidence.
+   */
+  private static List<Split> metricSplits(Data d) {
+    var out = new ArrayList<Split>();
+    for (var t : active(d, "metrics")) {
+      // A missing figure could be one of the parts.
+      if (t.rows().stream().flatMap(r -> r.cells().stream()).anyMatch(c -> c.value() == null))
+        continue;
+      var byUnit = new LinkedHashMap<String, List<Row>>();
+      for (var r : t.rows())
+        if (r.cells().size() == t.columns().size() && !r.cells().isEmpty())
+          byUnit.computeIfAbsent(cellUnit(r.cells().getFirst()), k -> new ArrayList<>()).add(r);
+      for (var group : byUnit.entrySet()) {
+        var totals = new ArrayList<Row>(group.getValue());
+        if (group.getKey().equals("%")) totals.add(null);
+        for (var total : totals) {
+          var parts = group.getValue().stream().filter(r -> r != total).toList();
+          var found = new ArrayList<Split>();
+          boolean always = true;
+          for (int i = 0; i < t.columns().size() && always; i++) {
+            int at = i, before = found.size();
+            String when = t.columns().get(i);
+            String what =
+                total == null
+                    ? "Shares of 100%"
+                    : total.label().replaceFirst(" \\([^()]*\\)$", "");
+            addSplit(
+                found, d,
+                Table.digest(
+                    "metrics", t.owner(),
+                    (total == null ? "%" : total.measureKey()) + "\0" + t.part() + "\0" + when),
+                t.title() + " · " + what + " · " + when,
+                what + " — " + t.title() + ", " + when,
+                total == null
+                    ? "Percentages that make up 100% together"
+                    : "Figures that add up to " + what,
+                parts.stream().map(r -> new Row(r.label(), List.of(r.cells().get(at)))).toList(),
+                total == null ? null : total.cells().get(i));
+            always = found.size() > before;
+          }
+          if (!always) continue;
+          out.addAll(found);
+          break;
+        }
+      }
+    }
+    return out;
   }
 
   private static Plan diagram(Data d, List<String> measures) {
@@ -758,6 +988,11 @@ final class Visuals {
     return vals;
   }
 
+  private static BigDecimal displayValue(Cell c) {
+    if (c.value() == null) return null;
+    return c.fractionalPercent() ? c.value().movePointRight(2) : c.value();
+  }
+
   private static double displayDouble(Cell c) {
     if (c.value() == null) return Double.NaN;
     var n = c.fractionalPercent() ? c.value().movePointRight(2) : c.value();
@@ -810,6 +1045,17 @@ final class Visuals {
                   String.join(
                       "; ", p.bars().stream().map(i -> i.label() + " " + i.formatted()).toList()))
               .append(".");
+      case PIE -> {
+        b.append("Pie chart")
+            .append(unitSuffix(p.unit()))
+            .append(": ")
+            .append(
+                String.join(
+                    "; ", p.bars().stream().map(i -> i.label() + " " + i.formatted()).toList()))
+            .append(".");
+        if (p.whole() != null)
+          b.append(" Total ").append(formatCell(p.whole(), p.format())).append(".");
+      }
       case DIAGRAM -> {
         var names = new HashMap<String, String>();
         var parts = new ArrayList<String>();
@@ -1594,7 +1840,117 @@ final class Visuals {
   }
 
   // ---------------------------------------------------------------------------
-  // 8. Shared drawing helpers
+  // 8. Pie chart renderer
+  // ---------------------------------------------------------------------------
+
+  /** Neighbouring slices, including the last and the first, stay apart for colour-blind readers. */
+  private static final Color[] SLICES = {
+    PALETTE[1], PALETTE[0], PALETTE[4], PALETTE[3], PALETTE[2], PALETTE[5]
+  };
+
+  /**
+   * Slices run clockwise from the top in table order. Numbers link each slice to its row in the
+   * list, so the chart also works without colour. The list shows the file's own amounts and never a
+   * calculated percentage.
+   */
+  static String renderPie(List<BarItem> parts, String unit, String total) {
+    int rowH = 54, d = 330, top = 22;
+    int rows = parts.size() + (total.isEmpty() ? 0 : 1);
+    int height = Math.max(d + 2 * top, rows * rowH + 2 * top);
+    var img = new BufferedImage(WIDTH, height, BufferedImage.TYPE_INT_RGB);
+    var g = createGraphics(img);
+    try {
+      g.setColor(BG);
+      g.fillRect(0, 0, WIDTH, height);
+
+      double sum = parts.stream().mapToDouble(BarItem::value).sum();
+      double cx = 200, cy = height / 2.0, radius = d / 2.0;
+      double angle = 90;
+      for (int i = 0; i < parts.size(); i++) {
+        double sweep = 360 * parts.get(i).value() / sum;
+        var slice = new Arc2D.Double(cx - radius, cy - radius, d, d, angle, -sweep, Arc2D.PIE);
+        g.setColor(SLICES[i]);
+        g.fill(slice);
+        angle -= sweep;
+      }
+      // White lines between slices, drawn last so a thin slice keeps its colour on both sides.
+      g.setColor(BG);
+      g.setStroke(new BasicStroke(2f));
+      angle = 90;
+      for (var part : parts) {
+        double a = Math.toRadians(angle);
+        g.draw(
+            new Line2D.Double(cx, cy, cx + radius * Math.cos(a), cy - radius * Math.sin(a)));
+        angle -= 360 * part.value() / sum;
+      }
+      angle = 90;
+      g.setFont(bold(21f));
+      for (int i = 0; i < parts.size(); i++) {
+        double sweep = 360 * parts.get(i).value() / sum;
+        // A thinner slice has no room for its number; its colour and place in the list remain.
+        if (sweep >= 14) {
+          double mid = Math.toRadians(angle - sweep / 2);
+          g.setColor(BG);
+          drawCenteredString(
+              g,
+              String.valueOf(i + 1),
+              (int) Math.round(cx + radius * 0.72 * Math.cos(mid)),
+              (int) Math.round(cy - radius * 0.72 * Math.sin(mid)) + 7);
+        }
+        angle -= sweep;
+      }
+
+      int left = 420, right = WIDTH - 30;
+      int y = (height - rows * rowH) / 2;
+      for (int i = 0; i < parts.size(); i++, y += rowH) {
+        int mid = y + rowH / 2;
+        g.setColor(SLICES[i]);
+        g.fillRoundRect(left, mid - 17, 34, 34, 8, 8);
+        g.setColor(BG);
+        g.setFont(bold(19f));
+        drawCenteredString(g, String.valueOf(i + 1), left + 17, mid + 7);
+        g.setColor(INK);
+        g.setFont(regular(20f));
+        String amount = withUnit(parts.get(i).formatted(), unit);
+        int room = right - left - 70 - g.getFontMetrics(bold(20f)).stringWidth(amount);
+        g.drawString(fit(g, parts.get(i).label(), room), left + 48, mid + 7);
+        g.setFont(bold(20f));
+        drawRight(g, amount, right, mid + 7);
+        g.setColor(GRID);
+        g.setStroke(new BasicStroke(1f));
+        if (i < rows - 1) g.drawLine(left, y + rowH, right, y + rowH);
+      }
+      if (!total.isEmpty()) {
+        int mid = y + rowH / 2;
+        g.setColor(INK);
+        g.setFont(bold(20f));
+        g.drawString("Total", left + 48, mid + 7);
+        drawRight(g, withUnit(total, unit), right, mid + 7);
+      }
+    } finally {
+      g.dispose();
+    }
+    return toDataUri(img);
+  }
+
+  /** Shortens a label to the room beside its amount, so the two never overlap. */
+  private static String fit(Graphics2D g, String s, int room) {
+    var fm = g.getFontMetrics();
+    int max = s.length();
+    while (max > 4 && fm.stringWidth(truncate(s, max)) > room) max--;
+    return truncate(s, max);
+  }
+
+  private static String withUnit(String value, String unit) {
+    return unit == null || unit.isBlank() ? value : value + " " + unit;
+  }
+
+  private static void drawRight(Graphics2D g, String s, int right, int baselineY) {
+    g.drawString(s, right - g.getFontMetrics().stringWidth(s), baselineY);
+  }
+
+  // ---------------------------------------------------------------------------
+  // 9. Shared drawing helpers
   // ---------------------------------------------------------------------------
 
   static Graphics2D createGraphics(BufferedImage img) {
