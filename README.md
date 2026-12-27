@@ -6,12 +6,14 @@
 
 *Hanze VIP2 internship project for The Value Engineers (TVE) — Arnav's working version*
 
-[![Java 21](https://img.shields.io/badge/Java-21-193e34?style=flat-square)](https://adoptium.net/)
-[![Spring Boot 3.5](https://img.shields.io/badge/Spring%20Boot-3.5.8-205640?style=flat-square)](https://spring.io/projects/spring-boot)
-[![Angular 20](https://img.shields.io/badge/Angular-20.3%20Zoneless-193e34?style=flat-square)](https://angular.dev/)
-[![WCAG 2.2 AA](https://img.shields.io/badge/Accessibility-WCAG%202.2%20AA-205640?style=flat-square)](#ui--ux-walkthrough)
-[![Offline First](https://img.shields.io/badge/Runtime-100%25%20Offline-2c5e4f?style=flat-square)](#core-principles)
-[![Tests](https://img.shields.io/badge/Tests-140%20Java%20%7C%2032%20Frontend%20%7C%204%20E2E-1f6f4a?style=flat-square)](#verification--test-results)
+<p align="center">
+  <a href="https://adoptium.net/"><img src="smart-report-field-mapping/docs/images/badges/java-21.svg" alt="Java 21" /></a>
+  <a href="https://spring.io/projects/spring-boot"><img src="smart-report-field-mapping/docs/images/badges/spring-boot.svg" alt="Spring Boot 3.5.8" /></a>
+  <a href="https://angular.dev/"><img src="smart-report-field-mapping/docs/images/badges/angular-20.svg" alt="Angular 20.3 Zoneless" /></a>
+  <a href="#ui--ux-walkthrough"><img src="smart-report-field-mapping/docs/images/badges/wcag-aa.svg" alt="Accessibility WCAG 2.2 AA" /></a>
+  <a href="#core-principles"><img src="smart-report-field-mapping/docs/images/badges/offline-first.svg" alt="Runtime 100% Offline" /></a>
+  <a href="#verification--test-results"><img src="smart-report-field-mapping/docs/images/badges/tests-passing.svg" alt="Tests: 140 Java, 32 Frontend, 4 E2E" /></a>
+</p>
 
 [Overview](#overview) · [UI & UX Walkthrough](#ui--ux-walkthrough) · [Cash Flow Charts](#cash-flow-charts) · [Quick Start](#quick-start) · [Updates & Progress](#updates) · [Verification](#verification--test-results) · [Documentation](#documentation)
 
