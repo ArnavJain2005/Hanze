@@ -63,7 +63,7 @@ Filtering happens in the adapter, before the author template runs. A new immutab
 
 ## Limits, failures and storage
 
-Default limits are 2 MiB for the model, 16 KiB for the template, JSON depth 80, 1.2 MB of UTF-8 HTML, 8 MiB of PDF, two concurrent PDF jobs and 45 seconds per PDF conversion. Large series and section counts are bounded independently. The operating system starts the PDF worker with a 192 MiB Java heap. Only app-generated inline PNGs can be loaded by the renderer. Browser previews carry a strict CSP and an empty iframe sandbox.
+Default limits are 2 MiB for the model, 64 KiB for the template, JSON depth 80, 1.2 MB of UTF-8 HTML, 8 MiB of PDF, two concurrent PDF jobs and 45 seconds per PDF conversion. Large series and section counts are bounded independently. The operating system starts the PDF worker with a 192 MiB Java heap. Only app-generated inline PNGs can be loaded by the renderer. Browser previews carry a strict CSP and an empty iframe sandbox.
 
 To change a configurable limit, append a Spring command-line option, e.g. `--srg.max-depth=60`, `--srg.max-template-bytes=8192`, `--srg.max-html-bytes=750000`, `--srg.pdf-timeout-seconds=60`, or `--srg.ttl-seconds=600`. The multipart limits and application limits apply together. See application.properties for the exact names.
 

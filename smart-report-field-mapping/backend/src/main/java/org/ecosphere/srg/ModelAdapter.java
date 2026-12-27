@@ -8,7 +8,12 @@ import java.util.*;
 
 record Actor(String id, String name, String role, String logo) {}
 
-record ValueGraph(String title, List<Node> nodes, List<Edge> edges) {
+/**
+ * The value model behind a report view. {@code nodes} and {@code edges} are the plain lists other
+ * code reads; {@code versions} holds the drawings. A result over several contract periods has one
+ * drawing per different model variant, and the first one is shown unless the reader picks another.
+ */
+record ValueGraph(String title, List<Node> nodes, List<Edge> edges, List<Version> versions) {
   record Node(String id, String name, String role, boolean segment, List<String> activities) {
     Node {
       activities = List.copyOf(activities);
@@ -17,24 +22,47 @@ record ValueGraph(String title, List<Node> nodes, List<Edge> edges) {
 
   record Edge(String fromId, String toId, String label) {}
 
+  record Version(String key, String label, E3Diagram diagram) {}
+
   ValueGraph {
     nodes = List.copyOf(nodes);
     edges = List.copyOf(edges);
+    versions = List.copyOf(versions);
+  }
+
+  static ValueGraph of(String title, E3Diagram d) {
+    return of(title, List.of(new Version("model", "", d)));
+  }
+
+  static ValueGraph of(String title, List<Version> versions) {
+    var d = versions.getFirst().diagram();
+    var byId = d.byId();
+    var nodes =
+        d.participants().stream()
+            .map(
+                n ->
+                    new Node(
+                        n.id(),
+                        n.name(),
+                        n.role(),
+                        n.kind().equals(E3Diagram.SEGMENT),
+                        d.nodes().stream()
+                            .filter(v -> n.id().equals(v.parent()))
+                            .map(E3Diagram.Node::name)
+                            .toList()))
+            .toList();
+    var edges = new LinkedHashSet<Edge>();
+    for (var e : d.exchanges()) {
+      String from = E3Diagram.holder(byId, e.from()), to = E3Diagram.holder(byId, e.to());
+      for (var f : e.flows())
+        if (!from.equals(to))
+          edges.add(new Edge(f.back() ? to : from, f.back() ? from : to, f.label()));
+    }
+    return new ValueGraph(title, nodes, List.copyOf(edges), versions);
   }
 
   static ValueGraph fromActors(String title, List<Actor> actors) {
-    var nodes =
-        actors.stream()
-            .map(
-                a ->
-                    new Node(
-                        a.id(),
-                        a.name(),
-                        a.role(),
-                        "Market segment".equalsIgnoreCase(a.role()),
-                        List.of()))
-            .toList();
-    return new ValueGraph(title, nodes, List.of());
+    return of(title, E3Diagram.ofActors(actors).limited());
   }
 }
 

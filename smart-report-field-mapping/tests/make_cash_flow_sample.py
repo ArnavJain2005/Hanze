@@ -127,7 +127,7 @@ PERIODS = [
 ]
 
 
-def evaluation(label, path, markets, rate, rows):
+def evaluation(label, path, markets, rate, rows, folder):
     """rows: per period (variant, revenue, own costs, courier fee, bought, sold)."""
     periods, flows, sums = [], {WORKSHOP: [], RIDERS: [], COURIER: []}, {}
     for n, ((name, start, end, months), row) in enumerate(zip(PERIODS, rows), 1):
@@ -155,6 +155,7 @@ def evaluation(label, path, markets, rate, rows):
             "actors": actors, "duration": {"amount": months, "unit": "month"},
             "modelName": "Bike repair", "variant": variant,
             "variantId": variant.lower().replace(" ", "-"), "markets": markets,
+            "source": f"contract-periods/{folder}-{n}.json",
             "period": {"number": n, "name": name, "amount": months, "unit": "month",
                        "startDate": start.isoformat(), "endDateExclusive": end.isoformat()},
         })
@@ -171,8 +172,74 @@ def evaluation(label, path, markets, rate, rows):
         "actors": actors, "operatingTiming": "endDateExclusive"}}
 
 
+E3 = "nl.thevalueengineers.ecosphere.e3value.metamodel."
+
+
+def value_model(variant, months, actors, exchanges):
+    """The e3value model behind one result, in the export format of Ecosphere.
+
+    exchanges: (buyer, seller, need of the buyer, value object the seller gives for money).
+    An interface lists its incoming offering first and its outgoing offering second.
+    """
+    parts, count = [], 0
+
+    def add(kind, **fields):
+        nonlocal count
+        count += 1
+        part = {"id": fields.pop("id", f"{kind.split('.')[1].lower()}-{count}"),
+                "withFormula": fields.pop("withFormula", []), "name": fields.pop("name", None),
+                **fields, "@type": E3 + kind}
+        parts.append(part)
+        return part
+
+    def result(owner, name, value):
+        return {"id": f"{owner}-{name.lower()}", "withFormula": [], "name": name,
+                "value": str(value), "type": 1, "@type": E3 + "modelelement.Formula"}
+
+    coins = add("e3value.ValueObject", name="MONEY", unitOfMeasurement="Euro (EUR)", ofValuePort=[])
+    for a in actors:
+        add("e3value.MarketSegment" if a["role"] == "segment" else "e3value.Actor",
+            id=a["actorId"], name=a["name"], performsValueActivity=[], withFormula=[
+                result(a["actorId"], "TOTAL_REVENUE", a["revenue"]),
+                result(a["actorId"], "TOTAL_EXPENSES", a["operatingExpenses"]),
+                result(a["actorId"], "NET_VALUE", a["netValue"])])
+    for buyer, seller, need, thing in exchanges:
+        goods = add("e3value.ValueObject", name=thing, unitOfMeasurement="Service", ofValuePort=[])
+        moves = [add("e3value.ValueTransfer")["id"] for _ in range(2)]
+        for party, is_buyer in ((buyer, True), (seller, False)):
+            ports = []
+            for thing_, move, given in ((goods, moves[0], not is_buyer), (coins, moves[1], is_buyer)):
+                port = add("e3value.ValuePort", ofSourceValueTransfer=[move] if given else [],
+                           ofDestinationValueTransfer=[] if given else [move])
+                thing_["ofValuePort"].append(port["id"])
+                ports.append((given, port["id"]))
+            offers = [add("e3value.ValueOffering", consistsOfValuePort=[p])["id"]
+                      for _, p in sorted(ports)]
+            points = [add("e3path.DependencyConnectionPoint")["id"] for _ in range(2)]
+            add("e3path.ValueInterface", assignedToContainer=party,
+                withDependencyConnectionPoint=points[0], consistsOfValueOffering=offers)
+            add("e3path.CustomerNeed" if is_buyer else "e3path.BoundaryElement",
+                name=need if is_buyer else "Service delivered", assignedToContainer=party,
+                withDependencyConnectionPoint=points[1])
+            add("e3path.DependencyPathSegment", withFirstDependencyConnectionPoint=points[1],
+                withSecondDependencyConnectionPoint=points[0])
+        add("e3value.ValueTransaction", name=thing + " exchange", withValueTransfer=moves)
+    return {"@type": E3 + "modelelement.Model", "id": "model-" + variant.lower().replace(" ", "-"),
+            "name": "Bike repair", "contractPeriodAmount": months, "contractPeriodUnit": "month",
+            "containsModelElement": parts}
+
+
+REPAIR = (RIDERS, WORKSHOP, "Need for a working bike", "Bike repair")
+PICKUP = (WORKSHOP, COURIER, "Need for bike transport", "Bike pickup and return")
+
+
+def exchanges(actors):
+    return [REPAIR] + ([PICKUP] if any(a["actorId"] == COURIER for a in actors) else [])
+
+
 def single(variant, markets, actors):
-    return {"kind": "single", "reporting": HEAD | {
+    return {"kind": "single", "model": value_model(variant, 3, actors, exchanges(actors)),
+            "reporting": HEAD | {
         "modelName": "Bike repair", "variant": variant, "markets": markets,
         "duration": {"amount": 3, "unit": "month"}, "actors": actors}}
 
@@ -190,11 +257,11 @@ def main():
     files = {
         "evaluations/01-steady.json": ("Steady workshop", "evaluation", evaluation(
             "Steady workshop", "Workshop only", [], 0.04,
-            [("Workshop only", 9000, 6000, 0, 0, 0), ("Workshop only", 27000, 18000, 0, 0, 0)])),
+            [("Workshop only", 9000, 6000, 0, 0, 0), ("Workshop only", 27000, 18000, 0, 0, 0)], "01-steady")),
         "evaluations/02-pickup.json": ("Pickup service", "evaluation", evaluation(
             "Pickup service", "Add pickup", ["More riders", "Higher price"], 0.06,
             [("Workshop only", 10000, 11000, 0, 20000, 0),
-             ("Pickup by courier", 60000, 18000, 4500, 0, 3000)])),
+             ("Pickup by courier", 60000, 18000, 4500, 0, 3000)], "02-pickup")),
         "ledger.json": ("Cargo bike purchase", "ledger", ledger()),
         "singles/01-workshop-only.json": ("Bike repair / Workshop only", "single", single(
             "Workshop only", [], [
@@ -206,10 +273,19 @@ def main():
                 statement(COURIER, "Courier partner", "actor", 0.08, 1200, 0),
                 statement(RIDERS, "Bike riders", "segment", 0, 0, 8000, size=400)])),
     }
+    # An evaluation names one result file per contract period. Those files hold the value models.
+    sources = {}
+    for _, _, data in files.values():
+        for p in data["reporting"].get("periods", []):
+            sources[p["source"]] = {
+                "kind": "occurrence", "reporting": p,
+                "model": value_model(p["variant"], p["duration"]["amount"], p["actors"],
+                                     exchanges(p["actors"]))}
     index = HEAD | {"reports": [
         {"file": f, "label": label, "kind": kind} for f, (label, kind, _) in files.items()]}
     with zipfile.ZipFile(OUT / "cash-flow-results.zip", "w", zipfile.ZIP_DEFLATED) as z:
-        for name, data in [("index.json", index)] + [(f, v[2]) for f, v in files.items()]:
+        for name, data in [("index.json", index)] + [
+            (f, v[2]) for f, v in files.items()] + list(sources.items()):
             entry = zipfile.ZipInfo(name, (2026, 12, 23, 0, 0, 0))
             entry.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(entry, json.dumps(data, ensure_ascii=False, indent=1))

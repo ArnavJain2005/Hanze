@@ -143,8 +143,6 @@ final class Visuals {
     }
   }
 
-  private record DirKey(String from, String to) {}
-
   record SeriesData(String name, double[] values, String unit, List<Cell> cells) {}
 
   record BarItem(String key, String label, double value, String formatted, Cell cell) {}
@@ -297,16 +295,32 @@ final class Visuals {
                   p.bars(),
                   p.unit(),
                   p.whole() == null ? "" : formatCell(p.whole(), p.format()));
-          case DIAGRAM ->
-              p.graph().edges().isEmpty()
-                  ? renderParticipantOverview(p.graph())
-                  : renderExchangeDiagram(p.graph());
+          case DIAGRAM -> E3Scene.of(p.graph().versions().getFirst().diagram()).image();
         };
     var cells = new ArrayList<Cell>();
     for (var s : p.series()) cells.addAll(s.cells());
     for (var b : p.bars()) cells.add(b.cell());
     if (p.whole() != null) cells.add(p.whole());
     return new Visual(id, p.type(), t, c, image, alt(t, p), List.copyOf(cells));
+  }
+
+  static final String EDITED =
+      "Edited by the report author, so it may differ from the uploaded model. The figures in this"
+          + " report were not recalculated.";
+
+  /**
+   * The diagram as the author changed it in e3value mode. Moving parts keeps the model the same.
+   * Any other change adds a fixed sentence, which a custom caption cannot remove.
+   */
+  static Visual edited(String id, Plan p, E3Diagram d, String title, String caption) {
+    boolean same = p.graph().versions().stream().anyMatch(v -> v.diagram().sameModel(d));
+    boolean blank = title == null || title.isBlank();
+    String t =
+        !blank ? title : d.exchanges().isEmpty() ? "Participant overview (e3value)" : "Value model diagram (e3value)";
+    String c = caption == null || caption.isBlank() ? (same ? p.caption() : "") : caption;
+    if (!same) c = (c.isBlank() ? "" : c + (c.matches(".*[.!?]") ? " " : ". ")) + EDITED;
+    return new Visual(
+        id, p.type(), t, c, E3Scene.of(d).image(), t + ". Diagram. " + d.describe(), List.of());
   }
 
   // ---------------------------------------------------------------------------
@@ -851,23 +865,35 @@ final class Visuals {
   }
 
   private static Plan diagram(Data d, List<String> measures) {
-    noMeasures(measures);
     var g = d.view().graph();
     if (g == null || g.nodes().isEmpty()) return null;
-    boolean edges = !g.edges().isEmpty();
+    // A result over several periods has one drawing per model variant to pick from.
+    var options =
+        g.versions().size() < 2
+            ? List.<Option>of()
+            : g.versions().stream().map(v -> new Option(v.key(), v.label())).toList();
+    if (options.isEmpty()) noMeasures(measures);
+    var chosen = options.isEmpty() ? List.<String>of() : choose(measures, options, List.of(options.getFirst().key()), 1);
+    var version =
+        g.versions().stream()
+            .filter(v -> chosen.isEmpty() || v.key().equals(chosen.getFirst()))
+            .findFirst()
+            .orElseThrow();
+    boolean edges = !version.diagram().exchanges().isEmpty();
     String title = edges ? "Value model diagram (e3value)" : "Participant overview (e3value)";
     String caption =
         edges
-            ? "Actors (single border), market segments (stacked border), value activities"
-                + " (rounded boxes), and value exchanges."
-            : "Selected participants and roles represented in this report.";
+            ? "Who gives what to whom, and what comes back"
+                + (version.label().isEmpty() ? "." : ": " + version.label() + ".")
+            : "Participants only: this file has no value exchanges between them to draw.";
     return new Plan(
         "diagram", Kind.DIAGRAM, "actors", title, caption,
         edges
-            ? "Simplified e3value diagram of the selected actors, their activities and value"
-                + " exchanges. Excluded actors appear only as \"Other party\"."
-            : "Overview of the selected participants and their roles.",
-        List.of(), List.of(), List.of(), "", g, List.of(), List.of(), 0, false, 1);
+            ? "e3value diagram of the selected actors, their activities and value exchanges."
+                + " Excluded actors appear only as \"Other party\"."
+            : "Overview of the selected participants. Add the value exchanges in e3value mode.",
+        List.of(), List.of(), List.of(), "", ValueGraph.of(g.title(), List.of(version)), options,
+        chosen, options.isEmpty() ? 0 : 1, false, 1);
   }
 
   /** Validates a requested measure list against the options, or returns the defaults. */
@@ -1056,478 +1082,10 @@ final class Visuals {
         if (p.whole() != null)
           b.append(" Total ").append(formatCell(p.whole(), p.format())).append(".");
       }
-      case DIAGRAM -> {
-        var names = new HashMap<String, String>();
-        var parts = new ArrayList<String>();
-        for (var n : p.graph().nodes()) {
-          names.put(n.id(), n.name());
-          parts.add(
-              n.name()
-                  + " ("
-                  + n.role()
-                  + (n.activities().isEmpty() ? "" : "; " + String.join(", ", n.activities()))
-                  + ")");
-        }
-        b.append("Diagram. Participants: ").append(String.join("; ", parts)).append(".");
-        if (!p.graph().edges().isEmpty())
-          b.append(" Exchanges: ")
-              .append(
-                  String.join(
-                      "; ",
-                      p.graph().edges().stream()
-                          .map(
-                              e ->
-                                  names.getOrDefault(e.fromId(), "")
-                                      + " to "
-                                      + names.getOrDefault(e.toId(), "")
-                                      + ": "
-                                      + e.label())
-                          .toList()))
-              .append(".");
-      }
+      case DIAGRAM ->
+          b.append("Diagram. ").append(p.graph().versions().getFirst().diagram().describe());
     }
     return b.toString();
-  }
-
-  // ---------------------------------------------------------------------------
-  // 4. Simple e3value Diagram Renderer
-  // ---------------------------------------------------------------------------
-
-  private static String renderExchangeDiagram(ValueGraph graph) {
-    var allNodes = graph.nodes();
-    int maxNodes = Math.min(allNodes.size(), 10);
-    var nodes = allNodes.subList(0, maxNodes);
-    var nodeIds = new LinkedHashSet<String>();
-    nodes.forEach(n -> nodeIds.add(n.id()));
-
-    // Group parallel edges with identical (from, to) into a single clean arrow
-    var merged = new LinkedHashMap<DirKey, LinkedHashSet<String>>();
-    for (var e : graph.edges()) {
-      if (!nodeIds.contains(e.fromId()) || !nodeIds.contains(e.toId())) continue;
-      if (e.fromId().equals(e.toId())) continue;
-      merged
-          .computeIfAbsent(new DirKey(e.fromId(), e.toId()), k -> new LinkedHashSet<>())
-          .add(e.label());
-    }
-
-    int height = nodes.size() <= 2 ? 420 : nodes.size() <= 4 ? 560 : 620;
-    var img = new BufferedImage(WIDTH, height, BufferedImage.TYPE_INT_RGB);
-    var g = createGraphics(img);
-    try {
-      g.setColor(BG);
-      g.fillRect(0, 0, WIDTH, height);
-
-      int boxW = nodes.size() <= 4 ? 236 : 210;
-      Map<String, Rectangle2D.Double> boxes =
-          layoutNodes(nodes, merged.keySet(), boxW, height - 64);
-
-      for (var entry : merged.entrySet()) {
-        String fromId = entry.getKey().from();
-        String toId = entry.getKey().to();
-        var fromBox = boxes.get(fromId);
-        var toBox = boxes.get(toId);
-        if (fromBox == null || toBox == null) continue;
-        boolean hasReverse = merged.containsKey(new DirKey(toId, fromId));
-        var labels = List.copyOf(entry.getValue());
-        boolean monetary = labels.stream().anyMatch(Visuals::isMonetaryLabel);
-        drawValueEdge(g, fromBox, toBox, mergeEdgeLabels(labels), monetary, hasReverse);
-      }
-
-      for (var node : nodes) {
-        var box = boxes.get(node.id());
-        if (box != null) drawE3Node(g, node, box);
-      }
-
-      drawE3Legend(g, height - 38, true, allNodes.size() - maxNodes);
-    } finally {
-      g.dispose();
-    }
-    return toDataUri(img);
-  }
-
-  private static String renderParticipantOverview(ValueGraph graph) {
-    var allNodes = graph.nodes();
-    int maxNodes = Math.min(allNodes.size(), 12);
-    var nodes = allNodes.subList(0, maxNodes);
-    int cols = Math.min(3, Math.max(1, nodes.size()));
-    int rows = (int) Math.ceil(nodes.size() / (double) cols);
-    int cardW = cols == 1 ? 340 : cols == 2 ? 320 : 290;
-    int cardH = 104;
-    int gapX = 36;
-    int gapY = 28;
-    int topPad = 70;
-    int height = Math.max(260, topPad + rows * cardH + (rows - 1) * gapY + 76);
-
-    var img = new BufferedImage(WIDTH, height, BufferedImage.TYPE_INT_RGB);
-    var g = createGraphics(img);
-    try {
-      g.setColor(BG);
-      g.fillRect(0, 0, WIDTH, height);
-
-      g.setColor(PANEL_BG);
-      g.fillRoundRect(28, 18, WIDTH - 56, height - 74, 16, 16);
-      g.setColor(BORDER);
-      g.setStroke(new BasicStroke(1.5f));
-      g.drawRoundRect(28, 18, WIDTH - 56, height - 74, 16, 16);
-
-      g.setFont(bold(14f));
-      g.setColor(TEAL_DARK);
-      String header =
-          truncate(
-              graph.title() == null || graph.title().isBlank() ? "Value model" : graph.title(), 70);
-      g.drawString(header, 48, 46);
-
-      for (int i = 0; i < nodes.size(); i++) {
-        int r = i / cols;
-        int c = i % cols;
-        int rowCount = Math.min(cols, nodes.size() - r * cols);
-        int rowW = rowCount * cardW + (rowCount - 1) * gapX;
-        double startX = (WIDTH - rowW) / 2.0;
-        double x = startX + c * (cardW + gapX);
-        double y = topPad + r * (cardH + gapY);
-        drawE3Node(g, nodes.get(i), new Rectangle2D.Double(x, y, cardW, cardH));
-      }
-
-      drawE3Legend(g, height - 34, false, allNodes.size() - maxNodes);
-    } finally {
-      g.dispose();
-    }
-    return toDataUri(img);
-  }
-
-  private static Map<String, Rectangle2D.Double> layoutNodes(
-      List<ValueGraph.Node> nodes, Set<DirKey> edgeKeys, int boxW, int usableH) {
-    var boxes = new LinkedHashMap<String, Rectangle2D.Double>();
-    int n = nodes.size();
-
-    Map<String, Integer> degree = new LinkedHashMap<>();
-    nodes.forEach(node -> degree.put(node.id(), 0));
-    for (var k : edgeKeys) {
-      degree.merge(k.from(), 1, Integer::sum);
-      degree.merge(k.to(), 1, Integer::sum);
-    }
-
-    String hubId = null;
-    if (n >= 4 && !edgeKeys.isEmpty()) {
-      int maxDeg = 0;
-      for (var e : degree.entrySet()) {
-        if (e.getValue() > maxDeg) {
-          maxDeg = e.getValue();
-          hubId = e.getKey();
-        }
-      }
-      // Treat as star hub only when one node touches at least 65% of directed edges
-      if (maxDeg < 3 || maxDeg < edgeKeys.size() * 0.65) hubId = null;
-    }
-
-    double cx = WIDTH / 2.0;
-    double cy = usableH / 2.0 + 8;
-
-    if (n == 1) {
-      var node = nodes.getFirst();
-      double h = nodeHeight(node);
-      boxes.put(node.id(), new Rectangle2D.Double(cx - boxW / 2.0, cy - h / 2.0, boxW, h));
-    } else if (n == 2) {
-      double[] xs = {WIDTH * 0.20, WIDTH * 0.80};
-      for (int i = 0; i < 2; i++) {
-        var node = nodes.get(i);
-        double h = nodeHeight(node);
-        boxes.put(node.id(), new Rectangle2D.Double(xs[i] - boxW / 2.0, cy - h / 2.0, boxW, h));
-      }
-    } else if (n == 3) {
-      double[][] pts = {{0.50, 0.22}, {0.20, 0.74}, {0.80, 0.74}};
-      for (int i = 0; i < 3; i++) {
-        var node = nodes.get(i);
-        double h = nodeHeight(node);
-        boxes.put(
-            node.id(),
-            new Rectangle2D.Double(
-                WIDTH * pts[i][0] - boxW / 2.0, usableH * pts[i][1] - h / 2.0 + 10, boxW, h));
-      }
-    } else if (hubId != null) {
-      ValueGraph.Node hub = null;
-      var sats = new ArrayList<ValueGraph.Node>();
-      for (var node : nodes) {
-        if (node.id().equals(hubId)) hub = node;
-        else sats.add(node);
-      }
-      if (hub != null) {
-        double h = nodeHeight(hub);
-        boxes.put(hub.id(), new Rectangle2D.Double(cx - boxW / 2.0, cy - h / 2.0, boxW, h));
-      }
-      double rx = WIDTH * 0.36;
-      double ry = usableH * 0.36;
-      for (int i = 0; i < sats.size(); i++) {
-        double angle = -Math.PI / 2.0 + (2.0 * Math.PI * i) / sats.size();
-        var node = sats.get(i);
-        double h = nodeHeight(node);
-        double x = cx + rx * Math.cos(angle) - boxW / 2.0;
-        double y = cy + ry * Math.sin(angle) - h / 2.0;
-        x = Math.max(24, Math.min(WIDTH - boxW - 24, x));
-        y = Math.max(22, Math.min(usableH - h - 10, y));
-        boxes.put(node.id(), new Rectangle2D.Double(x, y, boxW, h));
-      }
-    } else if (n == 4) {
-      double[][] pts = {{0.21, 0.24}, {0.79, 0.24}, {0.21, 0.76}, {0.79, 0.76}};
-      for (int i = 0; i < 4; i++) {
-        var node = nodes.get(i);
-        double h = nodeHeight(node);
-        boxes.put(
-            node.id(),
-            new Rectangle2D.Double(
-                WIDTH * pts[i][0] - boxW / 2.0, usableH * pts[i][1] - h / 2.0 + 8, boxW, h));
-      }
-    } else {
-      double rx = WIDTH * 0.37;
-      double ry = usableH * 0.37;
-      for (int i = 0; i < n; i++) {
-        double angle = -Math.PI / 2.0 + (2.0 * Math.PI * i) / n;
-        var node = nodes.get(i);
-        double h = nodeHeight(node);
-        double x = cx + rx * Math.cos(angle) - boxW / 2.0;
-        double y = cy + ry * Math.sin(angle) - h / 2.0;
-        x = Math.max(24, Math.min(WIDTH - boxW - 24, x));
-        y = Math.max(22, Math.min(usableH - h - 10, y));
-        boxes.put(node.id(), new Rectangle2D.Double(x, y, boxW, h));
-      }
-    }
-    return boxes;
-  }
-
-  private static double nodeHeight(ValueGraph.Node node) {
-    int acts = Math.min(node.activities().size(), 2);
-    return acts == 0 ? 84 : 92 + acts * 34;
-  }
-
-  private static void drawE3Node(Graphics2D g, ValueGraph.Node node, Rectangle2D.Double box) {
-    boolean other = "__other__".equals(node.id());
-    int x = (int) Math.round(box.x);
-    int y = (int) Math.round(box.y);
-    int w = (int) Math.round(box.width);
-    int h = (int) Math.round(box.height);
-
-    if (node.segment() && !other) {
-      g.setColor(SEG_BACK);
-      g.fillRect(x + 10, y - 10, w, h);
-      g.setColor(TEAL);
-      g.setStroke(new BasicStroke(1.6f));
-      g.drawRect(x + 10, y - 10, w, h);
-
-      g.setColor(SEG_MID);
-      g.fillRect(x + 5, y - 5, w, h);
-      g.setColor(TEAL);
-      g.drawRect(x + 5, y - 5, w, h);
-    } else {
-      g.setColor(new Color(24, 48, 43, 18));
-      g.fillRect(x + 3, y + 4, w, h);
-    }
-
-    g.setColor(other ? PANEL_BG : Color.WHITE);
-    g.fillRect(x, y, w, h);
-    if (other) {
-      g.setColor(AXIS);
-      g.setStroke(
-          new BasicStroke(
-              1.8f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f, new float[] {6f, 4f}, 0f));
-    } else {
-      g.setColor(TEAL);
-      g.setStroke(new BasicStroke(2.2f));
-    }
-    g.drawRect(x, y, w, h);
-
-    g.setColor(other ? AXIS : TEAL);
-    g.fillRect(x, y, w, 5);
-
-    g.setFont(bold(13.5f));
-    g.setColor(INK);
-    var nameLines = wrapText(g.getFontMetrics(), node.name().replace('\n', ' '), w - 22, 2);
-    int textY = y + 25;
-    for (String line : nameLines) {
-      drawCenteredString(g, line, x + w / 2, textY);
-      textY += 17;
-    }
-
-    if (node.role() != null && !node.role().isBlank()) {
-      g.setFont(regular(11f));
-      g.setColor(MUTED);
-      drawCenteredString(g, truncate(node.role(), 32), x + w / 2, textY + 1);
-      textY += 16;
-    }
-
-    int actCount = Math.min(node.activities().size(), 2);
-    int actY = Math.max(textY + 4, y + h - actCount * 32 - 8);
-    for (int i = 0; i < actCount; i++) {
-      String actLabel = truncate(node.activities().get(i), 28);
-      int ax = x + 12;
-      int aw = w - 24;
-      int ah = 26;
-      g.setColor(TEAL_SOFT);
-      g.fillRoundRect(ax, actY, aw, ah, 12, 12);
-      g.setColor(new Color(42, 101, 85));
-      g.setStroke(new BasicStroke(1.3f));
-      g.drawRoundRect(ax, actY, aw, ah, 12, 12);
-      g.setFont(regular(11f));
-      g.setColor(TEAL_DARK);
-      drawCenteredString(g, actLabel, ax + aw / 2, actY + 17);
-      actY += 32;
-    }
-  }
-
-  private static void drawValueEdge(
-      Graphics2D g,
-      Rectangle2D.Double from,
-      Rectangle2D.Double to,
-      String label,
-      boolean monetary,
-      boolean hasReverse) {
-    double fx = from.getCenterX(), fy = from.getCenterY();
-    double tx = to.getCenterX(), ty = to.getCenterY();
-    double dx = tx - fx, dy = ty - fy;
-    double dist = Math.hypot(dx, dy);
-    if (dist < 1) return;
-
-    double nx = -dy / dist;
-    double ny = dx / dist;
-    double curveOffset = hasReverse ? Math.min(54, Math.max(28, dist * 0.13)) : 0;
-
-    double mx = (fx + tx) / 2.0 + nx * curveOffset;
-    double my = (fy + ty) / 2.0 + ny * curveOffset;
-
-    Point2D.Double start = borderPoint(from, mx, my);
-    Point2D.Double end = borderPoint(to, mx, my);
-
-    Color strokeColor = monetary ? AMBER : TEAL;
-    g.setColor(strokeColor);
-    g.setStroke(new BasicStroke(2.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-    g.draw(new QuadCurve2D.Double(start.x, start.y, mx, my, end.x, end.y));
-
-    g.setColor(Color.WHITE);
-    g.fill(new Ellipse2D.Double(start.x - 4.5, start.y - 4.5, 9, 9));
-    g.setColor(strokeColor);
-    g.setStroke(new BasicStroke(1.8f));
-    g.draw(new Ellipse2D.Double(start.x - 4.5, start.y - 4.5, 9, 9));
-
-    double angle = Math.atan2(end.y - my, end.x - mx);
-    drawArrowHead(g, end.x, end.y, angle, strokeColor);
-
-    double lx = 0.25 * start.x + 0.5 * mx + 0.25 * end.x;
-    double ly = 0.25 * start.y + 0.5 * my + 0.25 * end.y;
-    g.setFont(bold(11f));
-    var fm = g.getFontMetrics();
-    String text = truncate(label, 34);
-    int tw = fm.stringWidth(text);
-    int padX = 8, pillH = 21;
-    int px = (int) Math.round(lx - (tw + padX * 2) / 2.0);
-    int py = (int) Math.round(ly - pillH / 2.0);
-    px = Math.max(10, Math.min(WIDTH - tw - padX * 2 - 10, px));
-
-    g.setColor(monetary ? AMBER_SOFT : TEAL_SOFT);
-    g.fillRoundRect(px, py, tw + padX * 2, pillH, 10, 10);
-    g.setColor(strokeColor);
-    g.setStroke(new BasicStroke(1.1f));
-    g.drawRoundRect(px, py, tw + padX * 2, pillH, 10, 10);
-    g.drawString(text, px + padX, py + 14);
-  }
-
-  private static Point2D.Double borderPoint(
-      Rectangle2D.Double box, double targetX, double targetY) {
-    double cx = box.getCenterX(), cy = box.getCenterY();
-    double dx = targetX - cx, dy = targetY - cy;
-    if (Math.abs(dx) < 1e-6 && Math.abs(dy) < 1e-6) return new Point2D.Double(cx, cy);
-    double hw = box.width / 2.0;
-    double hh = box.height / 2.0;
-    double sx = Math.abs(dx) < 1e-6 ? Double.POSITIVE_INFINITY : hw / Math.abs(dx);
-    double sy = Math.abs(dy) < 1e-6 ? Double.POSITIVE_INFINITY : hh / Math.abs(dy);
-    double t = Math.min(sx, sy);
-    return new Point2D.Double(cx + dx * t, cy + dy * t);
-  }
-
-  private static void drawArrowHead(Graphics2D g, double x, double y, double angle, Color color) {
-    double size = 10.0;
-    var path = new Path2D.Double();
-    path.moveTo(x, y);
-    path.lineTo(x - size * Math.cos(angle - Math.PI / 6), y - size * Math.sin(angle - Math.PI / 6));
-    path.lineTo(x - size * Math.cos(angle + Math.PI / 6), y - size * Math.sin(angle + Math.PI / 6));
-    path.closePath();
-    g.setColor(color);
-    g.fill(path);
-  }
-
-  private static void drawE3Legend(Graphics2D g, int y, boolean withFlows, int hiddenCount) {
-    g.setColor(GRID);
-    g.setStroke(new BasicStroke(1f));
-    g.drawLine(28, y - 10, WIDTH - 28, y - 10);
-
-    int x = 36;
-    g.setFont(regular(11.5f));
-    var fm = g.getFontMetrics();
-
-    g.setColor(Color.WHITE);
-    g.fillRect(x, y + 2, 18, 13);
-    g.setColor(TEAL);
-    g.setStroke(new BasicStroke(1.6f));
-    g.drawRect(x, y + 2, 18, 13);
-    g.setColor(MUTED);
-    g.drawString("Actor", x + 24, y + 13);
-    x += 24 + fm.stringWidth("Actor") + 22;
-
-    g.setColor(SEG_BACK);
-    g.fillRect(x + 4, y - 1, 16, 12);
-    g.setColor(TEAL);
-    g.drawRect(x + 4, y - 1, 16, 12);
-    g.setColor(Color.WHITE);
-    g.fillRect(x, y + 3, 16, 12);
-    g.setColor(TEAL);
-    g.drawRect(x, y + 3, 16, 12);
-    g.setColor(MUTED);
-    g.drawString("Market segment", x + 26, y + 13);
-    x += 26 + fm.stringWidth("Market segment") + 22;
-
-    g.setColor(TEAL_SOFT);
-    g.fillRoundRect(x, y + 2, 18, 13, 8, 8);
-    g.setColor(TEAL);
-    g.drawRoundRect(x, y + 2, 18, 13, 8, 8);
-    g.setColor(MUTED);
-    g.drawString("Value activity", x + 24, y + 13);
-    x += 24 + fm.stringWidth("Value activity") + 22;
-
-    if (withFlows) {
-      g.setColor(AMBER);
-      g.setStroke(new BasicStroke(2f));
-      g.drawLine(x, y + 8, x + 20, y + 8);
-      g.setColor(MUTED);
-      g.drawString("Monetary flow", x + 26, y + 13);
-      x += 26 + fm.stringWidth("Monetary flow") + 22;
-
-      g.setColor(TEAL);
-      g.drawLine(x, y + 8, x + 20, y + 8);
-      g.setColor(MUTED);
-      g.drawString("Value object", x + 26, y + 13);
-      x += 26 + fm.stringWidth("Value object") + 22;
-    }
-
-    if (hiddenCount > 0) {
-      g.setColor(MUTED);
-      g.drawString("+" + hiddenCount + " more participants", x, y + 13);
-    }
-  }
-
-  private static String mergeEdgeLabels(List<String> labels) {
-    if (labels.size() == 1) return labels.getFirst();
-    if (labels.size() == 2) return labels.get(0) + " · " + labels.get(1);
-    return labels.get(0) + " · " + labels.get(1) + " (+" + (labels.size() - 2) + ")";
-  }
-
-  private static boolean isMonetaryLabel(String label) {
-    String lower = label.toLowerCase(Locale.ROOT);
-    return lower.contains("money")
-        || lower.contains("eur")
-        || lower.contains("usd")
-        || lower.contains("fee")
-        || lower.contains("payment")
-        || lower.contains("revenue")
-        || lower.contains("cost")
-        || lower.contains("tariff");
   }
 
   // ---------------------------------------------------------------------------

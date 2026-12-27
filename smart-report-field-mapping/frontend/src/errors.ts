@@ -18,7 +18,7 @@ function isApiError(err: unknown): err is ApiErrorLike {
 }
 
 export const MAX_MODEL_BYTES = 2 * 1024 * 1024;
-export const MAX_TEMPLATE_BYTES = 16 * 1024;
+export const MAX_TEMPLATE_BYTES = 64 * 1024;
 
 export interface FriendlyError {
   summary: string;
@@ -92,7 +92,7 @@ export function validateTemplateFile(file: {
   if (file.size > MAX_TEMPLATE_BYTES) {
     return {
       summary: "This design file is too large.",
-      nextStep: "Choose a .srg file under 16 KB, or build the design on screen.",
+      nextStep: "Choose a .srg file under 64 KB, or build the design on screen.",
       technical: `Template size is ${file.size} bytes (limit is ${MAX_TEMPLATE_BYTES} bytes).`,
       code: "UPLOAD_LIMIT",
       retryable: false,
@@ -187,7 +187,7 @@ export function formatError(
           summary: "This file is too large.",
           nextStep:
             context === "template"
-              ? "Choose a design file under 16 KB."
+              ? "Choose a design file under 64 KB."
               : "Choose a data file under 2 MB.",
           technical,
           code,

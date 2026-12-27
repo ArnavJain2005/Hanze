@@ -1,3 +1,4 @@
+import type { E3Doc } from "./e3doc";
 import type { Group, Mapping } from "./mapping";
 export interface Participant {
   id: string;
@@ -142,6 +143,57 @@ export async function visuals(
     await checked("/api/visuals", {
       method: "POST",
       body: visualsForm(model, template, actors, mapping, view),
+    })
+  ).json();
+}
+export interface SceneItem {
+  t: "rect" | "circle" | "line" | "area" | "text";
+  id?: string;
+  p: number[];
+  fill?: string;
+  stroke?: string;
+  width?: number;
+  dash?: number;
+  round?: number;
+  text?: string;
+  size?: number;
+  bold?: boolean;
+  anchor?: string;
+}
+export interface Bounds {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+/** An e3value diagram with the shapes that draw it, the same ones the report prints. */
+export interface DiagramView {
+  diagram: E3Doc;
+  items: SceneItem[];
+  bounds: Bounds;
+  parts: Record<string, Bounds>;
+}
+export async function diagram(
+  model: File,
+  actors: string[],
+  mapping?: Mapping,
+  entry = "",
+  version = "",
+): Promise<DiagramView> {
+  const form = new FormData();
+  form.append("model", model);
+  form.append("actors", JSON.stringify(actors));
+  if (mapping) form.append("mapping", JSON.stringify(mapping));
+  if (entry) form.append("entry", entry);
+  if (version) form.append("version", version);
+  return (await checked("/api/e3value", { method: "POST", body: form })).json();
+}
+export async function scene(doc: E3Doc): Promise<DiagramView> {
+  return (
+    await checked("/api/e3value/scene", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(doc),
     })
   ).json();
 }

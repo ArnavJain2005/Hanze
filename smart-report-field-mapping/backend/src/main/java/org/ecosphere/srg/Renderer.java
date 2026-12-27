@@ -269,7 +269,10 @@ final class Renderer {
         Problem.require(p != null, unavailable);
       }
     }
-    return Visuals.render(spec.id(), p, spec.title(), spec.caption());
+    var edited = spec.type().equals("diagram") ? prepared.plan().diagram() : null;
+    return edited == null
+        ? Visuals.render(spec.id(), p, spec.title(), spec.caption())
+        : Visuals.edited(spec.id(), p, edited, spec.title(), spec.caption());
   }
 
   private Map<String, Object> visualData(

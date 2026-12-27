@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.*;
 import java.util.*;
+import java.util.function.Function;
 
 /**
  * Reads the "reporting" object (contract version 1.x) of the Ecosphere result files.
@@ -48,6 +49,8 @@ final class ReportingAdapter implements ModelAdapter {
 
   private final JsonNode root, report;
   private final List<Sibling> siblings;
+  private final Function<String, JsonNode> sources;
+  private final List<ValueGraph.Version> drawings;
   private final String name, currency, period, focus, rate;
   private final boolean dated;
   private final Map<String, Person> people = new LinkedHashMap<>();
@@ -59,12 +62,25 @@ final class ReportingAdapter implements ModelAdapter {
   }
 
   ReportingAdapter(JsonNode root, List<Sibling> siblings) {
-    this(root, siblings, "", "");
+    this(root, siblings, source -> null);
   }
 
-  private ReportingAdapter(JsonNode root, List<Sibling> siblings, String focus, String rate) {
+  /**
+   * @param sources opens the result file a contract period names, or returns null without it
+   */
+  ReportingAdapter(JsonNode root, List<Sibling> siblings, Function<String, JsonNode> sources) {
+    this(root, siblings, sources, "", "");
+  }
+
+  private ReportingAdapter(
+      JsonNode root,
+      List<Sibling> siblings,
+      Function<String, JsonNode> sources,
+      String focus,
+      String rate) {
     this.root = root;
     this.siblings = List.copyOf(siblings);
+    this.sources = sources;
     this.focus = focus;
     this.rate = rate;
     report = root.path("reporting");
@@ -84,6 +100,7 @@ final class ReportingAdapter implements ModelAdapter {
     }
     period = dated ? span() : duration(report);
     findPeers();
+    drawings = drawings();
     if (!focus.isEmpty()) {
       require(dated, "This file has no dated cash history to choose a participant for.");
       require(people.containsKey(focus), "The chosen participant is not in this file.");
@@ -299,7 +316,8 @@ final class ReportingAdapter implements ModelAdapter {
     String f = focus == null ? "" : focus.strip(), r = rate == null ? "" : rate.strip();
     if (f.isEmpty() && r.isEmpty()) return this;
     require(r.isEmpty() || r.matches("[0-9]{1,3}(\\.[0-9]{1,12})?"), "Choose a listed rate.");
-    return new ReportingAdapter(root, siblings, f, r.isEmpty() ? "" : key(new BigDecimal(r)));
+    return new ReportingAdapter(
+        root, siblings, sources, f, r.isEmpty() ? "" : key(new BigDecimal(r)));
   }
 
   public ReportView project(Set<String> selected) {
@@ -345,20 +363,65 @@ final class ReportingAdapter implements ModelAdapter {
         charts);
   }
 
-  /** Single results carry the original model, so its diagram can be drawn as before. */
+  /**
+   * The value model behind the results. A single result carries it. An evaluation only names the
+   * result file of each contract period, so its models come from those files when the ZIP has them.
+   */
   private ValueGraph graph(Set<String> selected, List<Person> shown) {
-    var model = root.path("model");
-    if (!dated && HvacAdapter.MODEL.equals(model.path("@type").textValue())) {
-      try {
-        var old = new HvacAdapter(model);
-        var ids = new HashSet<String>();
-        old.actors().forEach(a -> ids.add(a.id()));
-        if (ids.equals(people.keySet())) return old.project(selected).graph();
-      } catch (Problem ignored) {
-        // The figures do not depend on the model part; fall back to the overview.
-      }
-    }
+    if (!drawings.isEmpty())
+      return ValueGraph.of(
+          name,
+          drawings.stream()
+              .map(
+                  v ->
+                      new ValueGraph.Version(v.key(), v.label(), v.diagram().restrict(selected)))
+              .filter(v -> !v.diagram().participants().isEmpty())
+              .toList());
     return ValueGraph.fromActors("Participants", shown.stream().map(Person::actor).toList());
+  }
+
+  private List<ValueGraph.Version> drawings() {
+    if (!dated) {
+      var own = drawing(root.path("model"));
+      if (own == null || !holders(own).equals(people.keySet())) return List.of();
+      return List.of(new ValueGraph.Version("model", "", own));
+    }
+    record Found(String variant, List<String> when, E3Diagram diagram) {}
+    var found = new ArrayList<Found>();
+    for (var p : periods()) {
+      String source = p.path("source").asText("");
+      var file = source.isBlank() ? null : sources.apply(source);
+      var d = file == null ? null : drawing(file.path("model"));
+      if (d == null || !people.keySet().containsAll(holders(d))) continue;
+      var known = found.stream().filter(f -> f.diagram().sameModel(d)).findFirst();
+      if (known.isEmpty())
+        found.add(new Found(str(p, "variant"), new ArrayList<>(List.of(periodName(p))), d));
+      else known.get().when().add(periodName(p));
+    }
+    // The model that applies last comes first: it is the one shown when nothing is chosen.
+    var out = new ArrayList<ValueGraph.Version>();
+    for (int i = found.size(); i-- > 0; ) {
+      var f = found.get(i);
+      out.add(
+          new ValueGraph.Version(
+              "model-" + (i + 1), f.variant() + " (" + String.join(", ", f.when()) + ")", f.diagram()));
+    }
+    return out;
+  }
+
+  private static E3Diagram drawing(JsonNode model) {
+    if (!HvacAdapter.MODEL.equals(model.path("@type").textValue())) return null;
+    try {
+      return new HvacAdapter(model).diagram();
+    } catch (Problem ignored) {
+      return null; // The figures do not depend on the model part; fall back to the overview.
+    }
+  }
+
+  private static Set<String> holders(E3Diagram d) {
+    var out = new HashSet<String>();
+    d.participants().forEach(n -> out.add(n.id()));
+    return out;
   }
 
   // ---------------------------------------------------------------------------

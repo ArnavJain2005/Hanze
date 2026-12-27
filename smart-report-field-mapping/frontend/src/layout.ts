@@ -2,6 +2,7 @@
 // The server remains the authority: it re-validates every section, chart type,
 // measure and participant. These helpers only build, read and reorder the file.
 import type { TableOption, VisualOption } from "./api";
+import { E3Doc, readDoc } from "./e3doc.js";
 
 /** A chart the user chose. Undefined lists mean "the server's default". */
 export interface ChartChoice {
@@ -28,8 +29,11 @@ export interface Layout {
   metrics: string[];
   charts: ChartChoice[];
   texts?: TextBlock[];
+  /** The e3value diagram as the author changed it; absent means the one in the data file. */
+  diagram?: E3Doc;
 }
 
+export const MAX_LAYOUT = 65536;
 export const TEXT = "text:";
 export const MAX_TEXTS = 12;
 export const isText = (item: string) => item.startsWith(TEXT);
@@ -109,6 +113,7 @@ export function layoutText(
           ),
         ),
     ),
+    ...(l.diagram && placed.has("diagram") ? ["!diagram " + JSON.stringify(l.diagram)] : []),
     "# " + l.title.trim(),
     "${modelName} · ${period}",
     l.intro.trim(),
@@ -193,6 +198,11 @@ export function parseLayout(
       return;
     charts.push({ type: m[1], title, caption, measures, participants });
   }
+  let diagram: E3Doc | undefined;
+  if (v2 && lines[i]?.startsWith("!diagram ")) {
+    diagram = readDoc(lines[i++].slice(9));
+    if (!diagram || !charts.some((c) => c.type === "diagram")) return;
+  }
   if (!lines[i]?.startsWith("# ")) return;
   const title = lines[i++].slice(2);
   if (lines[i++] !== "${modelName} · ${period}") return;
@@ -267,7 +277,7 @@ export function parseLayout(
   if (!order.some(isSection)) return;
   if (metrics.length && !order.some((k) => sectionOf(k) === "metrics")) return;
   if (charts.some((c) => !order.includes(VISUAL + c.type))) return;
-  return { title, intro, order, metrics, charts, texts };
+  return { title, intro, order, metrics, charts, texts, ...(diagram ? { diagram } : {}) };
 }
 
 /** Moves one item; returns a new array. Out-of-range moves return the input. */

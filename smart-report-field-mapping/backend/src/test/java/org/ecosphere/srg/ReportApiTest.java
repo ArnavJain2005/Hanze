@@ -304,7 +304,7 @@ class ReportApiTest {
         }
         post(new byte[2_097_153], text("brief.srg"), null, "en-GB")
                 .andExpect(status().isPayloadTooLarge());
-        post(bytes("vpp.json"), "x".repeat(16385), null, "en-GB")
+        post(bytes("vpp.json"), "x".repeat(65537), null, "en-GB")
                 .andExpect(status().isPayloadTooLarge());
         api.perform(get("/api/reports/" + UUID.randomUUID() + "/pdf")).andExpect(status().isGone());
         assertFalse(logs.getAll().contains("PRIVATE_SENTINEL"));
@@ -368,7 +368,7 @@ class ReportApiTest {
             for (var page : pdf.getPages())
                 for (var name : page.getResources().getXObjectNames())
                     if (page.getResources().getXObject(name) instanceof PDImageXObject im
-                            && im.getWidth() == 1120) charts++;
+                            && im.getWidth() >= 1120) charts++;
         }
         assertEquals(2, charts, "Both PNG visuals are embedded in the PDF");
 

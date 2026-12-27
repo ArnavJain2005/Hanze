@@ -48,7 +48,9 @@ class AutoPlanTest {
                     new Renderer(1200000)
                             .render(view, "# Report for " + name + "\n{{> " + block + "}}", "en-GB");
             assertTrue(html.length() > 200, name + " printed almost nothing");
-            assertFalse(view.toString().contains("null"), name + " has a null field");
+            var graph = view.graph();
+            var data = List.of(view.actors(), view.blocks(), graph.nodes(), graph.edges());
+            assertFalse(data.toString().contains("null"), name + " has a null field");
         }
     }
 

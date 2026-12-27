@@ -1,5 +1,7 @@
 # Verification record
 
+**27 December 2026, version with e3value mode:** 157 Java tests, 42 frontend tests and all six browser checks passed on Linux with Java 21.
+
 **27 December 2026, version with pie charts:** 147 Java tests, 32 frontend tests and all five browser checks passed on Linux with Java 21.
 
 **24 December 2026, merged version with blocks, movable tables and cash flow charts:** 140 Java tests, 24 frontend tests and all three browser checks passed on Linux with Java 21. The record below describes the earlier version.

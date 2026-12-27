@@ -1,0 +1,199 @@
+<dialog #dialog class="e3" aria-labelledby="e3-title" (cancel)="onEscape($event)" (keydown)="onKey($event)">
+  <header class="e3-head">
+    <div class="e3-title">
+      <h2 id="e3-title">e3value mode</h2>
+      <p>Change who takes part and what they exchange. The figures in your report stay as they are.</p>
+    </div>
+    <div class="e3-head-actions">
+      @if(versions.length>1){
+        <label class="e3-version">Model version
+          <select [disabled]="!view" (change)="setVersion($any($event.target).value)">
+            @for(v of versions;track v.key){<option [value]="v.key" [selected]="v.key===(version || versions[0].key)">{{v.label}}</option>}
+          </select>
+        </label>
+      }
+      <button type="button" class="btn-secondary btn-sm" (click)="step(true)" [disabled]="!canUndo"><srg-icon name="undo" [size]="14"></srg-icon>Undo</button>
+      <button type="button" class="btn-secondary btn-sm" (click)="step(false)" [disabled]="!canRedo"><srg-icon name="redo" [size]="14"></srg-icon>Redo</button>
+      <button type="button" class="btn-secondary btn-sm" (click)="tidy()" [disabled]="!doc">Arrange</button>
+      <button type="button" class="btn-secondary btn-sm" (click)="reset()">Back to my file</button>
+      <button type="button" class="btn-quiet btn-sm" (click)="leave()">Cancel</button>
+      <button type="button" class="primary btn-sm" (click)="finish()" [disabled]="!ready">Use in report</button>
+    </div>
+  </header>
+
+  @if(asking){
+    <div class="e3-ask" role="alertdialog" aria-label="Leave without using your changes">
+      <span>Leave without using your changes?</span>
+      <button type="button" class="btn-secondary btn-sm" (click)="cancel.emit()">Leave</button>
+      <button type="button" class="primary btn-sm" (click)="asking=false">Keep editing</button>
+    </div>
+  }
+
+  <div class="e3-body">
+    <aside class="e3-parts" aria-label="Parts of the diagram">
+      <h3>Add</h3>
+      <div class="e3-add">
+        <button type="button" (click)="addParticipant('actor')" [disabled]="!doc"><i class="e3-sign is-actor" aria-hidden="true"></i>Actor</button>
+        <button type="button" (click)="addParticipant('segment')" [disabled]="!doc"><i class="e3-sign is-segment" aria-hidden="true"></i>Market segment</button>
+        <button type="button" (click)="addActivity()" [disabled]="!target"><i class="e3-sign is-activity" aria-hidden="true"></i>Value activity</button>
+        <button type="button" (click)="startLink()" [disabled]="!node" [attr.aria-pressed]="!!linking"><i class="e3-sign is-exchange" aria-hidden="true">⇄</i>Value exchange</button>
+        <button type="button" (click)="addMark('need')" [disabled]="!node"><i class="e3-sign is-need" aria-hidden="true"></i>Customer need</button>
+        <button type="button" (click)="addMark('boundary')" [disabled]="!node"><i class="e3-sign is-boundary" aria-hidden="true">✕</i>Boundary element</button>
+      </div>
+      @if(!node){<p class="hint">Select a participant first to add an activity, exchange, need or boundary element.</p>}
+      <h3>In this diagram</h3>
+      <ul class="e3-list">
+        @for(p of participants;track p.id){
+          <li>
+            <button type="button" [class.is-on]="selected===p.id" [attr.aria-pressed]="selected===p.id" (click)="select(p.id)">{{p.name || 'No name'}}</button>
+            @if(activities(p.id).length || marks(p.id).length){
+              <ul>
+                @for(a of activities(p.id);track a.id){
+                  <li><button type="button" [class.is-on]="selected===a.id" [attr.aria-pressed]="selected===a.id" (click)="select(a.id)">{{a.name || 'No name'}}</button></li>
+                  @for(m of marks(a.id);track m.id){<li><button type="button" [class.is-on]="selected===m.id" [attr.aria-pressed]="selected===m.id" (click)="select(m.id)">{{markName(m)}}</button></li>}
+                }
+                @for(m of marks(p.id);track m.id){<li><button type="button" [class.is-on]="selected===m.id" [attr.aria-pressed]="selected===m.id" (click)="select(m.id)">{{markName(m)}}</button></li>}
+              </ul>
+            }
+          </li>
+        }
+      </ul>
+      @if(doc?.exchanges?.length){
+        <h3>Value exchanges</h3>
+        <ul class="e3-list">
+          @for(x of doc!.exchanges;track x.id){<li><button type="button" [class.is-on]="selected===x.id" [attr.aria-pressed]="selected===x.id" (click)="select(x.id)">{{exchangeName(x)}}</button></li>}
+        </ul>
+      }
+    </aside>
+
+    <section class="e3-stage" aria-label="Diagram">
+      <div class="e3-bar">
+        <span class="e3-note" role="status" aria-live="polite">
+          @if(linking){Choose the partner of {{nameOf(linking)}}, or press Escape to stop.}
+          @else if(note){{{note}}}
+          @else{Drag a box to move it. Drag the round handle onto a partner to add an exchange.}
+        </span>
+        <span class="e3-zoom">
+          <button type="button" class="btn-quiet btn-sm" aria-label="Zoom out" (click)="zoomBy(1/1.25)">−</button>
+          <button type="button" class="btn-quiet btn-sm" (click)="fit()">Fit</button>
+          <button type="button" class="btn-quiet btn-sm" aria-label="Zoom in" (click)="zoomBy(1.25)">+</button>
+        </span>
+      </div>
+      @if(problem){<p class="e3-problem" role="alert">{{problem}}</p>}
+      @if(doc && !doc.exchanges.length){<p class="e3-empty">There are no value exchanges yet. Select a participant and drag its round handle onto another one.</p>}
+      <div class="e3-scroll">
+        @if(view){
+          <svg #canvas class="e3-canvas" [class.is-linking]="!!linking" tabindex="0" role="group"
+            aria-label="e3value diagram. Arrow keys move the selected participant. The lists beside it select every part."
+            [attr.viewBox]="viewBox" [style.width.%]="zoom*100"
+            (pointerdown)="onDown($event)" (pointermove)="onMove($event)" (pointerup)="onUp($event)"
+            (pointercancel)="onLost()" (keydown)="onArrow($event)">
+            @for(i of view.items;track $index){
+              @switch(i.t){
+                @case('rect'){<rect [attr.data-id]="i.id" [class.is-on]="i.id && i.id===selected" [attr.x]="i.p[0]" [attr.y]="i.p[1]" [attr.width]="i.p[2]" [attr.height]="i.p[3]" [attr.rx]="(i.round||0)/2" [attr.fill]="i.fill||'none'" [attr.stroke]="i.stroke" [attr.stroke-width]="i.width" [attr.stroke-dasharray]="i.dash||null"></rect>}
+                @case('circle'){<circle [attr.data-id]="i.id" [class.is-on]="i.id && i.id===selected" [attr.cx]="i.p[0]" [attr.cy]="i.p[1]" [attr.r]="i.p[2]" [attr.fill]="i.fill||'none'" [attr.stroke]="i.stroke" [attr.stroke-width]="i.width"></circle>}
+                @case('line'){
+                  <polyline [attr.points]="points(i.p)" fill="none" [class.is-on]="i.id && i.id===selected" [attr.stroke]="i.stroke" [attr.stroke-width]="i.width" [attr.stroke-dasharray]="i.dash||null"></polyline>
+                  @if(i.id){<polyline class="e3-hit" [attr.data-id]="i.id" [attr.points]="points(i.p)" fill="none" stroke="transparent" stroke-width="16"></polyline>}
+                }
+                @case('area'){<polygon [attr.data-id]="i.id" [attr.points]="points(i.p)" [attr.fill]="i.fill"></polygon>}
+                @case('text'){
+                  @if(i.stroke){<rect [attr.data-id]="i.id" [attr.x]="textLeft(i)-(i.width||0)" [attr.y]="i.p[1]-i.size!+1" [attr.width]="i.p[2]+2*(i.width||0)" [attr.height]="i.size!+3" [attr.fill]="i.stroke"></rect>}
+                  <text [attr.data-id]="i.id" [attr.x]="textLeft(i)" [attr.y]="i.p[1]" [attr.fill]="i.fill" [attr.font-size]="i.size" [attr.font-weight]="i.bold?700:null" [attr.textLength]="i.p[2]" lengthAdjust="spacingAndGlyphs">{{i.text}}</text>
+                }
+              }
+            }
+            @if(node && part(selected); as box){
+              <rect class="e3-ring" [attr.x]="box.x-4" [attr.y]="box.y-4" [attr.width]="box.w+8" [attr.height]="box.h+8" rx="6"></rect>
+              @if(isTop(node!)){<rect class="e3-size" [attr.x]="box.x+box.w-6" [attr.y]="box.y+box.h-6" width="13" height="13" rx="2" (pointerdown)="onDown($event,'size')"><title>Drag to resize</title></rect>}
+              <g class="e3-link" (pointerdown)="onDown($event,'link')"><title>Drag onto a partner to add a value exchange</title>
+                <circle [attr.cx]="box.x+box.w/2" [attr.cy]="box.y+box.h+4" r="11"></circle>
+                <path [attr.d]="'M'+(box.x+box.w/2-5)+' '+(box.y+box.h+4)+'h10m-4 -4l4 4l-4 4'"></path>
+              </g>
+              @if(linking && pointer){<line class="e3-rubber" [attr.x1]="box.x+box.w/2" [attr.y1]="box.y+box.h+4" [attr.x2]="pointer.x" [attr.y2]="pointer.y"></line>}
+            }
+            @if(mark && part(selected); as box){<rect class="e3-ring" [attr.x]="box.x-4" [attr.y]="box.y-4" [attr.width]="box.w+8" [attr.height]="box.h+8" rx="6"></rect>}
+          </svg>
+        }@else if(!problem){<p class="e3-empty">Opening the value model…</p>}
+      </div>
+    </section>
+
+    <aside class="e3-inspector" aria-label="Selected part">
+      @if(node; as n){
+        <h3>{{n.kind==='activity' ? 'Value activity' : n.kind==='segment' ? 'Market segment' : 'Actor'}}</h3>
+        <label>Name<input maxlength="120" [value]="n.name" [attr.aria-invalid]="nameValid(n.name)?null:'true'" (input)="rename($any($event.target).value)"></label>
+        @if(isTop(n)){
+          <label>Type
+            <select (change)="setKind($any($event.target).value)">
+              <option value="actor" [selected]="n.kind==='actor'">Actor: one party</option>
+              <option value="segment" [selected]="n.kind==='segment'">Market segment: many alike</option>
+            </select>
+          </label>
+          <label>Role, optional<input maxlength="120" [value]="n.role||''" [attr.aria-invalid]="markNameValid(n.role||'')?null:'true'" (input)="setRole($any($event.target).value)"></label>
+        }@else{<p class="hint">Performed by {{nameOf(n.parent||'')}}.</p>}
+        @if(partners(n.id).length){
+          <label>Add a value exchange with
+            <select #partner (change)="join(n.id,partner.value)">
+              <option value="" [selected]="true">Choose a partner…</option>
+              @for(p of partners(n.id);track p.id){<option [value]="p.id">{{nameOf(p.id)}}</option>}
+            </select>
+          </label>
+        }
+        <button type="button" class="btn-danger btn-sm" (click)="remove()">Remove {{n.kind==='activity' ? 'this activity' : 'this participant'}}</button>
+      }@else if(exchange; as x){
+        <h3>Value exchange</h3>
+        <label>Between
+          <select (change)="setEnd('from',$any($event.target).value)">@for(p of endChoices(x,'from');track p.id){<option [value]="p.id" [selected]="p.id===x.from">{{nameOf(p.id)}}</option>}</select>
+        </label>
+        <label>And
+          <select (change)="setEnd('to',$any($event.target).value)">@for(p of endChoices(x,'to');track p.id){<option [value]="p.id" [selected]="p.id===x.to">{{nameOf(p.id)}}</option>}</select>
+        </label>
+        <h4>What changes hands</h4>
+        @for(f of x.flows;track $index){
+          <div class="e3-flow" [class.is-money]="f.money">
+            <label>Value object<input maxlength="120" [value]="f.label" [attr.aria-invalid]="nameValid(f.label)?null:'true'" (input)="setFlow($index,{label:$any($event.target).value})"></label>
+            <button type="button" class="e3-turn" (click)="setFlow($index,{back:!f.back})" title="Turn the arrow around" [attr.aria-label]="f.label+' goes from '+nameOf(f.back?x.to:x.from)+' to '+nameOf(f.back?x.from:x.to)+'. Turn it around.'">
+              <span>{{nameOf(f.back?x.to:x.from)}}</span><b aria-hidden="true">→</b><span>{{nameOf(f.back?x.from:x.to)}}</span>
+            </button>
+            <div class="e3-flow-foot">
+              <label class="actor"><input type="checkbox" [checked]="f.money" (change)="setFlow($index,{money:!f.money})"> Money</label>
+              @if(x.flows.length>1){<button type="button" class="btn-quiet btn-sm" (click)="removeFlow($index)" [attr.aria-label]="'Remove '+f.label">Remove</button>}
+            </div>
+          </div>
+        }
+        @if(oneWay(x)){<p class="hint is-warn">Everything goes one way. In e3value each side gives something and gets something back.</p>}
+        <button type="button" class="btn-secondary btn-sm" [disabled]="x.flows.length>=maxFlows" (click)="addFlow()"><srg-icon name="plus" [size]="14"></srg-icon>Add a value object</button>
+        @for(side of ['from','to'];track side){
+          @if(pathEnds(x.id+':'+side).length){
+            <fieldset class="choices"><legend>For {{nameOf(side==='from'?x.from:x.to)}}, this leads to</legend>
+              @for(p of pathEnds(x.id+':'+side);track p){<label class="actor"><input type="checkbox" [checked]="linked(x.id+':'+side,p)" (change)="toggleLink(x.id+':'+side,p)"> {{endName(p)}}</label>}
+            </fieldset>
+          }
+        }
+        <button type="button" class="btn-danger btn-sm" (click)="remove()">Remove this exchange</button>
+      }@else if(mark; as m){
+        <h3>{{m.kind==='need' ? 'Customer need' : 'Boundary element'}}</h3>
+        <p class="hint">{{m.kind==='need' ? 'The reason someone starts to exchange. A dependency path starts here.' : 'A dependency path ends here.'}}</p>
+        <label>Name{{m.kind==='need' ? '' : ', optional'}}<input maxlength="120" [value]="m.name" [attr.aria-invalid]="markNameValid(m.name)?null:'true'" (input)="renameMark($any($event.target).value)"></label>
+        @if(pathEnds(m.id).length){
+          <fieldset class="choices"><legend>Path to these exchanges</legend>
+            @for(p of pathEnds(m.id);track p){<label class="actor"><input type="checkbox" [checked]="linked(m.id,p)" (change)="toggleLink(m.id,p)"> {{endName(p)}}</label>}
+          </fieldset>
+        }@else{<p class="hint">Add an exchange to this participant to draw a dependency path.</p>}
+        <button type="button" class="btn-danger btn-sm" (click)="remove()">Remove</button>
+      }@else{
+        <h3>Nothing selected</h3>
+        <p class="hint">Select a box, an arrow or a sign to change it.</p>
+        <h4>How to read it</h4>
+        <ul class="e3-key">
+          <li><i class="e3-sign is-actor" aria-hidden="true"></i>An actor is one party.</li>
+          <li><i class="e3-sign is-segment" aria-hidden="true"></i>A market segment is many alike.</li>
+          <li><i class="e3-sign is-activity" aria-hidden="true"></i>A value activity earns money for its owner.</li>
+          <li><i class="e3-sign is-exchange" aria-hidden="true">⇄</i>Each side gives something and gets something back.</li>
+          <li><i class="e3-sign is-need" aria-hidden="true"></i>A customer need starts a dependency path.</li>
+          <li><i class="e3-sign is-boundary" aria-hidden="true">✕</i>A boundary element ends it.</li>
+        </ul>
+      }
+    </aside>
+  </div>
+</dialog>
