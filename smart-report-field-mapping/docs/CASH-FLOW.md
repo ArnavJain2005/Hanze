@@ -33,7 +33,14 @@ A saved design uses them like any other block, for example `{{> balances}}`. The
 - **Changing the rate** changes present values. Payments, nominal balances and the IRR stay the same.
 - **Missing is not zero.** A missing result shows its reason. A participant who takes no part in a period is left out of that period.
 - **Privacy.** Figures and names of participants who are not selected are left out. With a partial selection the report title is neutral and market names are omitted, because both can reveal others.
-- **Common rate.** Evaluations are compared at each one's own rate and at 5%, or at the rate you chose.
+- **Common rate.** Evaluations are compared at each one's own rate and at 5%, or at the rate you chose. The 5% can be changed with `--srg.comparison-rate=0.04`. An evaluation without results at that rate shows the reason, never a number.
+- **Break-even rate.** The curve marks the supplied IRR only where the supplied points really cross zero. Otherwise the text states the IRR and says that it lies outside the curve.
+- **Dates and periods.** Dates must lie between 1900 and 2200, and a period must end after it starts.
+- **Models.** If a model returns after another one (A, B, A), the diagram starts with the one that applies last.
+
+## Which results are compared
+
+Two results stand next to each other only if they describe the same business: the same model name, currency, counting conventions, valuation dates and contract dates, with at least one participant in common. Prices, customer numbers, variants and rates may differ, because showing their effect is the point. The report says how many results of the ZIP were left out, and why. A damaged result that you did not open does not block the one you did.
 
 ## ZIP files
 
@@ -58,7 +65,11 @@ A ZIP needs an `index.json` that lists its results. Only listed files can be ope
 
 | File | Job |
 |---|---|
-| `ReportingAdapter.java` | Checks a result file and turns it into tables and chart data |
+| `ReportingAdapter.java` | Coordinates the reading of a result file |
+| `ReportingInput.java`, `ReportingCells.java` | Checks the input; makes cells with their source |
+| `CashFlowSections.java`, `SingleResultSections.java` | Tables and chart data |
+| `EvaluationMatcher.java`, `ResultComparison.java` | Which results may be compared, and the comparison |
+| `ContractModels.java` | The value model of each contract period |
 | `ResultArchive.java` | Reads the ZIP |
 | `CashChart.java`, `CashCharts.java` | Chart data types and drawing |
-| `ReportingTest.java`, `tests/browser-cash-flow.mjs` | Tests |
+| `ReportingTest.java`, `ReportingRulesTest.java`, `tests/browser-cash-flow.mjs` | Tests |

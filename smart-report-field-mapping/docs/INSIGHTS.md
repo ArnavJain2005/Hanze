@@ -28,8 +28,15 @@ Agreed with the client. This table is part of the contract and is kept in the do
 | Flags: sign change, zero value, missing period | Averages across non-comparable measures |
 | Checks: supplied total equals sum of supplied parts | Anything that needs data not in the file |
 
-Percentage change is undefined when the starting value is zero or the sign changes. In those
-cases the sentence gives the absolute change and says why the percentage is not shown.
+Percentage change is undefined when the starting value is zero or negative, or when the sign
+changes. In those cases the sentence gives the absolute change and says why the percentage is not
+shown. A positive value that ends at zero fell by exactly 100%, so that percentage is shown.
+
+For a measure in percent, the absolute change is given in percentage points: from 5% to 8% is 3
+percentage points and 60% relative to the start. A stored fraction (0.08) is read as 8% first.
+
+First and last period follow the calendar when all labels are years, quarters, months or days. Other
+labels keep the order of the file (`findings/Periods.java`).
 
 ## 3. Measure metadata
 
@@ -64,6 +71,8 @@ Each measure gets an `aggregation` value: `additive`, `non-additive` or `ratio`.
 ## 5. Bugs and rough edges found while reading the code
 
 These are fixed inside the phase that owns them, one step at a time.
+
+The three `mapper`/`mapping` rows and the `docs` row were fixed on 28 December 2026.
 
 | Where | Problem | Phase |
 |---|---|---|
@@ -122,6 +131,7 @@ Built, in `backend/src/main/java/org/ecosphere/srg/findings/`:
 | `Limits.java` | Maximum findings (8), maximum time (2 s), maximum observations (2,500) |
 | `FindingRule.java` | Rule interface, rule context and outcome |
 | `Dataset.java` | Grouping by measure and unit in report order; locale number format |
+| `Periods.java` | Order of period labels, added on 28 December 2026 |
 | `FindingsEngine.java` | Fixed rule order, priority ordering, limits, stable ids |
 | `ExtremeRule.java` | Rule 1 |
 | `PeriodChangeRule.java` | Rule 2 |

@@ -1,5 +1,24 @@
 # Verification record
 
+**29 December 2026 (India time), after the review of the whole codebase.** Run on Linux with Java 21.0.13, Maven 3.9.11, Node 22.24 and Chromium, on the `smart-report.jar` in this folder.
+
+| Check | Command | Result |
+|---|---|---|
+| Frontend build and unit tests | `npm ci`, `npm run build`, `npm test` | 76 passed (42 before the review) |
+| Java tests | `mvn clean package` | 265 passed, none skipped (157 before the review) |
+| Browser tests on the packaged JAR | the seven suites of `npm run e2e` | All passed. `browser-state.mjs` is new |
+| Figures against their files | a one-time script over 37 reports from every file in `try-it/`, all 21 results in the two ZIP files and the bundled templates | All 2,448 figures equal the value at the place that their source card names, and all of them are in the PDF text |
+| Page layout | PDF pages of the energy, HVAC and cash flow reports, checked by eye | No clipped charts, overlapping labels or cut tables |
+| Accessibility rules | a one-time axe-core run (WCAG 2 A and AA rules) on 11 screens, at 1366 and 390 px | One label problem, fixed |
+| Known vulnerabilities in npm packages | `npm audit` | None (6 before the review) |
+| Reproducible build | two clean builds | Same JAR, byte for byte |
+
+Two tests changed because the app now asks before it replaces unsaved changes, and a few chart and comparison tests changed because their rule changed on purpose. Each has a comment with the reason.
+
+Not checked: a screen reader, Windows and macOS, real solver exports, and acceptance by TVE.
+
+## Earlier records
+
 **27 December 2026, version with e3value mode:** 157 Java tests, 42 frontend tests and all six browser checks passed on Linux with Java 21.
 
 **27 December 2026, version with pie charts:** 147 Java tests, 32 frontend tests and all five browser checks passed on Linux with Java 21.
@@ -20,10 +39,12 @@ The packaged app was run as a local Java 21 process on Linux. The Angular build 
 
 ## Delivered samples
 
+Made again on 29 December 2026 with the current app.
+
 | Sample filename stem | Content | A4 pages | Number/source pairs found in both outputs |
 |---|---|---:|---:|
-| business | All five VPP participants, full report | 10 | 351 |
-| brief | Same VPP JSON, investment brief | 2 | 30 |
+| business | All five VPP participants, full report | 11 | 351 |
+| brief | Same VPP JSON, investment brief | 3 | 30 |
 | selected | VPP full template, energy supplier only | 4 | 75 |
 | hvac | Four HVAC participants, one contract period | 6 | 29 |
 
