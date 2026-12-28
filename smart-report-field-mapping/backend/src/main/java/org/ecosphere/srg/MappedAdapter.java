@@ -35,7 +35,7 @@ final class MappedAdapter implements ModelAdapter {
     }
   }
 
-  static final int MAX_MEASURES = 24, MAX_PEOPLE = 32, MAX_PERIODS = 24, MAX_OBSERVATIONS = 2500;
+  static final int MAX_MEASURES = 24, MAX_PEOPLE = ReportLimits.PARTICIPANTS, MAX_PERIODS = 24, MAX_OBSERVATIONS = 2500;
 
   private final Map<String, Person> people = new LinkedHashMap<>();
   private final String title;

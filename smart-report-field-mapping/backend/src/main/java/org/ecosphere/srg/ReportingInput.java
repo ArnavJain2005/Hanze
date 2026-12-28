@@ -172,7 +172,7 @@ final class ReportingInput {
 
   /** Index of the participant in one period, or -1 when it takes no part in that period. */
   static int indexOf(JsonNode report, String id) {
-    var actors = array(report, "actors", 32);
+    var actors = array(report, "actors", ReportLimits.PARTICIPANTS);
     for (int i = 0; i < actors.size(); i++)
       if (id.equals(actors.get(i).path("actorId").textValue())) return i;
     return -1;

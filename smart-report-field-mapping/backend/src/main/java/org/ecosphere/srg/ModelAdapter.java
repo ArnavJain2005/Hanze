@@ -39,8 +39,13 @@ record ValueGraph(String title, List<Node> nodes, List<Edge> edges, List<Version
     return of(title, List.of(new Version("model", "", d)));
   }
 
-  static ValueGraph of(String title, List<Version> versions) {
-    var d = versions.getFirst().diagram();
+  /**
+   * The drawings for one selection of participants. This is where a large one is cut to what the
+   * e3value mode can hold, after the selection, and says so.
+   */
+  static ValueGraph of(String title, List<Version> all) {
+    var versions = all.stream().map(ValueGraph::fitting).toList();
+    var d = all.getFirst().diagram();
     var byId = d.byId();
     var nodes =
         d.participants().stream()
@@ -66,8 +71,15 @@ record ValueGraph(String title, List<Node> nodes, List<Edge> edges, List<Version
     return new ValueGraph(title, nodes, List.copyOf(edges), versions);
   }
 
+  private static Version fitting(Version v) {
+    var small = v.diagram().limited();
+    String missing = v.diagram().missing(small);
+    if (missing.isEmpty()) return v;
+    return new Version(v.key(), v.label(), small, (v.note() + " " + missing).strip());
+  }
+
   static ValueGraph fromActors(String title, List<Actor> actors) {
-    return of(title, E3Diagram.ofActors(actors).limited());
+    return of(title, E3Diagram.ofActors(actors));
   }
 }
 
@@ -294,24 +306,6 @@ interface ModelAdapter {
   }
 
   default void checkDisclosure(Set<String> selection, String html) {
-    for (var a : actors()) {
-      if (selection.contains(a.id())) continue;
-      // Short, shared labels can be ordinary words. Unique identifying text fails closed.
-      for (String s : List.of(a.id(), a.name(), a.role())) {
-        if ((s.equals(a.role()) && Set.of("Actor", "Market segment").contains(s))
-            || (profile().equals("mapped") && s.matches("[0-9]+"))
-            || s.length() < 3
-            || actors().stream()
-                .anyMatch(
-                    b ->
-                        selection.contains(b.id())
-                            && (b.name().equalsIgnoreCase(s) || b.role().equalsIgnoreCase(s))))
-          continue;
-        if (html.toLowerCase(Locale.ROOT).contains(Renderer.escape(s).toLowerCase(Locale.ROOT)))
-          throw Problem.input(
-              "A template or visible model label identifies an excluded actor. Revise"
-                  + " the label or selection.");
-      }
-    }
+    Disclosure.check(actors(), selection, profile().equals("mapped"), html);
   }
 }

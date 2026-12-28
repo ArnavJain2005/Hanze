@@ -67,7 +67,7 @@ final class ReportingAdapter implements ModelAdapter {
     currency = check(report);
     cells = new ReportingCells(currency);
     name = label(report);
-    var actors = array(report, "actors", 32);
+    var actors = array(report, "actors", ReportLimits.PARTICIPANTS);
     require(!actors.isEmpty(), "This result has no participants.");
     for (int i = 0; i < actors.size(); i++) {
       var a = actors.get(i);

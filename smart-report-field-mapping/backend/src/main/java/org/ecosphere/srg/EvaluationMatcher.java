@@ -111,12 +111,12 @@ final class EvaluationMatcher {
 
   private static Set<String> participants(JsonNode report) {
     var out = new HashSet<String>();
-    for (var a : array(report, "actors", 32)) out.add(token(a, "actorId"));
+    for (var a : array(report, "actors", ReportLimits.PARTICIPANTS)) out.add(token(a, "actorId"));
     return out;
   }
 
   private boolean sameValuationDates(JsonNode other) {
-    for (var a : array(report, "actors", 32)) {
+    for (var a : array(report, "actors", ReportLimits.PARTICIPANTS)) {
       int i = indexOf(other, token(a, "actorId"));
       if (i >= 0
           && !date(a, "valuationDate").equals(date(other.path("actors").path(i), "valuationDate")))
@@ -160,7 +160,7 @@ final class EvaluationMatcher {
   /** Reads all that a comparison prints, so a damaged file is left out instead of failing later. */
   private void checkFigures(JsonNode other) {
     ReportingInput.markets(other);
-    var actors = array(other, "actors", 32);
+    var actors = array(other, "actors", ReportLimits.PARTICIPANTS);
     for (int i = 0; i < actors.size(); i++) {
       var a = actors.get(i);
       if (dated) {

@@ -50,7 +50,7 @@ final class HvacAdapter implements ModelAdapter {
             var id = token(e, "id");
             var actor = new Actor(id, str(e, "name"), segment ? "Market segment" : "Actor", "");
             actors.add(actor);
-            require(actors.size() <= 32, "Too many report actors.");
+            require(actors.size() <= ReportLimits.PARTICIPANTS, "Too many report actors.");
             var f = formulas(e);
             balances.put(id, results(e, f, segment, actor.name()));
             var inputs = new ArrayList<Row>();

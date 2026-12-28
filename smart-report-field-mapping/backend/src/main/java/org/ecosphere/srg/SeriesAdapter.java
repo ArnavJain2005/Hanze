@@ -22,7 +22,7 @@ final class SeriesAdapter implements ModelAdapter {
         }
         require(!periods.isEmpty(), "Add at least one period.");
         Set<String> ids = new HashSet<>();
-        for (var a : array(root, "participants", 32)) {
+        for (var a : array(root, "participants", ReportLimits.PARTICIPANTS)) {
             String id = token(a,"id");
             require(ids.add(id), "Participant IDs must be unique.");
             var actor = new Actor(id, str(a,"name"), str(a,"role"), "");

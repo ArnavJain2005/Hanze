@@ -108,7 +108,7 @@ final class Inputs {
         if (!n.has("schema") && HvacAdapter.MODEL.equals(n.path("@type").textValue()))
             return new Loaded(new HvacAdapter(n), null);
         if (mapping != null) {
-            Problem.require(mapping.length() <= 20000, "Mapping exceeds 20,000 characters.");
+            Problem.require(mapping.length() <= ReportLimits.MAPPING_CHARACTERS, "Mapping exceeds 20,000 characters.");
             return new Loaded(
                     new MappedAdapter(n, json(mapping.getBytes(StandardCharsets.UTF_8))), null);
         }

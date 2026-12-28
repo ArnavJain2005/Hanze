@@ -124,6 +124,7 @@ final class ResultArchive {
 
   /** Another result only adds a comparison, so a damaged one never blocks the chosen one. */
   private EvaluationMatcher.Sibling sibling(String entry, Inputs inputs) {
+    WorkBudget.check();
     try {
       return new EvaluationMatcher.Sibling(shortName(entry), inputs.json(files.get(entry)));
     } catch (Problem unreadable) {

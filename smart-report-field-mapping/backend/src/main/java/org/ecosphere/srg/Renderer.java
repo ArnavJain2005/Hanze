@@ -177,9 +177,10 @@ final class Renderer {
       var block = e.getKey();
       var parts = new ArrayList<Object>();
       for (var t : e.getValue()) {
+        WorkBudget.check();
         count += t.rows().size() * t.columns().size() + 1;
         Problem.require(
-            count <= 3000, "Too many report cells. Choose a shorter template or fewer actors.");
+            count <= ReportLimits.REPORT_CELLS, "Too many report cells. Choose a shorter template or fewer actors.");
         var rendered = table(t, sources, format, block.equals("trend"));
         if (plan.tables().containsKey(block)) singles.put(block + "-" + t.key(block), rendered);
         parts.addAll(rendered);
@@ -236,6 +237,7 @@ final class Renderer {
       ReportTemplate.VisualSpec spec,
       Prepared prepared,
       Function<Set<String>, ReportView> subview) {
+    WorkBudget.check();
     String unavailable =
         "Visualization \"" + spec.id() + "\" is not available for the chosen sections, figures"
             + " and participants.";
@@ -270,6 +272,11 @@ final class Renderer {
       }
     }
     var edited = spec.type().equals("diagram") ? prepared.plan().diagram() : null;
+    if (edited != null) {
+      var people = new HashSet<String>();
+      prepared.data().view().actors().forEach(a -> people.add(a.id()));
+      edited.requireParticipants(people);
+    }
     return edited == null
         ? Visuals.render(spec.id(), p, spec.title(), spec.caption(), spec.confirmed())
         : Visuals.edited(spec.id(), p, edited, spec.title(), spec.caption());

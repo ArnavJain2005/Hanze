@@ -88,6 +88,7 @@ final class RecordDiscovery {
   }
 
   private void item(JsonNode obj, String path, String ptr, Item parent) {
+    WorkBudget.check();
     var rows = groups.computeIfAbsent(path, k -> new ArrayList<>());
     require(groups.size() <= 64 && rows.size() < 2000, "Too many record collections or rows.");
     var item = new Item(ptr, new LinkedHashMap<>(), parent);

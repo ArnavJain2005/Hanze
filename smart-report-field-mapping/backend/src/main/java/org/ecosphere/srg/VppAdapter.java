@@ -70,7 +70,7 @@ final class VppAdapter implements ModelAdapter {
         }
         require(!axis.isEmpty(), "At least one calendar year is required.");
         years = List.copyOf(axis);
-        for (var a : array(root, "actors", 32)) {
+        for (var a : array(root, "actors", ReportLimits.PARTICIPANTS)) {
             var type = token(a, "type");
             require(
                     Set.of("ElementaryActor", "MarketSegment").contains(type),
@@ -157,7 +157,7 @@ final class VppAdapter implements ModelAdapter {
                                             first.get(pair).get(1),
                                             flows)));
         }
-        diagram = new E3Diagram(nodes, exchanges, List.of(), List.of()).limited();
+        diagram = new E3Diagram(nodes, exchanges, List.of(), List.of());
         var parameters = new HashMap<String, Series>();
         for (var p : array(root, "parameters", 256)) {
             var id = register(p, "Parameter");
@@ -177,7 +177,7 @@ final class VppAdapter implements ModelAdapter {
                         "A non-global parameter requires explicit visibleTo actor IDs.");
                 readers.addAll(actors.keySet());
             } else
-                for (var a : array(p, "visibleTo", 32)) {
+                for (var a : array(p, "visibleTo", ReportLimits.PARTICIPANTS)) {
                     require(
                             a.isTextual()
                                     && actors.containsKey(a.textValue())

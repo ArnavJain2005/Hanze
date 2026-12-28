@@ -1,6 +1,7 @@
 package org.ecosphere.srg;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -58,8 +59,14 @@ final class ReportApi {
   private final Renderer renderer;
   private final PdfService pdf;
   private final ReportStore store;
-  private final Semaphore capacity = new Semaphore(2);
-  private final int modelLimit, templateLimit;
+  /** Reports made at the same time. Each one may start a PDF process with its own memory. */
+  private static final int REPORTS_AT_ONCE = 2;
+
+  /** Room for a JSON list of the most participants with long IDs. */
+  private static final int ACTOR_LIST_CHARACTERS = 16_000;
+
+  private final Semaphore capacity = new Semaphore(REPORTS_AT_ONCE);
+  private final int modelLimit, templateLimit, workSeconds;
 
   ReportApi(
       Inputs inputs,
@@ -67,19 +74,27 @@ final class ReportApi {
       PdfService pdf,
       ReportStore store,
       @Value("${srg.max-model-bytes}") int ml,
-      @Value("${srg.max-template-bytes}") int tl) {
+      @Value("${srg.max-template-bytes}") int tl,
+      @Value("${srg.work-timeout-seconds:30}") int workSeconds) {
     this.inputs = inputs;
     this.renderer = renderer;
     this.pdf = pdf;
     this.store = store;
     modelLimit = ml;
     templateLimit = tl;
+    this.workSeconds = workSeconds;
   }
 
   private byte[] bytes(MultipartFile file, int limit) throws IOException {
     if (file.getSize() > limit)
       throw new Problem(413, "UPLOAD_LIMIT", "Upload exceeds the " + limit + " byte limit.");
     return file.getBytes();
+  }
+
+  /** The limits a design must keep to, so that the user interface can check them first. */
+  @GetMapping("/limits")
+  ReportLimits.View limits() {
+    return ReportLimits.view(modelLimit, templateLimit);
   }
 
   @PostMapping(path = "/fields", consumes = "multipart/form-data")
@@ -210,8 +225,11 @@ final class ReportApi {
 
   /** Checks an edited diagram and draws it again. Nothing is stored. */
   @PostMapping(path = "/e3value/scene", consumes = "application/json")
-  DiagramView scene(@RequestBody byte[] body) {
-    if (body.length > 2 * E3Diagram.MAX_JSON)
+  DiagramView scene(HttpServletRequest request) throws IOException {
+    // Read no more than the limit, whatever length the request claims to have.
+    int limit = 2 * E3Diagram.MAX_JSON;
+    byte[] body = request.getInputStream().readNBytes(limit + 1);
+    if (body.length > limit)
       throw new Problem(413, "UPLOAD_LIMIT", "This e3value diagram is too large.");
     return DiagramView.of(E3Diagram.parse(inputs.json(body)));
   }
@@ -226,22 +244,14 @@ final class ReportApi {
       @RequestParam(required = false) String focus,
       @RequestParam(required = false) String rate,
       @RequestParam(defaultValue = "en-GB") String locale)
-      throws IOException {
+      throws Exception {
     if (!capacity.tryAcquire())
       throw new Problem(429, "BUSY", "Two reports are already generating. Try again shortly.");
     try {
-      var m =
-          inputs.loaded(bytes(model, modelLimit), mapping, entry).adapter().choose(focus, rate);
-      String source = entry == null || entry.isBlank() ? model.getOriginalFilename() : entry;
-      var selected = m.selection(actorIds(actors));
       var html =
-          renderer.render(
-              m.project(selected),
-              Inputs.utf8(bytes(template, templateLimit)),
-              locale,
-              selected.size() == m.actors().size() ? source : "Uploaded JSON",
-              m::project);
-      m.checkDisclosure(selected, html);
+          WorkBudget.run(
+              workSeconds,
+              () -> page(model, template, actors, mapping, entry, focus, rate, locale));
       var data = pdf.convert(html);
       return store.save(html.getBytes(StandardCharsets.UTF_8), data);
     } finally {
@@ -249,11 +259,36 @@ final class ReportApi {
     }
   }
 
+  /** The checked HTML page of a report, before it becomes a PDF. */
+  private String page(
+      MultipartFile model,
+      MultipartFile template,
+      String actors,
+      String mapping,
+      String entry,
+      String focus,
+      String rate,
+      String locale)
+      throws IOException {
+    var m = inputs.loaded(bytes(model, modelLimit), mapping, entry).adapter().choose(focus, rate);
+    String source = entry == null || entry.isBlank() ? model.getOriginalFilename() : entry;
+    var selected = m.selection(actorIds(actors));
+    var html =
+        renderer.render(
+            m.project(selected),
+            Inputs.utf8(bytes(template, templateLimit)),
+            locale,
+            selected.size() == m.actors().size() ? source : "Uploaded JSON",
+            m::project);
+    m.checkDisclosure(selected, html);
+    return html;
+  }
+
   private List<String> actorIds(String raw) {
     if (raw == null) return null;
-    Problem.require(raw.length() <= 4000, "Actor selection is too long.");
+    Problem.require(raw.length() <= ACTOR_LIST_CHARACTERS, "Actor selection is too long.");
     var n = inputs.json(raw.getBytes(StandardCharsets.UTF_8));
-    Problem.require(n.isArray() && n.size() <= 32, "Pass actor IDs as a JSON array.");
+    Problem.require(n.isArray() && n.size() <= ReportLimits.PARTICIPANTS, "Pass actor IDs as a JSON array.");
     var ids = new ArrayList<String>();
     for (JsonNode v : n) {
       Problem.require(v.isTextual(), "Each actor ID must be text.");

@@ -107,6 +107,7 @@ final class ChartTheme {
   }
 
   static String toDataUri(BufferedImage img) {
+    WorkBudget.check();
     try (var out = new ByteArrayOutputStream()) {
       ImageIO.write(img, "png", out);
       return "data:image/png;base64," + Base64.getEncoder().encodeToString(out.toByteArray());
