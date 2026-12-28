@@ -3,6 +3,7 @@
 // measure and participant. These helpers only build, read and reorder the file.
 import type { TableOption, VisualOption } from "./api";
 import { E3Doc, readDoc } from "./e3doc.js";
+import { LIMITS } from "./limits.js";
 
 /** A chart the user chose. Undefined lists mean "the server's default". */
 export interface ChartChoice {
@@ -11,6 +12,8 @@ export interface ChartChoice {
   caption: string;
   measures?: string[];
   participants?: string[];
+  /** The author says that inferred parts really form a whole. */
+  confirmed?: boolean;
 }
 
 /** Author text placed between tables and charts. */
@@ -33,7 +36,6 @@ export interface Layout {
   diagram?: E3Doc;
 }
 
-export const MAX_LAYOUT = 65536;
 export const TEXT = "text:";
 export const MAX_TEXTS = 12;
 export const isText = (item: string) => item.startsWith(TEXT);
@@ -49,20 +51,25 @@ export const isSection = (item: string) => !isVisual(item) && !isText(item);
 export const VISUAL = "visual:";
 export const isVisual = (item: string) => item.startsWith(VISUAL);
 export const visualType = (item: string) => item.slice(VISUAL.length);
-const PLAIN = /^[^<>{}\[\]\r\n]*$/;
+const PLAIN = /^[^<>{}\[\]\u0000-\u001f\u007f]*$/;
 const TYPE = /^[a-z][a-z0-9-]{0,23}$/;
 
 export function plainText(s: string, max: number): boolean {
-  return s.length <= max && PLAIN.test(s);
+  return s.length <= max && PLAIN.test(s) && !/\p{Surrogate}/u.test(s);
 }
 
+export const MAX_TITLE = 160;
+export const MAX_INTRO = 200;
 /** The server reads "#" and "!" at the start of a line as layout commands. */
+const COMMAND = /^\s*[#!]/;
+export const titleValid = (s: string) => !!s.trim() && plainText(s, MAX_TITLE);
+export const introValid = (s: string) => plainText(s, MAX_INTRO) && !COMMAND.test(s);
+
 export function textBlockValid(t: TextBlock): boolean {
   const s = t.text.trim();
   return (
     plainText(s, t.kind === "heading" ? 160 : 400) &&
-    !/[\u0000-\u001f\u007f]/.test(s) &&
-    (t.kind === "heading" || !/^[#!]/.test(s))
+    (t.kind === "heading" || !COMMAND.test(s))
   );
 }
 
@@ -86,6 +93,7 @@ export function chartSettings(
     !(option && same(c.participants, option.participants.map((p) => p.id)))
   )
     out["participants"] = c.participants;
+  if (c.confirmed) out["confirmed"] = true;
   return out;
 }
 
@@ -139,6 +147,52 @@ export function layoutText(
   return lines.join("\n") + "\n";
 }
 
+const SETTINGS = ["type", "title", "caption", "measures", "participants", "confirmed"];
+
+/** Chart settings in a design that the screen editor does not know, such as "color". */
+export function unknownSettings(text: string): string[] {
+  const out = new Set<string>();
+  for (const line of text.split("\n")) {
+    const m = /^\s*!visual \S+ (\{.*\})\s*$/.exec(line);
+    if (!m) continue;
+    try {
+      for (const k of Object.keys(JSON.parse(m[1]))) if (!SETTINGS.includes(k)) out.add(k);
+    } catch {
+      // The server explains a broken line when the report is made.
+    }
+  }
+  return [...out];
+}
+
+/**
+ * Why the server would refuse this design for its size, or "" when it fits. The server
+ * checks again; this check comes before a design is saved to a file.
+ */
+export function layoutProblem(text: string, limits = LIMITS): string {
+  const lines = text.replace(/\n$/, "").split("\n").map((l) => l.trim());
+  const count = (start: string) => lines.filter((l) => l.startsWith(start)).length;
+  if (count("!visual ") > limits.visuals)
+    return "A report can hold " + limits.visuals + " charts. Remove one.";
+  if (count("{{> table ") > limits.singleTables)
+    return "A report can hold " + limits.singleTables + " single tables. Join some again.";
+  if (count("!metric ") > limits.measures)
+    return "Choose at most " + limits.measures + " figures, or all of them.";
+  for (const l of lines) {
+    if (l.startsWith("!diagram ")) {
+      if (l.length - 9 > limits.diagramCharacters)
+        return "The e3value diagram is too large to save in a design. Remove some parts of it.";
+    } else if (l.startsWith("!visual ")) {
+      if (l.length > limits.settingsCharacters)
+        return "The settings of one chart are too long. Choose fewer figures or participants for it.";
+    } else if (l.length > limits.lineCharacters) return "One line of this design is too long.";
+  }
+  if (lines.length > limits.layoutLines)
+    return "This design has too many parts. Remove some tables or text blocks.";
+  if (new TextEncoder().encode(text).length > limits.layoutBytes)
+    return "This design is larger than " + Math.floor(limits.layoutBytes / 1024) + " KB.";
+  return "";
+}
+
 /**
  * Recognises a layout this builder saved (version 1 or 2) so it can be edited on
  * screen. Returns undefined for any other file; those stay text-editable.
@@ -149,11 +203,12 @@ export function parseLayout(
   names: Record<string, string>,
   selectable: string[],
 ): Layout | undefined {
-  const lines = text
-    .replace(/\r\n/g, "\n")
-    .trim()
-    .split("\n")
-    .filter((line) => line.trim().length > 0);
+  const raw = text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").trim().split("\n");
+  const lines = raw.filter((line) => line.trim().length > 0);
+  // The builder writes an empty line where a missing introduction would stand. Without
+  // this, the first paragraph of the report would come back as its introduction.
+  const subtitle = raw.indexOf("${modelName} · ${period}");
+  const noIntro = subtitle >= 0 && raw[subtitle + 1]?.trim() === "";
   let i = 0;
   const v2 = lines[0] === "!layout 2";
   if (v2) i++;
@@ -181,6 +236,11 @@ export function parseLayout(
         : Array.isArray(v) && v.every((x) => typeof x === "string")
           ? (v as string[])
           : null;
+    // A setting this screen cannot show must not get lost: such a design stays text.
+    if (!settings || typeof settings !== "object" || Object.keys(settings).some((k) => !SETTINGS.includes(k)))
+      return;
+    const confirmed = settings["confirmed"];
+    if (confirmed !== undefined && typeof confirmed !== "boolean") return;
     const measures = list(settings["measures"]);
     const participants = list(settings["participants"]);
     const str = (v: unknown) => (v === undefined ? "" : typeof v === "string" ? v : null);
@@ -196,7 +256,14 @@ export function parseLayout(
       caption === null
     )
       return;
-    charts.push({ type: m[1], title, caption, measures, participants });
+    charts.push({
+      type: m[1],
+      title,
+      caption,
+      measures,
+      participants,
+      ...(confirmed ? { confirmed } : {}),
+    });
   }
   let diagram: E3Doc | undefined;
   if (v2 && lines[i]?.startsWith("!diagram ")) {
@@ -208,12 +275,13 @@ export function parseLayout(
   if (lines[i++] !== "${modelName} · ${period}") return;
   const intro =
     lines[i] &&
+    !(v2 && noIntro) &&
     !lines[i].startsWith("## ") &&
     !lines[i].startsWith("{{>") &&
-    !(v2 && lines[i].length > 200)
+    !(v2 && lines[i].length > MAX_INTRO)
       ? lines[i++]
       : "";
-  if (!title.trim() || !plainText(title, 160) || !plainText(intro, 200)) return;
+  if (!titleValid(title) || !introValid(intro)) return;
   const order: string[] = [];
   const texts: TextBlock[] = [];
   const single = /^\{\{> table ([a-z]+) ([0-9a-f]{12})\}\}$/;
@@ -291,12 +359,10 @@ export function moveItem(order: string[], from: number, to: number): string[] {
 }
 
 /**
- * How many blocks move when the user picks up the one at `from`: that block plus
- * the ones directly below it. In Scratch the whole tail travels. Here one block
- * moves on its own.
+ * How many blocks move when the user picks up the one at `from`. In Scratch the whole
+ * tail travels. Here each block moves on its own, so a chart never moves by surprise.
  */
 export function blocksThatTravel(order: string[], from: number): number {
-  // TODO(human): should a table take the charts snapped below it along?
   return from < order.length ? 1 : 0;
 }
 
@@ -341,28 +407,42 @@ export function joinSection(order: string[], section: string): string[] {
 /**
  * Keeps single tables in step with the server's list. Tables it no longer offers are
  * dropped. A table that is new since `before`, such as a participant added to the
- * report, joins the other tables of its section. One the user removed stays removed.
+ * report, joins the other tables of its section. One the user removed stays removed, also
+ * when its participant leaves the report and comes back. `max` is what one report can hold.
  */
 export function reconcileTables(
   order: string[],
   before: TableOption[],
   now: TableOption[],
-): { order: string[]; dropped: number; added: number } {
+  removed: string[] = [],
+  max = LIMITS.singleTables,
+): { order: string[]; dropped: number; added: number; skipped: number } {
   const offered = new Set(now.map(tableItem));
   const known = new Set(before.map(tableItem));
   const split = new Set(order.filter(isTable).map(sectionOf));
-  let next = [...order];
+  const next = order.filter((k) => !isTable(k) || offered.has(k));
+  const dropped = order.length - next.length;
   let added = 0;
+  let skipped = 0;
   for (const t of now) {
     const item = tableItem(t);
     if (!split.has(t.section) || known.has(item) || next.includes(item)) continue;
-    if (!before.some((b) => b.section === t.section)) continue;
+    if (removed.includes(item) || !before.some((b) => b.section === t.section)) continue;
+    if (next.filter(isTable).length >= max) {
+      skipped++;
+      continue;
+    }
     const at = next.map((k) => isTable(k) && sectionOf(k) === t.section).lastIndexOf(true);
-    next.splice(at + 1, 0, item);
+    next.splice(at < 0 ? home(order, next, t.section) : at + 1, 0, item);
     added++;
   }
-  const kept = next.filter((k) => !isTable(k) || offered.has(k));
-  return { order: kept, dropped: next.length - kept.length, added };
+  return { order: next, dropped, added, skipped };
+}
+
+/** Where a section stood whose tables have all just left the report. */
+function home(order: string[], next: string[], section: string): number {
+  const first = order.findIndex((k) => isTable(k) && sectionOf(k) === section);
+  return order.slice(0, first).filter((k) => next.includes(k)).length;
 }
 
 /** Puts a new chart right after its source section, or at the end. */
@@ -377,8 +457,31 @@ export function placeChart(order: string[], type: string, source: string): strin
 }
 
 /**
- * Keeps chosen charts in step with a fresh catalog: drops types the server no
- * longer offers and settings that are no longer options.
+ * What an author still has to choose for a chart, in one sentence, or "" when it is ready.
+ * An edited e3value diagram has no version of the file to choose.
+ */
+export function chartProblem(c: ChartChoice, o?: VisualOption, edited = false): string {
+  if (!o) return "";
+  const measures = c.measures ?? o.defaultMeasures;
+  if (o.measures.length && !(edited && o.type === "diagram")) {
+    const what = o.type === "diagram" ? "model version" : "figure";
+    if (measures.length < Math.max(1, o.minMeasures))
+      return "Choose " + atLeast(Math.max(1, o.minMeasures), what) + ".";
+    if (measures.length > o.maxMeasures)
+      return "Choose at most " + o.maxMeasures + " " + what + (o.maxMeasures === 1 ? "." : "s.");
+  }
+  if (c.participants && c.participants.length < o.minParticipants)
+    return "Choose " + atLeast(o.minParticipants, "participant") + ".";
+  return "";
+}
+const atLeast = (n: number, what: string) =>
+  n === 1 ? "a " + what : "at least " + n + " " + what + "s";
+
+/**
+ * Keeps chosen charts in step with a fresh catalog. A type the server no longer offers is
+ * dropped. A figure or participant that left the report also leaves the chart. When too few
+ * remain, the chart keeps the few and asks the author: it never falls back to showing
+ * everyone, or to a figure that nobody chose.
  */
 export function reconcile(
   charts: ChartChoice[],
@@ -392,13 +495,16 @@ export function reconcile(
       dropped.push(c.type);
       continue;
     }
-    const keys = o.measures.map((m) => m.key);
-    let measures = c.measures?.filter((k) => keys.includes(k));
-    if (measures && (!measures.length || measures.length > o.maxMeasures)) measures = undefined;
+    // A design of an earlier version may name a figure by its label.
+    const key = (k: string) =>
+      (o.measures.find((m) => m.key === k) ?? o.measures.find((m) => !!m.alias && m.alias === k))?.key;
+    const measures = c.measures?.map(key).filter((k): k is string => !!k);
     const ids = o.participants.map((p) => p.id);
-    let participants = c.participants?.filter((id) => ids.includes(id));
-    if (participants && participants.length < o.minParticipants) participants = undefined;
-    out.push({ ...c, measures, participants });
+    out.push({
+      ...c,
+      measures: measures && [...new Set(measures)],
+      participants: c.participants?.filter((id) => ids.includes(id)),
+    });
   }
   return { charts: out, dropped };
 }

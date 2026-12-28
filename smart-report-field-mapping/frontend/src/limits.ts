@@ -1,4 +1,4 @@
-import type { Limits } from "./api";
+import type { Limits } from "./api.js";
 
 /**
  * The limits of the server. The page asks for them when it starts and uses this copy until the
@@ -21,3 +21,11 @@ export const LIMITS: Limits = {
   diagramCharacters: 40_000,
   mappingCharacters: 20_000,
 };
+
+/** Takes over what the server says. Anything that is not a sensible number is ignored. */
+export function useLimits(answer: Partial<Limits>): void {
+  for (const key of Object.keys(LIMITS) as (keyof Limits)[]) {
+    const value = answer[key];
+    if (typeof value === "number" && Number.isInteger(value) && value > 0) LIMITS[key] = value;
+  }
+}

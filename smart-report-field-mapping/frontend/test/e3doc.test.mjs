@@ -6,6 +6,7 @@ import {
   addParticipant,
   adopt,
   canConnect,
+  compareParticipants,
   connect,
   docValid,
   dropParticipants,
@@ -130,4 +131,18 @@ test("a saved diagram is read back, and anything else is refused", () => {
   const markup = base();
   markup.exchanges[0].flows[0].label = "<b>";
   assert.equal(docValid(markup), false);
+});
+
+test("a saved diagram belongs to a file only when IDs and names agree", () => {
+  const actors = [{ id: "actor-1", name: "Baker" }, { id: "actor-2", name: "Miller" }, { id: "actor-3", name: "Farmer" }];
+  const drawn = (...nodes) => ({
+    nodes: nodes.map(([id, name]) => ({ id, name, kind: "actor" })), exchanges: [], elements: [], links: [],
+  });
+  const check = (...nodes) => compareParticipants(drawn(...nodes), actors);
+  assert.equal(check(["actor-1", "Baker"], ["actor-2", "Miller"]), "same");
+  assert.equal(check(["actor-1", "Baker"], ["p1", "Added by hand"], ["__other__", "Others"]), "same");
+  assert.equal(check(["actor-1", "Baker"], ["actor-2", "Renamed by the author"]), "same");
+  assert.equal(check(["actor-1", "Baker"], ["actor-9", "Stranger"]), "different");
+  assert.equal(check(["actor-1", "Bank"], ["actor-2", "Insurer"]), "unsure", "the same IDs in another file");
+  assert.equal(check(["p1", "Only added"]), "unsure");
 });

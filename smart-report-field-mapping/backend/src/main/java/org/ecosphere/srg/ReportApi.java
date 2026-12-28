@@ -199,10 +199,11 @@ final class ReportApi {
       E3Diagram diagram,
       List<E3Scene.Item> items,
       E3Scene.Bounds bounds,
-      Map<String, E3Scene.Bounds> parts) {
-    static DiagramView of(E3Diagram d) {
+      Map<String, E3Scene.Bounds> parts,
+      String note) {
+    static DiagramView of(E3Diagram d, String note) {
       var scene = E3Scene.of(d);
-      return new DiagramView(scene.placed(), scene.items(), scene.bounds(), scene.parts());
+      return new DiagramView(scene.placed(), scene.items(), scene.bounds(), scene.parts(), note);
     }
   }
 
@@ -220,7 +221,7 @@ final class ReportApi {
     boolean first = version == null || version.isBlank();
     var chosen = versions.stream().filter(v -> first || v.key().equals(version)).findFirst();
     Problem.require(chosen.isPresent(), "That version of the value model is not in this file.");
-    return DiagramView.of(chosen.get().diagram());
+    return DiagramView.of(chosen.get().diagram(), chosen.get().note());
   }
 
   /** Checks an edited diagram and draws it again. Nothing is stored. */
@@ -231,7 +232,7 @@ final class ReportApi {
     byte[] body = request.getInputStream().readNBytes(limit + 1);
     if (body.length > limit)
       throw new Problem(413, "UPLOAD_LIMIT", "This e3value diagram is too large.");
-    return DiagramView.of(E3Diagram.parse(inputs.json(body)));
+    return DiagramView.of(E3Diagram.parse(inputs.json(body)), "");
   }
 
   @PostMapping(path = "/reports", consumes = "multipart/form-data")

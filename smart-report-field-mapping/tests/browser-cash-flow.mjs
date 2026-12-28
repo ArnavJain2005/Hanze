@@ -96,6 +96,8 @@ try {
   await page.getByRole("button", { name: "Change the design" }).click();
   await page.getByRole("button", { name: "Choose another result" }).click();
   await page.getByRole("button", { name: "Open Cargo bike purchase" }).click();
+  // The design has edits that are not saved, so the app asks before it replaces them.
+  await page.getByRole("button", { name: "Replace my design" }).click();
   await page.getByRole("heading", { name: "Set up your report" }).waitFor();
   await page.getByRole("button", { name: "Make my report now" }).click();
   await frame.locator("h1").waitFor({ timeout: 65000 });

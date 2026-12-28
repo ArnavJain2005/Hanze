@@ -198,6 +198,8 @@ try {
   await page.getByRole("heading", { name: "Choose a result" }).waitFor();
   assert.equal(await page.getByRole("button", { name: /^Open / }).count(), 5);
   await page.getByRole("button", { name: "Open Pickup service" }).click();
+  // The design has edits that are not saved, so the app asks before it replaces them.
+  await page.getByRole("button", { name: "Replace my design" }).click();
   await page.getByRole("heading", { name: "Set up your report" }).waitFor();
   await page.getByRole("button", { name: "Make my report now" }).click();
   await frame.locator("h1").waitFor({ timeout: 65000 });
@@ -260,6 +262,8 @@ try {
   await page.getByLabel("Filter results").fill("Growth");
   assert.equal(await page.getByRole("button", { name: /^Open / }).count(), 1);
   await page.getByRole("button", { name: "Open Growth evaluation" }).click();
+  // The design has edits that are not saved, so the app asks before it replaces them.
+  await page.getByRole("button", { name: "Replace my design" }).click();
   await page.getByRole("heading", { name: "Set up your report" }).waitFor();
   await page.getByRole("button", { name: "Make my report now" }).click();
   await frame.locator("h1").waitFor({ timeout: 65000 });

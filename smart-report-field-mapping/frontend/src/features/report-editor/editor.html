@@ -1,0 +1,166 @@
+<ng-template #chartSettings let-key><srg-chart-settings [design]="design" [item]="key" [busy]="busy" (draw)="draw.emit()"></srg-chart-settings></ng-template>
+
+<div class="editor-bar">
+  <div class="view-toggle" role="group" aria-label="How to arrange the report">
+    <button type="button" [attr.aria-pressed]="view==='blocks'" (click)="viewChange.emit('blocks')">Blocks</button>
+    <button type="button" [attr.aria-pressed]="view==='list'" (click)="viewChange.emit('list')">List</button>
+  </div>
+  @if(view==='list' && setup){
+    <div class="editor-history">
+      <button type="button" class="btn-secondary btn-sm" (click)="design.undo()" [disabled]="!design.canUndo || busy">
+        <srg-icon name="undo" [size]="14"></srg-icon>Undo
+      </button>
+      <button type="button" class="btn-secondary btn-sm" (click)="design.redo()" [disabled]="!design.canRedo || busy">
+        <srg-icon name="redo" [size]="14"></srg-icon>Redo
+      </button>
+    </div>
+  }
+</div>
+
+@if(view==='blocks'){
+  <srg-blocks
+    [stack]="stack"
+    [palette]="palette"
+    [title]="design.title"
+    [intro]="design.intro"
+    [busy]="busy"
+    [canRun]="canRun"
+    [canUndo]="design.canUndo"
+    [canRedo]="design.canRedo"
+    [showUndo]="setup"
+    [showHatTitle]="setup"
+    [collapsiblePalette]="!setup"
+    [note]="design.canvasNote"
+    [settings]="chartSettings"
+    [hasSettings]="hasSettings"
+    (titleChange)="design.setTitle($event)"
+    (introChange)="design.setIntro($event)"
+    (add)="design.add($event.key,$event.gap)"
+    (move)="design.move($event.from,$event.count,$event.gap)"
+    (remove)="design.remove(design.order.slice($event.from,$event.from+$event.count))"
+    (text)="design.setBlockText($event.key,$event.text)"
+    (tables)="design.toggleTables($event)"
+    (undo)="design.undo()"
+    (redo)="design.redo()"
+    (run)="run.emit()"
+  ></srg-blocks>
+  @if(!design.sectionCount){<p class="hint inline-warn" role="status">Add at least one table block to make a report.</p>}
+  @if(!design.textsValid){<p class="hint inline-error" role="alert">Text must be plain, without brackets or braces. A paragraph cannot start with # or !.</p>}
+  @if(!design.titleOk){<p class="hint inline-warn">Type a title. Do not use brackets or braces.</p>}
+  @if(design.catalogNote){<p class="hint" role="status">{{design.catalogNote}}</p>}
+  @if(!design.chartsValid){<p class="hint inline-error">Chart titles and captions must be plain text without brackets or braces.</p>}
+}@else if(mode==='setup'){
+  <div class="list-setup">
+    <div class="mapper-grid" style="margin-bottom:12px">
+      <div>
+        <label for="title">Report title</label>
+        <input id="title" maxlength="160" [value]="design.title" [attr.aria-invalid]="!design.titleOk ? 'true' : null" (input)="design.setTitle($any($event.target).value)">
+        @if(!design.titleOk){<span class="field-error">Type a title without brackets or braces.</span>}
+      </div>
+      <div>
+        <label for="intro-input">Short introduction (optional)</label>
+        <input id="intro-input" maxlength="200" [value]="design.intro" [attr.aria-invalid]="design.introOk ? null : 'true'" (input)="design.setIntro($any($event.target).value)">
+      </div>
+    </div>
+
+    <h3>Sections, in this order</h3>
+    @for(key of design.order;track key;let i=$index){
+      @if(!isVisual(key)){
+        <div class="row">
+          <strong>{{design.itemName(key)}}</strong>
+          <div class="arrows">
+            <button type="button" (click)="stepSection(i,-1,$event)" [disabled]="!design.canMoveSection(i,-1)" [attr.aria-label]="'Move '+design.itemName(key)+' up'"><srg-icon name="up" [size]="15"></srg-icon></button>
+            <button type="button" (click)="stepSection(i,1,$event)" [disabled]="!design.canMoveSection(i,1)" [attr.aria-label]="'Move '+design.itemName(key)+' down'"><srg-icon name="down" [size]="15"></srg-icon></button>
+            @if(design.tableAction(key);as action){
+              <button type="button" (click)="design.toggleTables(key)" [attr.aria-label]="(action==='split'?'Split into tables: ':'Join tables: ')+design.itemName(key)">{{action==='split'?'Split':'Join'}}</button>
+            }
+            <button type="button" (click)="design.remove([key])" [attr.aria-label]="'Remove '+design.itemName(key)"><srg-icon name="close" [size]="15"></srg-icon></button>
+          </div>
+        </div>
+      }
+    }
+    @if(design.available.length || design.missingTables.length){
+      <select aria-label="Add a section" (change)="design.addSection($any($event.target).value);$any($event.target).value=''">
+        <option value="">Add a section…</option>
+        @for(key of design.available;track key){<option [value]="key">{{names[key]}}</option>}
+        @for(t of design.missingTables;track t.key){<option [value]="tableItem(t)">{{design.tableName(t)}}</option>}
+      </select>
+    }
+
+    <h3>Charts and diagrams</h3>
+    <p class="hint">Only charts that fit your file and the sections, figures and participants above are listed. Each chart draws values from a table in this report.</p>
+    @if(design.catalogNote){<p class="hint" role="status">{{design.catalogNote}}</p>}
+    @if(!design.catalog.length){<p class="hint">No chart fits the current choices. Add a section with figures over several years or for several participants.</p>}
+    @for(o of design.catalog;track o.type){
+      <div class="chart-option">
+        <label class="actor">
+          <input type="checkbox" [checked]="!!design.chart(o.type)" [disabled]="!design.chart(o.type) && design.chartLimitReached" (change)="design.toggleChart(o)">
+          <span><b>{{o.title}}</b> <span class="kind">{{kinds[o.kind]}}</span>@if(o.recommended){ <span class="badge">Suggested</span>}</span>
+        </label>
+        <p class="hint">{{o.description}}</p>
+        <srg-chart-settings [design]="design" [item]="visualKey(o.type)" [busy]="busy" (draw)="draw.emit()"></srg-chart-settings>
+      </div>
+    }
+    @if(design.chartLimitReached){<p class="hint">A report can hold {{design.maxVisuals}} charts. Remove one to add another.</p>}
+    @if(!design.chartsValid){<p class="hint inline-error">Chart titles and captions must be plain text without brackets or braces.</p>}
+  </div>
+}@else{
+  @if(design.catalogNote){<p class="hint" role="status">{{design.catalogNote}}</p>}
+  <section class="card canvas-card" aria-labelledby="canvas-heading">
+    <h2 id="canvas-heading">Report elements</h2>
+    <p class="hint">Drag an element to a new place, or use its arrow buttons. Sources always stay last.</p>
+    <ul class="canvas">
+      @for(key of design.order;track key;let i=$index){
+        <li
+          class="canvas-item"
+          [class.chart]="isVisual(key)"
+          [class.over]="dragOver===i"
+          draggable="true"
+          (dragstart)="dragStart(i,$event)"
+          (dragover)="dragEnter(i,$event)"
+          (drop)="drop(i,$event)"
+          (dragend)="dragEnd()"
+        >
+          <div class="canvas-item-row">
+            <span class="grip" aria-hidden="true"><srg-icon name="grip" [size]="15"></srg-icon></span>
+            <span class="item-text">
+              <strong>{{design.itemName(key)}}</strong>
+              <small class="item-kind-pill" [class.is-chart]="isVisual(key)">{{design.itemKind(key)}}</small>
+            </span>
+            <span class="arrows">
+              @if(design.tableAction(key);as action){
+                <button type="button" (click)="design.toggleTables(key)" [disabled]="busy" [attr.aria-label]="(action==='split'?'Split into tables: ':'Join tables: ')+design.itemName(key)">{{action==='split'?'Split':'Join'}}</button>
+              }
+              @if(hasSettings(key)){
+                <button type="button" (click)="toggleListSettings(key)" [disabled]="busy" [attr.aria-expanded]="openListChart.has(key)" [attr.aria-label]="'Settings for '+design.itemName(key)"><srg-icon name="settings" [size]="15"></srg-icon></button>
+              }
+              <button type="button" (click)="stepItem(i,i-1,$event)" [disabled]="i===0 || busy" [attr.aria-label]="'Move '+design.itemName(key)+' earlier'"><srg-icon name="up" [size]="15"></srg-icon></button>
+              <button type="button" (click)="stepItem(i,i+1,$event)" [disabled]="i===design.order.length-1 || busy" [attr.aria-label]="'Move '+design.itemName(key)+' later'"><srg-icon name="down" [size]="15"></srg-icon></button>
+              <button type="button" (click)="design.remove([key])" [disabled]="(isSection(key) && design.sectionCount<=1) || busy" [attr.aria-label]="'Remove '+design.itemName(key)"><srg-icon name="close" [size]="15"></srg-icon></button>
+            </span>
+          </div>
+          @if(openListChart.has(key) && hasSettings(key)){
+            <div class="canvas-item-settings">
+              <srg-chart-settings [design]="design" [item]="key" [busy]="busy" (draw)="draw.emit()"></srg-chart-settings>
+            </div>
+          }
+        </li>
+      }
+      <li class="canvas-item fixed">
+        <div class="canvas-item-row">
+          <span class="grip" aria-hidden="true"></span>
+          <span class="item-text"><strong>Sources</strong><small>Added automatically, always last</small></span>
+        </div>
+      </li>
+    </ul>
+    @if(design.addable.length){
+      <select aria-label="Add a report element" [disabled]="busy" (change)="design.add($any($event.target).value);$any($event.target).value=''">
+        <option value="">Add a table or chart…</option>
+        @for(a of design.addable;track a.key){<option [value]="a.key">{{a.name}}</option>}
+      </select>
+    }
+    <p class="sr" role="status" aria-live="polite">{{design.canvasNote}}</p>
+  </section>
+}
+@if(!design.introOk){<p class="hint inline-warn">Write the introduction without brackets or braces, and do not start it with # or !.</p>}
+@if(checking){<p class="hint checking" role="status">Checking which charts fit your choices…</p>}

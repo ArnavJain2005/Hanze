@@ -2,12 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   layoutText,
+  introValid,
+  layoutProblem,
   parseLayout,
   moveItem,
   placeChart,
   reconcile,
+  chartProblem,
   chartSettings,
   textBlockValid,
+  titleValid,
+  unknownSettings,
   moveBlocks,
   insertBlocks,
   nearestGap,
@@ -18,6 +23,7 @@ import {
   tableItem,
   sectionOf,
 } from "../out/layout.js";
+import { LIMITS } from "../out/limits.js";
 
 const names = { actors: "Participants", npv: "Net value", trend: "Running total" };
 const option = (type, extra = {}) => ({
@@ -30,6 +36,7 @@ const option = (type, extra = {}) => ({
   recommended: false,
   measures: [],
   defaultMeasures: [],
+  minMeasures: 0,
   maxMeasures: 0,
   participants: [],
   minParticipants: 1,
@@ -130,8 +137,15 @@ test("canvas moves, chart placement and catalog reconciliation", () => {
   );
   assert.deepEqual(dropped, ["npv-bars"]);
   assert.equal(charts.length, 1);
-  assert.equal(charts[0].measures, undefined, "invalid measures fall back to the default");
-  assert.equal(charts[0].participants, undefined, "too few remaining participants fall back to all");
+  // Changed on purpose: a restricted chart used to fall back to the default figure and to every
+  // participant, which showed something the author never chose. It now asks the author.
+  assert.deepEqual(charts[0].measures, [], "no other figure takes the place of a lost one");
+  assert.deepEqual(charts[0].participants, ["a"], "a restricted chart never grows to everyone");
+  assert.match(chartProblem(charts[0], catalog[0]), /Choose a figure/);
+  assert.match(
+    chartProblem({ ...charts[0], measures: ["m1"] }, catalog[0]),
+    /at least 2 participants/,
+  );
 });
 
 test("headings and paragraphs round-trip between tables and charts", () => {
@@ -249,10 +263,10 @@ test("single tables follow the participant selection", () => {
   const all = [tbl("trend", 1), tbl("trend", 2), tbl("trend", 3)];
   const [a, b, c] = all.map(tableItem);
   // The user removed b; it stays removed.
-  assert.deepEqual(reconcileTables([a, "npv", c], all, all), { order: [a, "npv", c], dropped: 0, added: 0 });
+  assert.deepEqual(reconcileTables([a, "npv", c], all, all), { order: [a, "npv", c], dropped: 0, added: 0, skipped: 0 });
   // Participant 3 leaves, then comes back.
   const less = reconcileTables([a, "npv", c], all, all.slice(0, 2));
-  assert.deepEqual(less, { order: [a, "npv"], dropped: 1, added: 0 });
+  assert.deepEqual(less, { order: [a, "npv"], dropped: 1, added: 0, skipped: 0 });
   assert.deepEqual(reconcileTables(less.order, all.slice(0, 2), all).order, [a, c, "npv"]);
   // A reopened file knows only its own tables, so nothing is added to it.
   assert.deepEqual(reconcileTables([a], [], all).order, [a]);
@@ -286,4 +300,99 @@ test("an edited e3value diagram is kept with the design", () => {
   const without = layoutText({ ...layout, order: ["npv"], charts: [] }, names);
   assert.ok(!without.includes("!diagram"));
   assert.equal(parseLayout(text.replace('"name":"Shop"', '"name":""'), ["npv"], names, []), undefined);
+});
+
+const HEAD = "!layout 2\n# T\n${modelName} · ${period}\n";
+
+test("a paragraph after an empty introduction stays a paragraph in its place", () => {
+  const layout = {
+    title: "T",
+    intro: "",
+    order: ["text:1", "npv"],
+    metrics: [],
+    charts: [],
+    texts: [{ id: "1", kind: "paragraph", text: "Read this first." }],
+  };
+  const text = layoutText(layout, names);
+  const back = parseLayout(text, ["npv"], names, []);
+  assert.equal(back.intro, "");
+  assert.deepEqual(back.order, ["text:1", "npv"]);
+  assert.equal(back.texts[0].text, "Read this first.");
+  assert.equal(layoutText({ ...layout, ...back }, names), text);
+  // The same words as an introduction come back as one.
+  const intro = layoutText({ ...layout, intro: "Read this first.", order: ["npv"], texts: [] }, names);
+  assert.equal(parseLayout(intro, ["npv"], names, []).intro, "Read this first.");
+});
+
+test("titles, introductions and texts cannot pass for layout commands", () => {
+  for (const bad of ["!metric x", "# Other title", "  !visual a {}", "{{> npv}}", "a\u0000b", "a\ud800"])
+    assert.equal(introValid(bad), false, JSON.stringify(bad));
+  assert.ok(introValid("Costs #1 and more!"));
+  assert.equal(titleValid("two\nlines"), false);
+  assert.equal(textBlockValid({ kind: "paragraph", text: " # not a heading" }), false);
+});
+
+test("a design with settings this screen does not know stays text and names them", () => {
+  const body = (s) => HEAD.replace("# T", "!visual npv-bars " + s + "\n# T") + "\n## Net value\n{{> npv}}\n{{> visual npv-bars}}\n";
+  const known = body('{"type":"npv-bars","confirmed":true}');
+  assert.equal(parseLayout(known, ["npv"], names, []).charts[0].confirmed, true);
+  assert.deepEqual(unknownSettings(known), []);
+  const custom = body('{"type":"npv-bars","color":"red"}');
+  assert.equal(parseLayout(custom, ["npv"], names, []), undefined);
+  assert.deepEqual(unknownSettings(custom), ["color"]);
+  assert.equal(parseLayout(body("null"), ["npv"], names, []), undefined);
+});
+
+test("a design that the server would refuse for its size is named before it is saved", () => {
+  const base = { title: "T", intro: "", order: ["npv"], metrics: [], charts: [], texts: [] };
+  assert.equal(layoutProblem(layoutText(base, names)), "");
+  const types = Array.from({ length: 7 }, (_, i) => "chart-" + String.fromCharCode(97 + i));
+  const charts = types.map((type) => ({ type, title: "", caption: "" }));
+  const order = ["npv", ...types.map((t) => "visual:" + t)];
+  assert.match(layoutProblem(layoutText({ ...base, charts, order }, names)), /6 charts/);
+  assert.equal(layoutProblem(layoutText({ ...base, charts: charts.slice(1), order }, names)), "");
+  const tables = Array.from({ length: 41 }, (_, i) => tableItem(tbl("trend", i + 1)));
+  assert.match(layoutProblem(layoutText({ ...base, order: tables }, names)), /40 single tables/);
+  assert.equal(layoutProblem(layoutText({ ...base, order: tables.slice(1) }, names)), "");
+  const long = [{ type: "chart-a", title: "", caption: "", participants: Array(40).fill("x".repeat(60)) }];
+  assert.match(layoutProblem(layoutText({ ...base, charts: long, order: order.slice(0, 2) }, names)), /too long/);
+});
+
+test("the size of a design is counted in UTF-8 bytes, not in characters", () => {
+  const limits = { ...LIMITS, layoutBytes: 100, lineCharacters: 1000 };
+  assert.equal(layoutProblem("a".repeat(100), limits), "");
+  assert.notEqual(layoutProblem("a".repeat(101), limits), "");
+  assert.equal(layoutProblem("é".repeat(50), limits), "");
+  assert.notEqual(layoutProblem("é".repeat(51), limits), "", "51 characters, but 102 bytes");
+  assert.notEqual(layoutProblem("能".repeat(34), limits), "");
+});
+
+test("removed tables stay removed and additions stop at the limit", () => {
+  const all = [1, 2, 3, 4].map((i) => tbl("trend", i));
+  const [a, b, c, d] = all.map(tableItem);
+  // The author removed b, then its participant left and came back.
+  const less = [all[0], all[2]];
+  assert.deepEqual(reconcileTables([a, c], less, all.slice(0, 3), [b]).order, [a, c]);
+  assert.deepEqual(reconcileTables([a, c], less, all.slice(0, 3)).order, [a, c, b]);
+  const full = reconcileTables([a], [all[0]], all, [], 2);
+  assert.deepEqual([full.order, full.added, full.skipped], [[a, b], 1, 2]);
+  // Every table of a split section is replaced: the new ones take its place.
+  assert.deepEqual(reconcileTables(["npv", a, "cash"], [all[0]], [all[3]]).order, ["npv", d, "cash"]);
+});
+
+test("charts keep to the number of figures that they can show", () => {
+  const o = option("multi", {
+    measures: ["a", "b", "c", "d"].map((key) => ({ key, label: key, alias: key.toUpperCase() })),
+    defaultMeasures: ["a", "b"],
+    minMeasures: 2,
+    maxMeasures: 3,
+    participants: [],
+    minParticipants: 0,
+  });
+  const chart = (measures) => ({ type: "multi", title: "", caption: "", measures });
+  assert.equal(chartProblem(chart(undefined), o), "");
+  assert.match(chartProblem(chart(["a"]), o), /at least 2 figures/);
+  assert.match(chartProblem(chart(["a", "b", "c", "d"]), o), /at most 3 figures/);
+  // A design of an earlier version names a figure by its label.
+  assert.deepEqual(reconcile([chart(["B", "c"])], [o]).charts[0].measures, ["b", "c"]);
 });

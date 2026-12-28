@@ -10,26 +10,32 @@ import {
   ViewChild,
   inject,
 } from "@angular/core";
-import * as api from "./api";
-import { Mapping } from "./mapping";
-import { SrgIcon } from "./icons";
-import * as e3 from "./e3doc";
-import {
-  HistoryState,
-  canRedo,
-  canUndo,
-  createHistory,
-  pushHistory,
-  redoHistory,
-  undoHistory,
-} from "./history";
+import * as api from "../../api";
+import * as e3 from "../../e3doc";
+import type { Mapping } from "../../mapping";
+import { WorkspaceHistory } from "../../services/workspace-history.service";
+import { SrgIcon } from "../../shared/icons";
+import { LatestRequest } from "../../shared/latest";
+
+/** How many steps back the diagram keeps. */
+const DIAGRAM_STEPS = 100;
+
+/** One state of the drawing: undo brings back all of it, not only the shapes. */
+interface Sketch {
+  doc: e3.E3Doc;
+  version: string;
+  /** Unchanged from the file, so the report needs no copy of it. */
+  fromFile: boolean;
+  /** What the drawing of the file leaves out, or "". */
+  fileNote: string;
+}
 
 interface Drag {
   mode: "move" | "size" | "link";
   id: string;
   from: { x: number; y: number };
   box: api.Bounds;
-  before: e3.E3Doc;
+  before: Sketch;
   moved: boolean;
 }
 
@@ -70,10 +76,14 @@ export class E3Mode implements AfterViewInit, OnDestroy {
   note = "";
   problem = "";
   asking = false;
-  private history: HistoryState<e3.E3Doc> = createHistory(100);
+  /** Another version, or the drawing of the file, is on its way. */
+  loading = false;
+  fileNote = "";
+  private readonly history = new WorkspaceHistory<Sketch>(DIAGRAM_STEPS);
   private start?: e3.E3Doc;
   private fromFile = true;
-  private editKey = "";
+  private readonly opening = new LatestRequest();
+  private readonly redrawing = new LatestRequest();
   private drag?: Drag;
   private drawing = false;
   private again = false;
@@ -85,28 +95,55 @@ export class E3Mode implements AfterViewInit, OnDestroy {
   }
   ngOnDestroy() {
     this.closed = true;
+    this.opening.cancel();
+    this.redrawing.cancel();
   }
 
   // ---- Opening, drawing and history -------------------------------------------
-  /** Shows a saved diagram, or the one in the file. */
-  private async open(doc?: e3.E3Doc, keepHistory = false) {
+  /**
+   * Shows a saved diagram, or the one of a version in the file. Until it is here, the drawing,
+   * its version and undo stay as they are. A newer request or edit replaces a slow one.
+   */
+  private async open(doc?: e3.E3Doc, version = this.version, keepHistory = false): Promise<boolean> {
     this.problem = "";
+    this.loading = true;
+    this.cd.detectChanges();
     try {
-      const view = doc
-        ? await api.scene(doc)
-        : await api.diagram(this.model, this.actors, this.mapping, this.entry, this.version);
-      if (this.closed) return;
+      const answer = await this.opening.run((signal) =>
+        doc
+          ? api.scene(doc, signal)
+          : api.diagram(this.model, this.actors, this.mapping, this.entry, version, signal),
+      );
+      if (!answer.current) return false;
+      const view = answer.value;
+      this.stopRedrawing();
       if (keepHistory) this.remember();
       this.doc = view.diagram;
+      this.version = version;
       this.fromFile = !doc;
+      this.fileNote = view.note;
       if (!keepHistory) this.start = this.doc;
       this.show(view);
       this.selected = "";
+      this.linking = "";
       this.fit();
+      return true;
     } catch (e) {
       this.problem = this.reason(e);
+      return false;
+    } finally {
+      if (!this.opening.pending) this.loading = false;
+      if (!this.closed) this.cd.detectChanges();
     }
-    this.cd.detectChanges();
+  }
+  /** An edit is newer than a version that is still loading. */
+  private stopOpening() {
+    this.opening.cancel();
+    this.loading = false;
+  }
+  private stopRedrawing() {
+    this.again = false;
+    this.redrawing.cancel();
   }
   private reason(e: unknown) {
     return e instanceof Error ? e.message : "The diagram could not be drawn.";
@@ -129,7 +166,9 @@ export class E3Mode implements AfterViewInit, OnDestroy {
         break;
       }
       try {
-        const view = await api.scene(doc);
+        const answer = await this.redrawing.run((signal) => api.scene(doc, signal));
+        if (!answer.current) continue;
+        const view = answer.value;
         this.problem = "";
         this.doc = e3.adopt(this.doc, view.diagram);
         this.show(view);
@@ -139,15 +178,18 @@ export class E3Mode implements AfterViewInit, OnDestroy {
       this.cd.detectChanges();
     }
     this.drawing = false;
-    this.cd.detectChanges();
+    if (!this.closed) this.cd.detectChanges();
   }
-  private remember(doc = this.doc) {
-    if (doc) this.history = pushHistory(this.history, doc);
+  private get sketch(): Sketch {
+    return { doc: this.doc!, version: this.version, fromFile: this.fromFile, fileNote: this.fileNote };
+  }
+  private remember(group = "") {
+    if (this.doc) this.history.remember(() => this.sketch, group);
   }
   /** One undo step per change; typing in one field counts as one change. */
   private commit(doc: e3.E3Doc, note = "", key = "") {
-    if (!key || key !== this.editKey) this.remember();
-    this.editKey = key;
+    this.stopOpening();
+    this.remember(key);
     this.doc = doc;
     this.fromFile = false;
     this.note = note;
@@ -155,34 +197,37 @@ export class E3Mode implements AfterViewInit, OnDestroy {
     void this.redraw();
   }
   get canUndo() {
-    return canUndo(this.history);
+    return this.history.canUndo;
   }
   get canRedo() {
-    return canRedo(this.history);
+    return this.history.canRedo;
   }
   step(back: boolean) {
-    if (!this.doc) return;
-    const res = back
-      ? undoHistory(this.history, this.doc)
-      : redoHistory(this.history, this.doc);
-    if (!res.snapshot) return;
-    this.history = res.state;
-    this.doc = res.snapshot;
-    this.fromFile = false;
-    this.editKey = "";
+    if (!this.doc || !(back ? this.canUndo : this.canRedo)) return;
+    const to = back ? this.history.undo(this.sketch) : this.history.redo(this.sketch);
+    if (!to) return;
+    this.stopOpening();
+    this.doc = to.doc;
+    this.version = to.version;
+    this.fromFile = to.fromFile;
+    this.fileNote = to.fileNote;
     this.linking = "";
     if (!this.exists(this.selected)) this.selected = "";
     this.note = back ? "Last change undone." : "Change redone.";
     void this.redraw();
   }
   async reset() {
-    await this.open(undefined, true);
-    if (!this.problem) this.note = "The diagram from your file is back.";
+    if (await this.open(undefined, this.version, true)) this.note = "The diagram from your file is back.";
     this.cd.detectChanges();
   }
-  async setVersion(key: string) {
-    this.version = key;
-    await this.reset();
+  /** The list goes back to the version on screen when the other one cannot be opened. */
+  async setVersion(list: HTMLSelectElement) {
+    if (await this.open(undefined, list.value, true)) this.note = "This is the version from your file.";
+    if (!this.loading) list.value = this.shownVersion;
+    this.cd.detectChanges();
+  }
+  get shownVersion() {
+    return this.version || this.versions[0]?.key || "";
   }
   tidy() {
     if (this.doc) this.commit(e3.unplaced(this.doc), "Everything is arranged again.");
@@ -191,7 +236,7 @@ export class E3Mode implements AfterViewInit, OnDestroy {
     return this.doc !== this.start && this.canUndo;
   }
   get ready() {
-    return !!this.doc && !!this.view && !this.problem && !this.drawing;
+    return !!this.doc && !!this.view && !this.problem && !this.drawing && !this.loading;
   }
   finish() {
     if (!this.ready) return;
@@ -209,6 +254,8 @@ export class E3Mode implements AfterViewInit, OnDestroy {
     else this.leave();
   }
   onKey(e: KeyboardEvent) {
+    // The report below has an undo of its own, which must not hear these keys.
+    e.stopPropagation();
     const typing = !!(e.target as HTMLElement).closest("input, select, textarea");
     const key = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && (key === "z" || key === "y") && !typing) {
@@ -235,7 +282,7 @@ export class E3Mode implements AfterViewInit, OnDestroy {
     return !!this.doc && [...this.doc.nodes, ...this.doc.exchanges, ...this.doc.elements].some((p) => p.id === id);
   }
   select(id: string) {
-    this.editKey = "";
+    this.history.endGroup();
     if (this.linking) {
       const from = this.linking;
       if (id) this.join(from, id);
@@ -437,7 +484,7 @@ export class E3Mode implements AfterViewInit, OnDestroy {
     if (!box || !this.exists(id)) return;
     e.preventDefault();
     this.canvas!.nativeElement.setPointerCapture(e.pointerId);
-    this.drag = { mode: mode ?? "move", id: holder, from: this.at(e), box, before: this.doc, moved: false };
+    this.drag = { mode: mode ?? "move", id: holder, from: this.at(e), box, before: this.sketch, moved: false };
   }
   onMove(e: PointerEvent) {
     if (this.linking) this.pointer = this.at(e);
@@ -450,7 +497,10 @@ export class E3Mode implements AfterViewInit, OnDestroy {
     if (!d.moved) {
       d.moved = true;
       if (d.mode === "link") this.linking = d.id;
-      else this.remember(d.before);
+      else {
+        this.stopOpening();
+        this.history.remember(() => d.before);
+      }
     }
     if (d.mode === "link") {
       this.pointer = p;
@@ -463,7 +513,6 @@ export class E3Mode implements AfterViewInit, OnDestroy {
         ? e3.move(this.doc, d.id, snap(d.box.x + dx), snap(d.box.y + dy))
         : e3.resize(this.doc, d.id, snap(d.box.w + dx), snap(d.box.h + dy));
     this.fromFile = false;
-    this.editKey = "";
     void this.redraw();
   }
   onUp(e: PointerEvent) {

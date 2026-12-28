@@ -7,15 +7,15 @@
     <div class="e3-head-actions">
       @if(versions.length>1){
         <label class="e3-version">Model version
-          <select [disabled]="!view" (change)="setVersion($any($event.target).value)">
-            @for(v of versions;track v.key){<option [value]="v.key" [selected]="v.key===(version || versions[0].key)">{{v.label}}</option>}
+          <select #list [disabled]="!view" (change)="setVersion(list)">
+            @for(v of versions;track v.key){<option [value]="v.key" [selected]="v.key===shownVersion">{{v.label}}</option>}
           </select>
         </label>
       }
       <button type="button" class="btn-secondary btn-sm" (click)="step(true)" [disabled]="!canUndo"><srg-icon name="undo" [size]="14"></srg-icon>Undo</button>
       <button type="button" class="btn-secondary btn-sm" (click)="step(false)" [disabled]="!canRedo"><srg-icon name="redo" [size]="14"></srg-icon>Redo</button>
       <button type="button" class="btn-secondary btn-sm" (click)="tidy()" [disabled]="!doc">Arrange</button>
-      <button type="button" class="btn-secondary btn-sm" (click)="reset()">Back to my file</button>
+      <button type="button" class="btn-secondary btn-sm" (click)="reset()" [disabled]="loading">Back to my file</button>
       <button type="button" class="btn-quiet btn-sm" (click)="leave()">Cancel</button>
       <button type="button" class="primary btn-sm" (click)="finish()" [disabled]="!ready">Use in report</button>
     </div>
@@ -69,7 +69,8 @@
     <section class="e3-stage" aria-label="Diagram">
       <div class="e3-bar">
         <span class="e3-note" role="status" aria-live="polite">
-          @if(linking){Choose the partner of {{nameOf(linking)}}, or press Escape to stop.}
+          @if(loading && view){Opening the value model…}
+          @else if(linking){Choose the partner of {{nameOf(linking)}}, or press Escape to stop.}
           @else if(note){{{note}}}
           @else{Drag a box to move it. Drag the round handle onto a partner to add an exchange.}
         </span>
@@ -79,6 +80,7 @@
           <button type="button" class="btn-quiet btn-sm" aria-label="Zoom in" (click)="zoomBy(1.25)">+</button>
         </span>
       </div>
+      @if(fileNote){<p class="e3-empty" role="note">{{fileNote}}</p>}
       @if(problem){<p class="e3-problem" role="alert">{{problem}}</p>}
       @if(doc && !doc.exchanges.length){<p class="e3-empty">There are no value exchanges yet. Select a participant and drag its round handle onto another one.</p>}
       <div class="e3-scroll">
