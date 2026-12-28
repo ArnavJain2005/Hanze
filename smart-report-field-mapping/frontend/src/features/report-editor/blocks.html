@@ -21,7 +21,7 @@
 <div class="block-rail">@for(c of categories;track c.id){<button type="button" (click)="jump(c.id,list)" [attr.aria-label]="'Go to '+c.name+' blocks'"><span class="dot" [class]="'dot '+c.id" aria-hidden="true"></span>{{c.name}}</button>}</div>
 <div class="block-list" #list>
 @for(c of categories;track c.id){<div [attr.data-group]="c.id"><h4>{{c.name}}</h4>
-@for(b of inCategory(c.id);track b.key){<button type="button" class="block" [class]="'block '+b.category" [disabled]="b.disabled || busy" (pointerdown)="grab($event,b,-1)" (click)="addFromPalette(b)" [attr.aria-label]="'Add block: '+b.verb+' '+b.name"><span class="grip" aria-hidden="true"><srg-icon name="grip" [size]="15"></srg-icon></span><span class="block-words"><span>{{b.verb}} <b>{{b.name}}</b></span>@if(b.note){<small>{{b.note}}</small>}</span></button>}
+@for(b of inCategory(c.id);track b.key){<button type="button" class="block" [class]="'block '+b.category" [disabled]="b.disabled || busy" (pointerdown)="grab($event,b,-1)" (click)="addFromPalette(b)" [attr.aria-label]="'Add block: '+b.verb+' '+b.name+(b.note?' '+b.note:'')"><span class="grip" aria-hidden="true"><srg-icon name="grip" [size]="15"></srg-icon></span><span class="block-words"><span>{{b.verb}} <b>{{b.name}}</b></span>@if(b.note){<small>{{b.note}}</small>}</span></button>}
 @if(!inCategory(c.id).length){<p class="hint">All available {{c.name.toLowerCase()}} are already in your report.</p>}</div>}
 @if(usedBlocks.length){
   <details class="used-blocks-toggle">

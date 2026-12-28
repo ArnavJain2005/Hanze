@@ -514,13 +514,6 @@ main.page.page-studio {
   color: var(--ink);
 }
 
-.error-card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--sp-3);
-}
-
 .error-actions {
   display: flex;
   align-items: center;
@@ -629,15 +622,13 @@ button:disabled,
   transform: none;
 }
 
-.primary,
-.btn-primary {
+.primary {
   background: var(--green-800);
   color: var(--ink-on-dark);
   border-color: var(--green-800);
 }
 
 .primary:hover:not(:disabled),
-.btn-primary:hover:not(:disabled),
 .picker.primary:hover:not(.is-disabled) {
   background: var(--green-900);
   border-color: var(--green-900);
@@ -744,17 +735,14 @@ details.panel > summary span {
 }
 
 .row,
-.reporthead,
 .actions,
-.arrows,
-.foot {
+.arrows {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
 }
 
-.row,
-.reporthead {
+.row {
   justify-content: space-between;
 }
 
@@ -1480,11 +1468,6 @@ textarea {
   margin-top: var(--sp-5);
   padding-top: var(--sp-4);
   border-top: 1px solid var(--border-subtle);
-}
-
-.foot {
-  justify-content: flex-end;
-  margin-top: var(--sp-5);
 }
 
 .chart-option {
