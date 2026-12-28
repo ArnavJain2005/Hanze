@@ -51,6 +51,19 @@ class ReportingRulesTest {
     return INPUTS.loaded(edited(Map.of(changed, edit), Map.of()), null, entry).adapter();
   }
 
+  @Test
+  void aSourceCardWritesTheStoredFigureInFullAndNamesTheFolderOfAResult() throws Exception {
+    var m =
+        open(
+            SINGLE,
+            SINGLE,
+            n -> ((ObjectNode) reporting(n).at("/actors/0")).put("revenue", new BigDecimal("30720.0")));
+    String html = new Renderer(1200000).render(all(m), "# R\n{{> statement}}\n", "en-GB", SINGLE);
+    assertTrue(html.contains("<dt>Stored value</dt><dd>30720</dd>"));
+    assertFalse(html.contains("E+4"));
+    assertTrue(html.contains("<dt>File</dt><dd>" + SINGLE + "</dd>"));
+  }
+
   private static ReportView all(ModelAdapter m) {
     return m.project(m.selection(null));
   }

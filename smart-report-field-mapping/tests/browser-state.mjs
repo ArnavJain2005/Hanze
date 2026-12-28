@@ -128,12 +128,14 @@ try {
   const all = await stage.innerText();
   held = await hold("**/api/visuals");
   await people.nth(0).uncheck(); // without the cooperative, its charts do not fit
-  const old = await held.at(0);
+  // The page asks twice: for the draft, and for a report with every section.
+  const old = [await held.at(0), await held.at(1)];
   held.pass();
   const newer = page.waitForResponse((r) => r.url().endsWith("/visuals"));
   await people.nth(0).check();
-  await (await newer).finished();
-  await release(old);
+  await newer;
+  await page.waitForFunction(() => !document.querySelector(".checking"));
+  for (const request of old) await release(request);
   await held.stop();
   await page.waitForFunction(() => !document.querySelector(".checking"));
   assert.equal(await people.nth(0).isChecked(), true, "the newer choice stays");

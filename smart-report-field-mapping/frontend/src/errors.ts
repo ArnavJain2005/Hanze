@@ -233,6 +233,14 @@ export function formatError(
           code,
           retryable: true,
         };
+      case "WORK_TIMEOUT":
+        return {
+          summary: "Preparing this report took too long.",
+          nextStep: "Choose fewer participants, sections or charts, then try again.",
+          technical,
+          code,
+          retryable: true,
+        };
       case "PDF_TIMEOUT":
         return {
           summary: "Creating the PDF took too long.",

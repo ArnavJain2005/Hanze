@@ -50,6 +50,10 @@ test("server error codes map to plain English while preserving technical details
   assert.equal(timeout.code, "PDF_TIMEOUT");
   assert.equal(timeout.retryable, true);
 
+  const work = formatError(new RequestError(503, "Preparing this report took too long.", "WORK_TIMEOUT"), "generate");
+  assert.equal(work.code, "WORK_TIMEOUT");
+  assert.match(work.nextStep, /fewer participants/);
+
   const gone = formatError(new RequestError(410, "This report has expired.", "REPORT_GONE"), "generate");
   assert.equal(gone.code, "REPORT_GONE");
   assert.equal(gone.retryable, true);

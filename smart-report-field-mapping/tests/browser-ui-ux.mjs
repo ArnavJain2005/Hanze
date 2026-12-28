@@ -235,7 +235,8 @@ try {
   const iframeBox = await page.locator("iframe").boundingBox();
   assert.ok(iframeBox && iframeBox.y < 520, "preview is shown near top on phone: y=" + iframeBox?.y);
   await editTab.click();
-  assert.equal(await editTab.getAttribute("aria-selected"), "true");
+  // Waits for the state, since the screen is redrawn just after the click.
+  await page.getByRole("tab", { name: "Edit", selected: true }).waitFor();
   await previewTab.click();
 
   for (const [w, h] of [

@@ -272,7 +272,12 @@ final class ReportApi {
       String locale)
       throws IOException {
     var m = inputs.loaded(bytes(model, modelLimit), mapping, entry).adapter().choose(focus, rate);
-    String source = entry == null || entry.isBlank() ? model.getOriginalFilename() : entry;
+    String name = Objects.requireNonNullElse(model.getOriginalFilename(), "");
+    // Results of one ZIP can share a file name, so their folder is part of the source.
+    String source =
+        entry == null || entry.isBlank()
+            ? name.replace('\\', '/').replaceFirst("^.*/", "")
+            : entry;
     var selected = m.selection(actorIds(actors));
     var html =
         renderer.render(

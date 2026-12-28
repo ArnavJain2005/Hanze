@@ -201,9 +201,11 @@ final class Renderer {
             spec.id(), visualData(visual(spec, prepared, subview), sources, format));
     }
     var data = new HashMap<String, Object>();
-    String file =
-        filename == null ? "Uploaded JSON" : filename.replace('\\', '/').replaceFirst("^.*/", "");
-    data.put("file", file.matches("[\\p{L}\\p{N} ._()\\-]{1,140}") ? file : "Uploaded JSON");
+    data.put(
+        "file",
+        filename != null && filename.matches("[\\p{L}\\p{N} ._()/\\-]{1,140}")
+            ? filename
+            : "Uploaded JSON");
     data.put("modelName", v.name());
     data.put("currency", v.currency());
     data.put("period", v.period());
@@ -381,7 +383,7 @@ final class Renderer {
                   "pointer",
                   c.pointer(),
                   "raw",
-                  c.raw(),
+                  stored(c),
                   "ref",
                   entry.get("ref"),
                   "period",
@@ -423,6 +425,13 @@ final class Renderer {
     return pointer.contains("/reporting/")
         ? pointer.replaceAll("/(events|balances|periods|alternatives)/[0-9]+", "/$1/*")
         : pointer;
+  }
+
+  /** The figure as the file holds it. The JSON reader turns 30720.0 into 3.072E+4. */
+  private static String stored(Cell c) {
+    return c.value() != null && c.raw().matches("-?[0-9.]+E[+-]?[0-9]+")
+        ? new BigDecimal(c.raw()).toPlainString()
+        : c.raw();
   }
 
   static String text(Cell c, DecimalFormat format) {
