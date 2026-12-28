@@ -1058,7 +1058,7 @@ final class E3Scene {
   // ---------------------------------------------------------------------------
 
   private static Font font(double size, boolean bold) {
-    return bold ? Visuals.bold((float) size) : Visuals.regular((float) size);
+    return bold ? ChartTheme.bold((float) size) : ChartTheme.regular((float) size);
   }
 
   static double width(String s, double size, boolean bold) {
@@ -1116,7 +1116,7 @@ final class E3Scene {
             (int) Math.ceil(wide * scale),
             (int) Math.ceil(high * scale),
             BufferedImage.TYPE_INT_RGB);
-    var g = Visuals.createGraphics(img);
+    var g = ChartTheme.createGraphics(img);
     g.setColor(Color.WHITE);
     g.fillRect(0, 0, img.getWidth(), img.getHeight());
     g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
@@ -1128,7 +1128,7 @@ final class E3Scene {
     g.setTransform(base);
     legend(g, bounds.h());
     g.dispose();
-    return Visuals.toDataUri(img);
+    return ChartTheme.toDataUri(img);
   }
 
   private static void paint(Graphics2D g, Item i) {

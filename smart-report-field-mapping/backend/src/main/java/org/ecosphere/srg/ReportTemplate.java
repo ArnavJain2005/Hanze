@@ -46,7 +46,8 @@ record ReportTemplate(
             String title,
             String caption,
             List<String> measures,
-            List<String> participants) {
+            List<String> participants,
+            boolean confirmed) {
         VisualSpec {
             measures = measures == null ? null : List.copyOf(measures);
             participants = participants == null ? null : List.copyOf(participants);
@@ -64,7 +65,7 @@ record ReportTemplate(
     private static final Pattern TYPE = Pattern.compile("[a-z][a-z-]{0,31}");
     private static final Pattern VAR = Pattern.compile("\\$\\{(modelName|currency|period)\\}");
     private static final Set<String> VISUAL_FIELDS =
-            Set.of("type", "title", "caption", "measures", "participants");
+            Set.of("type", "title", "caption", "measures", "participants", "confirmed");
     private static final ObjectMapper JSON =
             JsonMapper.builder()
                     .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
@@ -262,13 +263,17 @@ record ReportTemplate(
                 type != null && type.isTextual() && TYPE.matcher(type.textValue()).matches(),
                 "Name a visualization type" + loc);
         require(Visuals.TYPES.contains(type.textValue()), "Unknown visualization type" + loc);
+        require(
+                !n.has("confirmed") || n.get("confirmed").isBoolean(),
+                "Write true or false for confirmed" + loc);
         return new VisualSpec(
                 id,
                 type.textValue(),
                 plain(n.get("title"), 120, "title", loc),
                 plain(n.get("caption"), 240, "caption", loc),
                 keys(n.get("measures"), 12, "measures", loc),
-                keys(n.get("participants"), 32, "participants", loc));
+                keys(n.get("participants"), 32, "participants", loc),
+                n.path("confirmed").booleanValue());
     }
 
     private static String plain(JsonNode n, int max, String field, String loc) {

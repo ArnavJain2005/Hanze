@@ -50,6 +50,7 @@ public final class FindingsEngine {
 
         for (var rule : RULES) {
             if (findings.size() >= limits.maxFindings()) {
+                truncated = true;
                 skipped.add(
                         new FindingSet.SkippedRule(
                                 rule.id(),
@@ -59,6 +60,7 @@ public final class FindingsEngine {
                 continue;
             }
             if (millisSince(start) > limits.maxMillis()) {
+                truncated = true;
                 skipped.add(
                         new FindingSet.SkippedRule(
                                 rule.id(), "Not run: the analysis took longer than " + limits.maxMillis() + " ms."));

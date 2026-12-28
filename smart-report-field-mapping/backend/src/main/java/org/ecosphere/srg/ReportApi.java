@@ -25,7 +25,8 @@ final class ReportApi {
       JsonNode mapping,
       List<CashView> cashViews) {}
 
-  record MeasureOption(String key, String label) {}
+  /** {@code alias} is the name that a design saved by an earlier version may use. */
+  record MeasureOption(String key, String label, String alias) {}
 
   /** One visualization the server allows for the current model, selection and draft layout. */
   record VisualOption(
@@ -38,9 +39,12 @@ final class ReportApi {
       boolean recommended,
       List<MeasureOption> measures,
       List<String> defaultMeasures,
+      int minMeasures,
       int maxMeasures,
       List<Participant> participants,
-      int minParticipants) {}
+      int minParticipants,
+      String note,
+      boolean inferred) {}
 
   /** {@code tables} lists every table of the draft's sections, so each can be placed alone. */
   record VisualCatalog(
@@ -101,7 +105,7 @@ final class ReportApi {
     for (var table : view.blocks().getOrDefault("metrics", List.of()))
       for (var row : table.rows()) {
         var key = row.measureKey();
-        options.putIfAbsent(key, new MeasureOption(key, row.label()));
+        options.putIfAbsent(key, new MeasureOption(key, row.label(), ""));
       }
     var plan = loaded.plan();
     return new Inspection(
@@ -110,9 +114,15 @@ final class ReportApi {
         view.blocks().keySet().stream().sorted().toList(),
         List.copyOf(options.values()),
         m.actors().stream().map(a -> new Participant(a.id(), a.name(), a.role())).toList(),
-        plan == null ? m.notes() : plan.notes(),
+        notes(plan, m),
         plan == null ? null : plan.mapping(inputs.mapper),
         m.cashViews());
+  }
+
+  private static List<String> notes(AutoPlan plan, ModelAdapter m) {
+    var out = new ArrayList<String>(plan == null ? List.of() : plan.notes());
+    out.addAll(m.notes());
+    return List.copyOf(out);
   }
 
   /**
@@ -150,9 +160,10 @@ final class ReportApi {
                         c.description(),
                         c.recommended(),
                         c.measureOptions().stream()
-                            .map(o -> new MeasureOption(o.key(), o.label()))
+                            .map(o -> new MeasureOption(o.key(), o.label(), o.alias()))
                             .toList(),
                         c.defaultMeasures(),
+                        c.minMeasures(),
                         c.maxMeasures(),
                         c.participantChoice()
                             ? people.stream()
@@ -160,7 +171,9 @@ final class ReportApi {
                                     a -> catalog.participants().get(c.source()).contains(a.id()))
                                 .toList()
                             : List.of(),
-                        c.minParticipants()))
+                        c.minParticipants(),
+                        c.note(),
+                        c.inferred()))
             .toList();
     return new VisualCatalog(
         2, ReportTemplate.MAX_VISUALS, options, ReportTemplate.MAX_TABLES, catalog.tables());

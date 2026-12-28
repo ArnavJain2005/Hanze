@@ -22,7 +22,12 @@ record ValueGraph(String title, List<Node> nodes, List<Edge> edges, List<Version
 
   record Edge(String fromId, String toId, String label) {}
 
-  record Version(String key, String label, E3Diagram diagram) {}
+  /** {@code note} says what the drawing leaves out, or is empty when it shows everything. */
+  record Version(String key, String label, E3Diagram diagram, String note) {
+    Version(String key, String label, E3Diagram diagram) {
+      this(key, label, diagram, "");
+    }
+  }
 
   ValueGraph {
     nodes = List.copyOf(nodes);
@@ -133,9 +138,23 @@ record Cell(
   }
 }
 
-record Row(String label, List<Cell> cells, String measureKey) {
+/**
+ * One table row. {@code measureKey} says what the figures are, independent of the label. A line of
+ * an account also has a {@code kind}, such as "expense", and an {@code item} name without it.
+ */
+record Row(String label, List<Cell> cells, String measureKey, String kind, String item) {
+  Row(String label, List<Cell> cells, String measureKey) {
+    this(label, cells, measureKey, "", label);
+  }
+
   Row(String label, List<Cell> cells) {
     this(label, cells, cells.isEmpty() ? "" : cells.getFirst().property());
+  }
+
+  /** A line of an account: one item of one kind. */
+  static Row line(String item, String kind, List<Cell> cells) {
+    return new Row(
+        item + " · " + kind, cells, cells.isEmpty() ? "" : cells.getFirst().property(), kind, item);
   }
 
   Row {
@@ -145,9 +164,15 @@ record Row(String label, List<Cell> cells, String measureKey) {
 
 /**
  * One table of a section. {@code owner} is the actor the table is about, or empty for a shared
- * table; {@code part} separates several tables of one owner. Both only feed {@link #key}.
+ * table; {@code part} separates several tables of one owner. Both only feed {@link #key}. {@code
+ * total} is the column that holds the supplied total of the columns before it, or -1.
  */
-record Table(String title, List<String> columns, List<Row> rows, String owner, String part) {
+record Table(
+    String title, List<String> columns, List<Row> rows, String owner, String part, int total) {
+  Table(String title, List<String> columns, List<Row> rows, String owner, String part) {
+    this(title, columns, rows, owner, part, -1);
+  }
+
   Table(String title, List<String> columns, List<Row> rows) {
     this(title, columns, rows, "", title);
   }
@@ -158,7 +183,7 @@ record Table(String title, List<String> columns, List<Row> rows, String owner, S
   }
 
   Table withRows(List<Row> kept) {
-    return new Table(title, columns, kept, owner, part);
+    return new Table(title, columns, kept, owner, part, total);
   }
 
   /**

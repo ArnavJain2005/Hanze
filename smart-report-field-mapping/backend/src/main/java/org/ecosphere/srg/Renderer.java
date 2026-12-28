@@ -271,7 +271,7 @@ final class Renderer {
     }
     var edited = spec.type().equals("diagram") ? prepared.plan().diagram() : null;
     return edited == null
-        ? Visuals.render(spec.id(), p, spec.title(), spec.caption())
+        ? Visuals.render(spec.id(), p, spec.title(), spec.caption(), spec.confirmed())
         : Visuals.edited(spec.id(), p, edited, spec.title(), spec.caption());
   }
 
@@ -287,8 +287,8 @@ final class Renderer {
         "type", vis.type(),
         "title", vis.title(),
         "caption", vis.caption(),
-        "image", vis.image(),
-        "alt", vis.alt(),
+        "note", vis.note(),
+        "images", vis.images().stream().map(i -> Map.of("src", i.src(), "alt", i.alt())).toList(),
         "refs", ranges(refs));
   }
 
@@ -356,6 +356,7 @@ final class Renderer {
     if (chart)
       for (var row : t.rows())
         for (var c : row.cells()) {
+          if (c.value() == null) continue;
           lo = Math.min(lo, c.value().doubleValue());
           hi = Math.max(hi, c.value().doubleValue());
         }

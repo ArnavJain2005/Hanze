@@ -67,8 +67,15 @@ class VisualLayoutTest {
     assertTrue(bars.recommended());
     assertEquals("grouped", bars.kind());
     var keys = bars.measureOptions().stream().map(Visuals.Option::key).toList();
-    assertTrue(keys.containsAll(List.of("TOTAL REVENUE", "TOTAL EXPENSES", "NET VALUE")));
-    assertEquals(List.of("TOTAL REVENUE", "TOTAL EXPENSES", "NET VALUE"), bars.defaultMeasures());
+    // Keys are the names of the formulas. Labels, the keys of earlier versions, stay as aliases.
+    var main = List.of("TOTAL_REVENUE", "TOTAL_EXPENSES", "NET_VALUE");
+    assertTrue(keys.containsAll(main));
+    assertEquals(main, bars.defaultMeasures());
+    assertTrue(
+        bars.measureOptions().stream()
+            .map(Visuals.Option::alias)
+            .toList()
+            .containsAll(List.of("TOTAL REVENUE", "TOTAL EXPENSES", "NET VALUE")));
     assertEquals(4, bars.maxMeasures());
     assertFalse(c.containsKey("trend-line"));
   }
@@ -185,7 +192,9 @@ class VisualLayoutTest {
                 + "# T\n{{> period}}\n{{> visual v}}\n",
             "en-GB");
     var alt = Jsoup.parse(html).selectFirst("#visual-v img").attr("alt");
-    assertTrue(alt.contains("Bars: NET VALUE."), alt);
+    // A design saved by an earlier version names the measure by its label.
+    assertTrue(alt.contains("Bars: NET VALUE: "), alt);
+    assertFalse(alt.contains("TOTAL"), alt);
   }
 
   // ---- Privacy ----------------------------------------------------------------

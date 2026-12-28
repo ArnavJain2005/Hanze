@@ -88,18 +88,21 @@ final class ResultArchive {
       throw new Problem(422, "ENTRY_REQUIRED", "Choose one of the results in this ZIP.");
     var item = items.get(entry);
     require(item != null, "That result is not listed in this ZIP.");
-    var others = new ArrayList<ReportingAdapter.Sibling>();
+    var chosen = inputs.json(files.get(entry));
+    var others = new ArrayList<EvaluationMatcher.Sibling>();
     for (var other : items.values())
       if (other.catalogue().equals(item.catalogue())
           && other.listing().kind().equals(item.listing().kind()))
         others.add(
-            new ReportingAdapter.Sibling(
-                shortName(other.listing().entry()),
-                other == item ? null : reporting(other.listing().entry(), inputs)));
+            other == item
+                ? EvaluationMatcher.Sibling.reported(shortName(entry))
+                : sibling(other.listing().entry(), inputs));
     String folder =
         item.catalogue().substring(0, item.catalogue().length() - "index.json".length());
     return new ReportingAdapter(
-        inputs.json(files.get(entry)), others, source -> source(folder, source, inputs));
+        chosen,
+        new ReportingAdapter.Context(
+            others, source -> source(folder, source, inputs), inputs.comparisonRate));
   }
 
   /** The result file a contract period names, relative to its catalogue, or null without it. */
@@ -119,7 +122,12 @@ final class ResultArchive {
     return uses > 1 ? entry : name;
   }
 
-  private JsonNode reporting(String entry, Inputs inputs) {
-    return inputs.json(files.get(entry));
+  /** Another result only adds a comparison, so a damaged one never blocks the chosen one. */
+  private EvaluationMatcher.Sibling sibling(String entry, Inputs inputs) {
+    try {
+      return new EvaluationMatcher.Sibling(shortName(entry), inputs.json(files.get(entry)));
+    } catch (Problem unreadable) {
+      return EvaluationMatcher.Sibling.unreadable(shortName(entry));
+    }
   }
 }

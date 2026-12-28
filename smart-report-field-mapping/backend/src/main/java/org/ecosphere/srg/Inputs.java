@@ -3,6 +3,7 @@ package org.ecosphere.srg;
 import com.fasterxml.jackson.core.*;
 import com.fasterxml.jackson.databind.*;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -17,7 +18,18 @@ import java.util.*;
 final class Inputs {
     final ObjectMapper mapper;
 
-    Inputs(@Value("${srg.max-depth:80}") int depth) {
+    /** The rate at which evaluations are compared, as a fraction. A business default. */
+    final BigDecimal comparisonRate;
+
+    Inputs(int depth) {
+        this(depth, ReportingAdapter.COMPARISON_RATE);
+    }
+
+    @Autowired
+    Inputs(
+            @Value("${srg.max-depth:80}") int depth,
+            @Value("${srg.comparison-rate:0.05}") BigDecimal comparisonRate) {
+        this.comparisonRate = comparisonRate;
         var factory =
                 JsonFactory.builder()
                         .streamReadConstraints(
@@ -83,7 +95,8 @@ final class Inputs {
             return new Loaded(ResultArchive.read(bytes, this).adapter(entry, this), null);
         require(entry == null || entry.isBlank(), "Choose a result only when you upload a ZIP.");
         var n = json(bytes);
-        if (n.path("reporting").isObject()) return new Loaded(new ReportingAdapter(n), null);
+        if (n.path("reporting").isObject()) return new Loaded(
+                    new ReportingAdapter(n, ReportingAdapter.Context.alone(comparisonRate)), null);
         require(
                 !(n.path("reports").isArray() && n.has("reportVersion")),
                 "This is only the list of results. Upload the whole ZIP, or one of the files it"
@@ -100,8 +113,18 @@ final class Inputs {
                     new MappedAdapter(n, json(mapping.getBytes(StandardCharsets.UTF_8))), null);
         }
         // Unfamiliar file: read it by shape and values. A saved mapping still wins above.
-        var plan = AutoPlanner.plan(new RecordDiscovery(n), n);
-        if (plan != null) return new Loaded(new MappedAdapter(n, plan.mapping(mapper)), plan);
+        // A file that names one of the app's own formats must follow it.
+        require(
+                !n.path("schema").asText("").startsWith("srg-"),
+                "This app cannot read that version of its own file format.");
+        var discovery = new RecordDiscovery(n);
+        var plan = AutoPlanner.plan(discovery, n);
+        if (plan != null)
+            try {
+                return new Loaded(new MappedAdapter(n, plan.mapping(mapper)), plan);
+            } catch (Problem unsuitable) {
+                // The guess did not fit. A person can still choose the fields.
+            }
         throw new Problem(
                 422, "MAPPING_REQUIRED", "Review the fields in this JSON to create a report.");
     }

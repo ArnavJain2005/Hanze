@@ -289,7 +289,7 @@ final class VppAdapter implements ModelAdapter {
                         cells.get(i).value().compareTo(s.cells.get(i).value()) == 0
                                 && cells.get(i).formula().equals(s.cells.get(i).formula()),
                         "Financial line differs from its source property.");
-            lines.add(new Row(str(l, "label") + " · " + kind, cells));
+            lines.add(Row.line(str(l, "label"), kind, cells));
         }
         Map<String, Row> totals = new LinkedHashMap<>();
         for (int i = 0; i < TOTALS.size(); i++) {
@@ -391,11 +391,14 @@ final class VppAdapter implements ModelAdapter {
                             visible(result.totals.get("cumulativeNpv").cells(), allowed)));
             var rows = new ArrayList<Row>();
             for (var row : result.lines) {
-                String label = row.label();
+                var cells = visible(row.cells(), allowed);
                 var t = transfers.get(row.cells().getFirst().element());
-                if (t != null && !(selected.contains(t.from) && selected.contains(t.to)))
-                    label = "Exchange with other party";
-                rows.add(new Row(label, visible(row.cells(), allowed)));
+                // Without its kind, this line takes no part in a breakdown of the total.
+                boolean hidden = t != null && !(selected.contains(t.from) && selected.contains(t.to));
+                rows.add(
+                        hidden
+                                ? new Row("Exchange with other party", cells)
+                                : Row.line(row.item(), row.kind(), cells));
             }
             result.totals
                     .values()
