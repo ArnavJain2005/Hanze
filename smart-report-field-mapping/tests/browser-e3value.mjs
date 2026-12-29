@@ -77,6 +77,17 @@ try {
   await turn("Installer", "Telecom partners").waitFor();
   await shot("e3value-edit.png");
 
+  // The panel follows a click at once, so quick typing never lands in the name of another part.
+  const nameAfter = (button) =>
+    button.evaluate((b) => {
+      b.click();
+      return document.querySelector(".e3-inspector input").value;
+    });
+  assert.equal(await nameAfter(parts.getByRole("button", { name: "Installer", exact: true })), "Installer");
+  assert.equal(await nameAfter(parts.getByRole("button", { name: "Telecom partners", exact: true })), "Telecom partners");
+  assert.equal(await nameAfter(parts.getByRole("button", { name: "Actor", exact: true })), "New actor");
+  await mode.getByRole("button", { name: "Undo" }).click();
+
   // An exchange without a pointer, a need with its path, and an activity.
   await parts.getByRole("button", { name: "Installer", exact: true }).click();
   await inspector.getByLabel("Add a value exchange with").selectOption({ label: "100 000 Home owners" });
