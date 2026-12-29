@@ -59,7 +59,18 @@ try {
   await inspector.getByLabel("Name").fill("Telecom partners");
   await has("Telecom partners");
   await add("Actor");
-  await inspector.getByLabel("Name").fill("Installer");
+  // Type without focusing the field ourselves. The click must select the whole default name.
+  const actorName = inspector.getByLabel("Name");
+  assert.deepEqual(
+    await actorName.evaluate((el) => ({
+      value: el.value,
+      focused: document.activeElement === el,
+      selected: el.selectionStart === 0 && el.selectionEnd === el.value.length,
+    })),
+    { value: "New actor", focused: true, selected: true },
+  );
+  await page.keyboard.type("Installer");
+  assert.equal(await actorName.inputValue(), "Installer");
   await has("Installer");
   await drag(
     await middle(canvas.locator(".e3-link circle")),
