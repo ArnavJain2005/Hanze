@@ -68,6 +68,15 @@ try {
   await open(file("vpp.json"));
   await setup();
   await design("My own report");
+  // The other view is on screen within the click, so a title typed at once is not lost with the old one.
+  const shows = (view, field) =>
+    button(view, true).evaluate((b, field) => {
+      const old = document.querySelector('[aria-label="Report title"], #title');
+      b.click();
+      return !old.isConnected && document.querySelector(field)?.value;
+    }, field);
+  assert.equal(await shows("List", "#title"), "My own report", "the list is there at once");
+  assert.equal(await shows("Blocks", '.hat [aria-label="Report title"]'), "My own report", "the blocks are there at once");
   await stage.getByRole("button", { name: "Remove block" }).last().waitFor();
   const blocks = () => stage.locator("ol.stack > li[data-stack-block]").count();
   const before = await blocks();
