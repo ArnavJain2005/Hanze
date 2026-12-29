@@ -15,7 +15,11 @@
 
 Two tests changed because the app now asks before it replaces unsaved changes, and a few chart and comparison tests changed because their rule changed on purpose. Each has a comment with the reason.
 
-Not checked: a screen reader, Windows and macOS, real solver exports, and acceptance by TVE.
+**After the review, also on 29 December 2026.** Two faults with fast typing were fixed: a report title typed right after switching between Blocks and List, and a name typed right after adding a part in e3value mode. The same 265 Java tests, 76 frontend tests and seven browser suites passed on the new `smart-report.jar`.
+
+**Windows 11, tested by a team member with Chrome and Edge.** Making reports, PDF, charts, undo and e3value mode worked. After the title fix, 200 switches between Blocks and List kept the title. The UI/UX suite reports console errors on that computer. The member replayed the page with and without the script that Kaspersky adds: only the changed page gave the errors.
+
+Not checked: a screen reader, macOS, real solver exports, and acceptance by TVE.
 
 ## Earlier records
 
@@ -52,6 +56,6 @@ The samples directory contains both HTML and PDF for each row. The mapped-partne
 
 ## Scope of the checks
 
-These results cover the three native formats, field mapping and eight example inputs. PDF output is untagged. Screen-reader certification, general PDF/UA compliance, a Windows-native installation test, arbitrary export variants, production security validation and TVE acceptance testing are open. The spreadsheet and slide deck are comparison material. Solver-derived results for the matching real VPP scenario are still needed to verify financial and layout fidelity. The next comparison is specified in SOURCE-REVIEW.md.
+These results cover the three native formats, field mapping and eight example inputs. PDF output is untagged. Screen-reader certification, general PDF/UA compliance, arbitrary export variants, production security validation and TVE acceptance testing are open. The spreadsheet and slide deck are comparison material. Solver-derived results for the matching real VPP scenario are still needed to verify financial and layout fidelity. The next comparison is specified in SOURCE-REVIEW.md.
 
 Reproduce the checks using the build and browser test commands in the project README.

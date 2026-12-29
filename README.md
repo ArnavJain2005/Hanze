@@ -85,6 +85,7 @@ When a ZIP archive contains multiple evaluations (such as TVE's 16-result `ecosp
 - **Compact settings bar:** File switcher, Cash flow participant & interest rate selectors, and collapsible *Who is included, and number style* summary.
 - **Sticky action bar:** Keeps **Save this design** and **Make the report →** immediately reachable without scrolling.
 - **Scratch-style Blocks & List views:** Snap together blue table blocks, purple chart blocks (with per-chart title, caption, measure, and participant settings), and orange heading/paragraph notes, or switch seamlessly to the keyboard-first **List** view—both edit the same report and share one **Undo / Redo** stack. Multi-table sections can be **Split** into individual blocks and **Joined** back together.
+- **Your work is kept:** The app asks before a new file, design or full report replaces unsaved changes. Undo also brings back the participant, interest rate, chart settings and diagram. If a report fails or you press **Cancel**, your design stays as it was. Saving the PDF does not count as saving the design.
 
 <p align="center">
   <img src="smart-report-field-mapping/docs/images/ui-step2-blocks.png" alt="Step 2 Scratch-style block workspace with compact settings bar, sticky action bar, and coloured palette" width="100%" />
@@ -120,7 +121,7 @@ On phones and small tablets, Step 3 switches automatically to a clean **Preview*
     <td align="center" width="50%">
       <img src="smart-report-field-mapping/docs/images/ui-mobile-preview.png" alt="Mobile Step 3 Preview tab at 390x844" width="320" />
       <br />
-      <em><strong>Preview tab</strong> (default on mobile) with live status banner and pinned PDF export bar.</em>
+      <em><strong>Preview tab</strong> (default on mobile) with preview status and pinned PDF export bar.</em>
     </td>
     <td align="center" width="50%">
       <img src="smart-report-field-mapping/docs/images/ui-mobile-edit.png" alt="Mobile Step 3 Edit tab showing Scratch-style blocks at 390x844" width="320" />
@@ -160,7 +161,10 @@ The value model of the uploaded file is drawn in e3value notation: actors, marke
 - Drag boxes to move them. Drag the round handle of a participant onto a partner to add a value exchange.
 - Rename any part, turn an arrow around, and add actors, market segments, activities, customer needs and boundary elements.
 - Use **Undo**, **Redo**, **Arrange** and **Back to my file** at any time. Everything also works without a mouse, through the lists and the panel on the right.
-- **Use in report** puts the result in the HTML report and the PDF, and **Save this design** keeps it in the `.srg` file.
+- Choose the **Model version** when the results hold several.
+- **Use in report** puts the result in the HTML report and the PDF, and **Save this design** keeps it in the `.srg` file. When you open that design with a file that has other participants, the app asks which diagram to use or shows the one from the file.
+
+One drawing holds up to 24 participants. If a model is larger, the report says what is missing from the drawing.
 
 The app does not calculate, so an edited diagram never changes the figures. The report says so under the diagram. See [the notation and the rules](smart-report-field-mapping/docs/VISUALIZATIONS.md#e3value-diagram-and-e3value-mode).
 
@@ -179,7 +183,7 @@ Pie charts break down how a single total from the uploaded file is made up. To g
 - **Energy business case:** expenses or revenue of FlexPool VPP in each year, by item.
 - **HVAC model:** breakdown of retailers' revenue (participants with a loss are excluded from pie charts).
 - **Cash flow results:** revenue or costs per contract period, or where revenue goes in a single period.
-- **Other files:** offered only when one figure equals the sum of its parts, or when percentages total 100%.
+- **Other files:** offered only when one figure equals the sum of its parts, or when percentages total 100%. The file itself does not say that the parts belong together, so the chart is marked as a guess until you confirm it in its settings.
 
 To add one, open **Pick the sections** (Step 2) or **+ Add block** (Step 3) and choose **draw pie chart**, then use its settings button to switch totals. See [when a pie chart is offered](smart-report-field-mapping/docs/VISUALIZATIONS.md#when-a-pie-chart-is-offered) for the exact rules.
 
@@ -234,6 +238,12 @@ npx playwright install chromium
 npm run e2e
 ```
 
+### Contribute a Change
+
+1. Start a branch from `claude/project-thread-gotit8`, the default branch, and open a pull request against it.
+2. If you change the app, build it as shown above. Then commit the new files in `backend/src/main/resources/static` and the new `smart-report.jar`. A change to tests or documents needs no new JAR.
+3. GitHub Actions builds the app, runs every test suite below, and checks that the committed browser files and JAR match the source.
+
 ---
 
 ## Progress
@@ -253,7 +263,9 @@ npm run e2e
 | e3value mode: change actors, activities, exchanges, needs and boundary elements on screen and use the result in the report | Included |
 | Large comparisons keep every participant; charts state what they cannot compare | Included |
 | Protection against lost work: independent save states, questions before replacing, Cancel, recovery after errors | Included |
+| Text typed right after a click is kept, in the report title and in e3value mode | Included |
 | Automatic checks on every pull request (GitHub Actions) | Included |
+| Tested on Windows 11 with Chrome and Edge | Done |
 | What-if section: adjust an input and inspect the effect | Reported working on 19 December; awaiting client decision before integration here |
 
 ## Updates
@@ -262,6 +274,7 @@ Newest first. Each major update to this repository is logged here.
 
 | Date | Update |
 |---|---|
+| **29 December 2026** | Fixed two faults with fast typing. A report title typed right after switching between **Blocks** and **List** could be lost, and in e3value mode text typed right after adding a part could join the old name. A team member tested the app on Windows 11, found the title fault, confirmed both fixes and improved the e3value test. The `smart-report.jar` is rebuilt, and the screenshots on this page show the current app. |
 | **29 December 2026** | Reviewed and corrected the whole codebase. **Figures:** charts no longer leave out participants, only compare the same measure, unit and periods, and never show a small figure as 0. Unclear percentages are no longer guessed, and results of different business models are no longer compared. **Your work:** a failed or cancelled report keeps your design, late server answers are ignored, and the app asks before it replaces unsaved changes. **Safety:** time and size limits for all processing steps, a stricter privacy check, and updated libraries. The large source files are split by job, and GitHub now runs all tests for each pull request. See [the architecture](smart-report-field-mapping/docs/ARCHITECTURE.md). |
 | **27 December 2026** | Fixed the e3value diagrams, which showed blocks without arrows. The diagram now uses the notation of The Value Engineers' manual, reads the direction of each flow from the model, and finds the models inside cash flow ZIP files. Added **e3value mode**, where the diagram can be changed on screen and used in the report, PDF and saved design. |
 | **27 December 2026** | Added pie charts for parts of a whole, such as a cost breakdown. The app lists one only when the file has a total, the parts add up to it and none is negative. |
@@ -274,7 +287,7 @@ Newest first. Each major update to this repository is logged here.
 
 ## Verification & Test Results
 
-Recorded on **29 December 2026** (India time) against the packaged `smart-report.jar` with zero browser console errors and zero external network requests:
+Recorded on **29 December 2026** (India time) against the packaged `smart-report.jar` on Linux with Chromium, with zero browser console errors and zero external network requests. GitHub Actions runs the same suites on every pull request.
 
 | Test Suite | Coverage | Result |
 |---|---|---|
@@ -284,9 +297,15 @@ Recorded on **29 December 2026** (India time) against the packaged `smart-report
 | **Browser E2E (`tables.mjs`)** | Splitting, dragging/moving, removing, and rejoining individual tables | **Passed** |
 | **Browser E2E (`browser-cash-flow.mjs`)** | Cash flow ZIP results, participant/interest rate switching, all five charts | **Passed** |
 | **Browser E2E (`browser-ui-ux.mjs`)** | File drop, bundled examples, ZIP filtering, mapper guidance, safe *Make my report now*, cross-view Undo/Redo & shortcuts, in-place Step 3 settings, privacy & `localStorage` check, mobile Preview/Edit tabs, error handling, keyboard-only flow, responsive widths (`360–1920 px` & 200% zoom) | **Passed** |
-| **Browser E2E (`browser-state.mjs`)** | Failed, cancelled and expired reports; unsaved designs; late chart answers; switching diagram versions; saved mappings for rows and columns | **Passed** |
+| **Browser E2E (`browser-state.mjs`)** | Failed, cancelled and expired reports; unsaved designs; a title when the view changes; late chart answers; switching diagram versions; saved mappings for rows and columns | **Passed** |
 | **Browser E2E (`browser-pie.mjs`)** | A pie chart is offered for a file with a matching total, not for one without; picking another total; PDF | **Passed** |
-| **Browser E2E (`browser-e3value.mjs`)** | Flows are drawn; renaming, adding, connecting, moving and undoing in e3value mode; the edited diagram in the report, PDF and saved design; files without exchanges; phone width | **Passed** |
+| **Browser E2E (`browser-e3value.mjs`)** | Flows are drawn; renaming, adding, connecting, moving and undoing in e3value mode; typing right after adding a part; the edited diagram in the report, PDF and saved design; files without exchanges; phone width | **Passed** |
+
+**Figures:** in 37 reports from the example files, all 2,448 figures equal the value in the source file and appear in the PDF.
+
+**Windows 11:** a team member ran the seven suites in Chrome and Edge. The main workflow suite failed once in Chrome because of the title fault, which is now fixed, and passed when they ran it again. On that computer the UI/UX suite still reports console errors. The member's comparison shows that Kaspersky adds a script to the page there, and the original page gives no errors.
+
+**Not tested:** macOS, a screen reader and real solver exports. See [the verification record](smart-report-field-mapping/docs/VERIFICATION.md).
 
 ---
 
