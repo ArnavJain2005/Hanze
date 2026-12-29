@@ -290,6 +290,7 @@ export class E3Mode implements AfterViewInit, OnDestroy {
       return;
     }
     this.selected = this.exists(id) ? id : "";
+    this.cd.detectChanges();
   }
   get node() {
     return this.doc?.nodes.find((n) => n.id === this.selected);
@@ -330,11 +331,11 @@ export class E3Mode implements AfterViewInit, OnDestroy {
     if (!res) return;
     this.commit(res.doc, note);
     this.selected = res.id;
-    setTimeout(() => {
-      const field = this.dialog?.nativeElement.querySelector<HTMLInputElement>(".e3-inspector input");
-      field?.focus();
-      field?.select();
-    });
+    // The panel shows the new part before anyone can type, so text never lands in the old name.
+    this.cd.detectChanges();
+    const field = this.dialog?.nativeElement.querySelector<HTMLInputElement>(".e3-inspector input");
+    field?.focus();
+    field?.select();
   }
   addParticipant(kind: "actor" | "segment") {
     if (this.doc)
