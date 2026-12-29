@@ -179,6 +179,58 @@ record E3Diagram(
     return new E3Diagram(kept, lines, marks, paths);
   }
 
+  /** Says in one sentence what a smaller drawing of this model leaves out, or nothing. */
+  String missing(E3Diagram small) {
+    var kept = small.byId();
+    var people =
+        participants().stream()
+            .filter(n -> !kept.containsKey(n.id()))
+            .map(n -> n.id().equals(OTHER) ? "the other party" : n.name())
+            .toList();
+    var parts = new ArrayList<String>();
+    count(parts, nodes.size() - participants().size(), small.nodes.size() - small.participants().size(),
+        "value activity", "value activities");
+    count(parts, exchanges.size(), small.exchanges.size(), "value exchange", "value exchanges");
+    var lines = small.exchanges.stream().map(Exchange::id).collect(Collectors.toSet());
+    count(
+        parts,
+        exchanges.stream().filter(e -> lines.contains(e.id())).mapToInt(e -> e.flows().size()).sum(),
+        small.exchanges.stream().mapToInt(e -> e.flows().size()).sum(),
+        "value transfer", "value transfers");
+    count(parts, elements.size(), small.elements.size(), "need or boundary element",
+        "needs and boundary elements");
+    count(parts, links.size(), small.links.size(), "step of a dependency path",
+        "steps of dependency paths");
+    if (!people.isEmpty())
+      parts.addFirst(
+          people.size() <= 8
+              ? String.join(", ", people)
+              : String.join(", ", people.subList(0, 8)) + " and " + (people.size() - 8)
+                  + " more participants");
+    return parts.isEmpty()
+        ? ""
+        : "This drawing is not complete, because the model is too large for one picture. It leaves"
+            + " out: " + String.join("; ", parts) + ".";
+  }
+
+  private static void count(List<String> out, int all, int kept, String one, String more) {
+    int n = all - kept;
+    if (n > 0) out.add(n + " " + (n == 1 ? one : more));
+  }
+
+  /**
+   * An edited drawing may hold the participants of the report, the "Other party", and the ones the
+   * author added in the e3value mode, which are numbered p1, p2 and so on. Any other one comes from
+   * another file, or was left out of this report.
+   */
+  void requireParticipants(Set<String> inReport) {
+    for (var n : participants())
+      require(
+          inReport.contains(n.id()) || n.id().equals(OTHER) || n.id().matches("p[0-9]{1,6}"),
+          "The e3value diagram saved in this design shows a participant that is not in this report."
+              + " Remove it in e3value mode, or use the diagram of your file.");
+  }
+
   /** The model without positions, to tell a moved diagram from a changed one. */
   E3Diagram content() {
     return new E3Diagram(
@@ -290,6 +342,7 @@ record E3Diagram(
       require(
           !a.id().equals(b.parent()) && !b.id().equals(a.parent()),
           "An exchange in the e3value diagram cannot connect a participant to its own activity.");
+      require(!x.id().contains(":"), "The e3value diagram has an invalid identifier.");
       exchanges.add(x);
       ends.add(x.id() + ":from");
       ends.add(x.id() + ":to");
@@ -302,6 +355,7 @@ record E3Diagram(
               id(m, "id", ids), choice(m, "kind", NEED, BOUNDARY), text(m, "name", true), ref(m, "parent"));
       require(
           byId.containsKey(mark.parent()), "A need or boundary element has no place in the diagram.");
+      require(!mark.id().contains(":"), "The e3value diagram has an invalid identifier.");
       elements.add(mark);
       ends.add(mark.id());
     }
@@ -334,10 +388,17 @@ record E3Diagram(
     return out;
   }
 
+  /**
+   * Participants keep the ID of the file, and a mapped file may use any short text, such as "Unit
+   * A/2". An ID is only compared, never shown, so plain text without control characters will do.
+   */
   private static String ref(JsonNode n, String key) {
     var v = n.path(key);
     require(
-        v.isTextual() && v.textValue().matches("[A-Za-z0-9_][A-Za-z0-9._-]{0,79}"),
+        v.isTextual()
+            && !v.textValue().isBlank()
+            && v.textValue().length() <= ReportLimits.KEY_CHARACTERS
+            && v.textValue().codePoints().noneMatch(Character::isISOControl),
         "The e3value diagram has an invalid identifier.");
     return v.textValue();
   }

@@ -120,6 +120,8 @@ try {
   );
   await page.getByRole("button", { name: "Change the design" }).click();
   await page.getByLabel("Upload report template").setInputFiles(file);
+  // The design has edits that are not saved, so the app asks before it replaces them.
+  await page.getByRole("button", { name: "Replace my design" }).click();
   await page.getByRole("button", { name: "Change the design on screen" }).click();
   assert.equal(
     await page.getByLabel("Report title").inputValue(),
@@ -199,6 +201,8 @@ try {
     .setInputFiles(path.join(examplesFolder, "partner-ledger.mapping.json"));
   await page.getByText("Saved choices loaded.", { exact: false }).waitFor();
   await page.getByRole("button", { name: "Use these choices" }).click();
+  // The design has edits that are not saved, so the app asks before it replaces them.
+  await page.getByRole("button", { name: "Replace my design" }).click();
   await page.getByRole("heading", { name: "Set up your report" }).waitFor();
   await page
     .getByLabel("Upload report template")
@@ -223,6 +227,9 @@ try {
     await page
       .getByLabel("Change model JSON")
       .setInputFiles(path.join(examplesFolder, stem + ".json"));
+    // The text of the first design was edited and not saved, so the app asks first.
+    if (stem === "site-readings")
+      await page.getByRole("button", { name: "Replace my design" }).click();
     await page.getByRole("heading", { name: "Set up your report" }).waitFor();
     await page.getByRole("button", { name: "Pick the sections" }).click();
     await render();
@@ -326,6 +333,8 @@ try {
   assert.equal(await frame.locator(".visual-card").count(), 1);
   await page.getByRole("button", { name: "Change the design" }).click();
   await page.getByLabel("Upload report template").setInputFiles(blockFile);
+  // A block was removed after the design was saved, so the app asks before it replaces it.
+  await page.getByRole("button", { name: "Replace my design" }).click();
   await page.getByRole("button", { name: "Change the design on screen" }).click();
   await settle((w) => w.join() === arranged.join(), "reopened design");
   await page.setViewportSize({ width: 390, height: 844 });

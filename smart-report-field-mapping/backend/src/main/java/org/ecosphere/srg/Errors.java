@@ -4,6 +4,7 @@ import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.*;
@@ -31,14 +32,16 @@ final class Errors {
     @ExceptionHandler({
         MultipartException.class,
         ServletRequestBindingException.class,
-        MethodArgumentTypeMismatchException.class
+        MethodArgumentTypeMismatchException.class,
+        HttpMessageNotReadableException.class
     })
     ResponseEntity<ErrorBody> request() {
         return problem(
                 new Problem(400, "BAD_REQUEST", "Check the required form fields and report ID."));
     }
 
-    @ExceptionHandler({IOException.class, IllegalStateException.class})
+    /** Anything unforeseen gets a plain answer without details. They would not help the reader. */
+    @ExceptionHandler({IOException.class, RuntimeException.class})
     ResponseEntity<ErrorBody> internal() {
         return problem(
                 new Problem(500, "REPORT_ERROR", "The server could not complete this report."));

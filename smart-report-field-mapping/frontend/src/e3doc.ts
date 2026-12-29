@@ -80,6 +80,29 @@ export function readDoc(json: string): E3Doc | undefined {
   }
 }
 
+/** The IDs that this editor gives to participants the author adds. */
+const ADDED = /^p\d{1,6}$/;
+/** The box for everyone outside the report. */
+const OTHERS = "__other__";
+
+/**
+ * Whether a saved diagram was drawn for a file with these participants. The same IDs can stand
+ * for other parties in another file, so the names have to agree as well. An author may have
+ * renamed some of them; when most names differ, only the author can tell.
+ */
+export function compareParticipants(
+  d: E3Doc,
+  actors: { id: string; name: string }[],
+): "same" | "different" | "unsure" {
+  const names = new Map(actors.map((a) => [a.id, a.name.trim()]));
+  const drawn = d.nodes.filter(isTop);
+  if (drawn.some((n) => !names.has(n.id) && n.id !== OTHERS && !ADDED.test(n.id)))
+    return "different";
+  const known = drawn.filter((n) => names.has(n.id));
+  const same = known.filter((n) => names.get(n.id) === n.name.trim());
+  return known.length && same.length * 2 >= known.length ? "same" : "unsure";
+}
+
 export const isTop = (n: E3Node) => n.kind !== "activity";
 export const node = (d: E3Doc, id: string) => d.nodes.find((n) => n.id === id);
 

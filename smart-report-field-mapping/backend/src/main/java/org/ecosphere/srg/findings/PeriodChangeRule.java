@@ -43,7 +43,9 @@ final class PeriodChangeRule implements FindingRule {
                 BigDecimal percentage = null;
                 String undefined = null;
                 if (first.value().signum() == 0) undefined = "the starting value is zero";
-                else if (first.value().signum() != last.value().signum()) undefined = "the sign changed";
+                else if (first.value().signum() * last.value().signum() < 0) undefined = "the sign changed";
+                else if (first.value().signum() < 0) undefined = "the starting value is negative";
+                // A positive figure that ends at zero fell by exactly 100%.
                 else {
                     percentage =
                             Dataset.Values.round(
@@ -51,6 +53,9 @@ final class PeriodChangeRule implements FindingRule {
                                             .divide(first.value(), 10, Dataset.Values.ROUNDING));
                 }
 
+                // The distance between 5% and 8% is 3 percentage points, not 3%.
+                boolean share = "%".equals(group.unit());
+                String changeUnit = share ? "percentage points" : group.unit();
                 String name = participant.series().participantName();
                 String label = group.label();
                 String sentence =
@@ -66,18 +71,19 @@ final class PeriodChangeRule implements FindingRule {
                                 + " in "
                                 + last.period()
                                 + ", a change of "
-                                + Dataset.Values.signedText(roundedChange, group.unit(), format)
+                                + Dataset.Values.signedText(roundedChange, changeUnit, format)
                                 + ".";
                 if (percentage != null)
                     sentence +=
-                            " The percentage change is " + Dataset.Values.signed(percentage, format) + "%.";
+                            (share ? " Relative to the starting value, that is " : " The percentage change is ")
+                                    + Dataset.Values.signed(percentage, format) + "%.";
                 else sentence += " A percentage change is not shown because " + undefined + ".";
 
                 var derived = new ArrayList<Finding.DerivedNumber>();
                 derived.add(
                         new Finding.DerivedNumber(
                                 roundedChange,
-                                group.unit(),
+                                changeUnit,
                                 formula(last.value(), first.value(), format, group.unit()),
                                 List.of(evidence(participant, last), evidence(participant, first))));
                 if (percentage != null)

@@ -242,9 +242,17 @@ class ReportingTest {
 
   private static java.awt.image.BufferedImage bars(double... values) throws Exception {
     String uri =
-        Visuals.renderGroupedBars(
-            List.of("A", "B", "C"), List.of(new Visuals.SeriesData("NPV", values, "EUR", List.of())),
-            "EUR");
+        BarChart.grouped(
+                List.of("A", "B", "C"),
+                List.of(
+                    new BarChart.Group(
+                        "NPV",
+                        Arrays.stream(values)
+                            .mapToObj(v -> Double.isNaN(v) ? null : BigDecimal.valueOf(v))
+                            .toList())),
+                "EUR",
+                new java.text.DecimalFormat("#,##0.##"))
+            .getFirst();
     byte[] png = Base64.getDecoder().decode(uri.substring(uri.indexOf(',') + 1));
     return javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(png));
   }

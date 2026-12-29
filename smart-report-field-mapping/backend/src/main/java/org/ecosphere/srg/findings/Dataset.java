@@ -28,7 +28,9 @@ final class Dataset {
         List<String> periods() {
             Set<String> seen = new LinkedHashSet<>();
             for (var p : participants) for (var point : p.points()) seen.add(point.period());
-            return List.copyOf(seen);
+            var periods = new ArrayList<>(seen);
+            periods.sort(Periods.order(periods));
+            return List.copyOf(periods);
         }
 
         Point at(Participant participant, String period) {
@@ -55,6 +57,9 @@ final class Dataset {
                     throw new IllegalArgumentException("A period label is missing or too long.");
                 points.add(new Point(p.period(), decimal(p.value()), p));
             }
+            points.sort(
+                    java.util.Comparator.comparing(
+                            Point::period, Periods.order(points.stream().map(Point::period).toList())));
             order.computeIfAbsent(key, k -> new ArrayList<>()).add(new Participant(s, List.copyOf(points)));
             meta.putIfAbsent(key, new Object[] {s.measureLabel(), s.unit(), s.aggregation()});
         }
@@ -82,8 +87,13 @@ final class Dataset {
         }
     }
 
+    /** A stable ID part. Text in another script gets a digest, since its letters are dropped. */
     static String slug(String text) {
-        return text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("(^-|-$)", "");
+        String plain =
+                text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("(^-|-$)", "");
+        if (text.codePoints().allMatch(c -> c < 128)) return plain;
+        String digest = Integer.toHexString(text.hashCode());
+        return plain.isEmpty() ? digest : plain + "-" + digest;
     }
 
     static final class Values {
@@ -101,12 +111,20 @@ final class Dataset {
             return format;
         }
 
+        /** Two decimals, or two significant digits when that would turn a figure into zero. */
         static BigDecimal round(BigDecimal value) {
-            return value.setScale(SCALE, ROUNDING).stripTrailingZeros();
+            var rounded = value.setScale(SCALE, ROUNDING);
+            if (rounded.signum() == 0 && value.signum() != 0)
+                rounded = value.round(new java.math.MathContext(2, ROUNDING));
+            return rounded.stripTrailingZeros();
         }
 
         static String number(BigDecimal value, DecimalFormat format) {
-            return format.format(value);
+            var rounded = round(value);
+            if (rounded.scale() <= format.getMaximumFractionDigits()) return format.format(rounded);
+            var precise = (DecimalFormat) format.clone();
+            precise.setMaximumFractionDigits(rounded.scale());
+            return precise.format(rounded);
         }
 
         static String text(BigDecimal value, String unit, DecimalFormat format) {
@@ -115,7 +133,8 @@ final class Dataset {
         }
 
         static String signed(BigDecimal value, DecimalFormat format) {
-            String number = format.format(value.abs());
+            if (value.signum() == 0) return "0";
+            String number = number(value.abs(), format);
             return (value.signum() < 0 ? "-" : "+") + number;
         }
 

@@ -70,11 +70,13 @@ final class AutoPlanner {
                 has(group, "@key")
                         && fields.stream()
                                 .anyMatch(f -> f.key().equals("@key") && f.periodLike());
-        // Columns named by period are a matrix read the other way round.
+        // Columns named by period are a matrix read the other way round. An ID or a row count next
+        // to them does not change that, but any other figure does.
         boolean columnPeriods =
                 !transpose
-                        && numericFields.size() >= 2
-                        && numericFields.stream().allMatch(f -> periodShaped(f.key()));
+                        && numericFields.stream().filter(f -> periodShaped(f.key())).count() >= 2
+                        && numericFields.stream()
+                                .allMatch(f -> periodShaped(f.key()) || describesRecord(f.key()));
 
         String period = period(fields), dimension = "", name = "", owner;
         String unitField = unitField(fields);
@@ -83,19 +85,26 @@ final class AutoPlanner {
         if (transpose) {
             owner = "@columns";
             period = "@key";
-            measures.add(new AutoPlan.Measure("/value", "Reported value", "", "", "asStored"));
+            measures.add(new AutoPlan.Measure("/value", "Reported value", "", unitField, "asStored"));
             notes.add("Read the outer keys as periods and the inner names as participants.");
         } else if (columnPeriods) {
             period = "@columns";
-            owner = owner(fields, group, skip(unitField));
+            name = word(fields, NAME_WORDS, skip(unitField));
+            owner = owner(fields, group, skip(name, unitField));
+            if (owner.isEmpty()) owner = numericOwner(discovery, group, fields, name, "", "");
+            if (owner.isEmpty() && !name.isEmpty()) {
+                owner = name;
+                name = "";
+            }
             if (owner.isEmpty()) owner = group.count() > 1 ? "@row" : "@dataset";
-            String unit = unitField.isEmpty() ? "" : "";
-            measures.add(new AutoPlan.Measure("/value", "Reported value", unit, "", "asStored"));
+            measures.add(new AutoPlan.Measure("/value", "Reported value", "", unitField, "asStored"));
             notes.add("Read the column names as periods.");
         } else {
             dimension = dimension(fields, period);
             name = word(fields, NAME_WORDS, skip(period, dimension));
             owner = owner(fields, group, skip(period, dimension, name, unitField));
+            if (owner.isEmpty())
+                owner = numericOwner(discovery, group, fields, name, period, dimension);
             if (owner.isEmpty()) {
                 // A long table with one number column describes one subject, split by its names.
                 if (group.count() > 1 && dimension.isEmpty()) {
@@ -109,18 +118,28 @@ final class AutoPlanner {
                 if (META_WORDS.contains(normalized(field.key())) && hasRealMeasure(fields, owner, period, dimension))
                     continue;
                 String unit = unitField.isEmpty() ? unitFromName(field.key()) : "";
-                String scale = "asStored";
-                if ("%".equals(unit) && looksFractional(discovery, group.path(), field.key())) scale = "fraction";
+                if ("%".equals(unit) && maybeFractions(discovery, group.path(), field.key())) {
+                    // 0.08 can mean 8% or 0.08%. Only a person who knows the file can tell.
+                    unit = "";
+                    notes.add(
+                            "'"
+                                    + leaf(field.key())
+                                    + "' could hold percentages or fractions, because every value is"
+                                    + " between -1 and 1. The report shows the numbers as stored,"
+                                    + " without a % sign. Change the field mapping to choose.");
+                }
                 measures.add(
                         new AutoPlan.Measure(
-                                field.key(), label(field.key()), unit, unitField, scale));
+                                field.key(), label(field.key()), unit, unitField, "asStored"));
             }
         }
         if (measures.isEmpty()) return null;
-        if (measures.size() > 24) {
+        if (measures.size() > MappedAdapter.MAX_MEASURES) {
             skipped.addAll(
-                    measures.subList(24, measures.size()).stream().map(AutoPlan.Measure::field).toList());
-            measures = new ArrayList<>(measures.subList(0, 24));
+                    measures.subList(MappedAdapter.MAX_MEASURES, measures.size()).stream()
+                            .map(AutoPlan.Measure::field)
+                            .toList());
+            measures = new ArrayList<>(measures.subList(0, MappedAdapter.MAX_MEASURES));
         }
 
         String title = title(root, group.path());
@@ -139,7 +158,13 @@ final class AutoPlanner {
             notes.add("No unit column was found. The report shows plain numbers.");
         if (dimension.isEmpty() && measures.size() > 3)
             notes.add("Several number fields were found, so each becomes its own measure.");
-        if (!skipped.isEmpty()) notes.add("Some number fields were left out to keep the report short.");
+        if (!skipped.isEmpty())
+            notes.add(
+                    "A report holds up to "
+                            + MappedAdapter.MAX_MEASURES
+                            + " measures, so these number fields were left out: "
+                            + String.join(", ", skipped.stream().map(AutoPlanner::leaf).toList())
+                            + ".");
         return new AutoPlan(
                 title, group.path(), owner, name, period, dimension, measures, notes);
     }
@@ -255,6 +280,33 @@ final class AutoPlanner {
         return locals.size() == 1 ? locals.getFirst().key() : "";
     }
 
+    /**
+     * A participant named by a whole number. A plain "id" may just count the rows, so it only
+     * serves when the record has a name next to it or when the numbers come back.
+     */
+    private static String numericOwner(
+            RecordDiscovery discovery,
+            RecordDiscovery.Group group,
+            List<RecordDiscovery.Field> fields,
+            String name,
+            String period,
+            String dimension) {
+        for (var field : fields) {
+            String word = normalized(field.key());
+            if (!field.numeric() || field.vector() || field.key().equals(period)) continue;
+            if (!OWNER_WORDS.contains(word) || UNIT_WORDS.contains(word)) continue;
+            var values = new ArrayList<String>();
+            for (var row : discovery.groups.get(group.path()))
+                values.add(row.lookup(field.key()).value().asText());
+            if (!values.stream().allMatch(v -> v.matches("[0-9]{1,15}"))) continue;
+            boolean repeats = new HashSet<>(values).size() < values.size();
+            if (word.endsWith("id") && word.length() > 2) return field.key();
+            if (Set.of("id", "code", "key", "ref").contains(word)
+                    && (!name.isEmpty() || repeats && dimension.isEmpty())) return field.key();
+        }
+        return "";
+    }
+
     // ---- measures -------------------------------------------------------------------------
 
     private static boolean hasRealMeasure(
@@ -281,6 +333,12 @@ final class AutoPlanner {
         return hits.size() == 1 ? hits.getFirst().key() : "";
     }
 
+    /** True for a unit of energy, weight, time or number that cannot label an amount of money. */
+    static boolean physicalUnit(String unit) {
+        String known = UNITS.get(unit.toLowerCase(Locale.ROOT));
+        return known != null && !known.matches("[A-Z]{3}") || unit.matches("(?i)[kmg]?wh|hours?");
+    }
+
     static String unitFromName(String key) {
         var tokens = split(leaf(key));
         for (int i = tokens.size() - 1; i >= 0; i--) {
@@ -290,11 +348,11 @@ final class AutoPlanner {
         return "";
     }
 
-    private static boolean looksFractional(
+    /** True when no value rules out that this percentage field stores fractions. */
+    private static boolean maybeFractions(
             RecordDiscovery discovery, String groupPath, String fieldKey) {
         var rows = discovery.groups.get(groupPath);
         if (rows == null) return false;
-        int samples = 0;
         boolean fractional = false;
         for (var row : rows) {
             var leaf = row.lookup(fieldKey);
@@ -306,12 +364,10 @@ final class AutoPlanner {
                 BigDecimal number = decimal(value.asText());
                 if (number == null) continue;
                 if (number.abs().compareTo(BigDecimal.ONE) > 0) return false;
-                if (number.signum() != 0 && number.stripTrailingZeros().scale() > 0) fractional = true;
-                if (++samples >= 40) break;
+                if (number.signum() != 0) fractional = true;
             }
-            if (samples >= 40) break;
         }
-        return samples > 0 && fractional;
+        return fractional;
     }
 
     private static BigDecimal decimal(String text) {
@@ -331,7 +387,19 @@ final class AutoPlanner {
         return label(last) + " report";
     }
 
-    private static boolean periodShaped(String key) {
+    /** An ID, a row number or a similar field that describes the record instead of measuring. */
+    private static boolean describesRecord(String key) {
+        return describesFile(key) || OWNER_WORDS.contains(normalized(key));
+    }
+
+    /** As above, without words such as "plant" that can also be the name of a participant. */
+    static boolean describesFile(String key) {
+        String word = normalized(key);
+        return META_WORDS.contains(word)
+                || word.endsWith("id") && split(leaf(key)).getLast().equalsIgnoreCase("id");
+    }
+
+    static boolean periodShaped(String key) {
         String text = leaf(key).strip();
         return text.matches(
                 "(?i)(?:[1-9][0-9]{3}[-/_]?(?:Q[1-4]|(?:0[1-9]|1[0-2]))"
@@ -367,7 +435,7 @@ final class AutoPlanner {
         return leaf(key).toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
     }
 
-    private static String leaf(String key) {
+    static String leaf(String key) {
         int slash = key.lastIndexOf('/');
         String text = slash >= 0 ? key.substring(slash + 1) : key;
         return text.replace("~1", "/").replace("~0", "~");
@@ -383,7 +451,7 @@ final class AutoPlanner {
         return parts;
     }
 
-    private static String label(String key) {
+    static String label(String key) {
         var tokens = split(leaf(key));
         var words = new ArrayList<String>();
         for (int i = 0; i < tokens.size(); i++) {

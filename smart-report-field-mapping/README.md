@@ -25,6 +25,7 @@ A standalone Angular and Spring Boot prototype for the ECOSPHERE TVE internship.
 | `tests/tables.mjs` | Chromium test for splitting, moving and joining single tables |
 | `tests/browser-cash-flow.mjs` | Chromium test for the cash flow results and their charts |
 | `tests/browser-ui-ux.mjs` | Chromium test for file drop, bundled examples, ZIP filtering, mapper guidance, safe "Make my report now", cross-view Undo/Redo, in-place settings, phone Preview/Edit views and error states |
+| `tests/browser-state.mjs` | Chromium test for failed and cancelled reports, unsaved designs, late server answers and saved mappings |
 | `tests/browser-pie.mjs` | Chromium test that a pie chart is offered for a file with a matching total, and not for one without |
 | `tests/browser-e3value.mjs` | Chromium test for e3value mode: flows are drawn, parts can be changed, and the report and saved design keep the changes |
 | `tests/make_cash_flow_sample.py` | Script that makes the invented cash flow sample |
@@ -45,7 +46,7 @@ mvn clean package
 java -jar target/smart-report-1.0.0.jar
 ```
 
-The Angular production build writes the web bundle into Spring Boot's static resources. Maven then compiles Java, runs the backend tests and packages both into one JAR. The root JAR in the download is a snapshot. After editing code, run the newly built JAR under `backend/target/`. The Angular compiler runs ahead of time. Spring serves the compiled app and API on one port.
+The Angular production build writes the web bundle into Spring Boot's static resources. Maven then compiles Java, runs the backend tests and packages both into one JAR. The root JAR in the download is a snapshot. After editing code, run the newly built JAR under `backend/target/`, and copy it to `smart-report.jar` before you commit. GitHub Actions (`.github/workflows/ci.yml`) builds everything from source for each pull request, runs all tests and fails if the committed web bundle or JAR does not match the source. The Angular compiler runs ahead of time. Spring serves the compiled app and API on one port.
 
 With the app running, use a second terminal in `frontend/` for the browser test.
 
@@ -84,6 +85,7 @@ See [How the code works](docs/CODE-WALKTHROUGH.md) to follow one number from a J
 
 ## Design and scope
 
+- [Architecture, limits and compatibility](docs/ARCHITECTURE.md)
 - [Map an unfamiliar JSON and choose report statistics](docs/FIELD-MAPPING.md)
 - [Input and disclosure contract](docs/INPUT-CONTRACT.md)
 - [Read any JSON: auto-model plan](docs/AUTO-MODEL-PLAN.md)
@@ -93,5 +95,5 @@ See [How the code works](docs/CODE-WALKTHROUGH.md) to follow one number from a J
 - [What the source materials establish](docs/SOURCE-REVIEW.md)
 - [Verification and limits](docs/VERIFICATION.md)
 
-Pinned versions include Spring Boot 3.5.8, FreeMarker 2.3.34, OpenHTMLtoPDF 1.1.31, Angular 20.3.16, TypeScript 5.9.3, esbuild 0.25.12 and Playwright 1.56.1. Maven and npm build files record the dependencies. The DejaVu font notice ships beside the bundled fonts.
+Pinned versions include Spring Boot 3.5.16, FreeMarker 2.3.35, OpenHTMLtoPDF 1.2.12, Angular 20.3.36, TypeScript 5.9.3, esbuild 0.25.12 and Playwright 1.56.1. Maven and npm build files record the dependencies. The DejaVu font notice ships beside the bundled fonts.
 

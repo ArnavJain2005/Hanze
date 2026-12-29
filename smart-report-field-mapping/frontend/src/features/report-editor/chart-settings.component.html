@@ -1,0 +1,16 @@
+@if(option; as o){@if(chart; as c){<div class="chart-settings">
+<label>Chart title<input [attr.maxlength]="limits.titleCharacters" [placeholder]="placeholder(o,o.title)" [value]="c.title" (input)="design.setChartText(o.type,'title',$any($event.target).value)"></label>
+<label>Caption<input [attr.maxlength]="limits.captionCharacters" [placeholder]="placeholder(o,o.caption)" [value]="c.caption" (input)="design.setChartText(o.type,'caption',$any($event.target).value)"></label>
+@if(o.type==='diagram'){<div class="e3-setting">
+<button type="button" class="btn-secondary btn-sm" [disabled]="busy" (click)="draw.emit()"><srg-icon name="edit" [size]="14"></srg-icon>Edit in e3value mode</button>
+@if(edited){<p class="hint" style="margin:0">You changed this diagram. The report says so below its title.</p><button type="button" class="btn-quiet btn-sm" [disabled]="busy" (click)="design.resetDiagram()">Use the one from my file</button>}
+</div>}
+@if(o.note){<p class="hint chart-note">{{o.note}}</p>}
+@if(o.inferred){<div class="chart-note"><p class="hint" style="margin:0">Your file does not say that these figures form a whole. The app found that they add up, and the report says so.</p>
+<label class="actor"><input type="checkbox" [checked]="!!c.confirmed" [disabled]="busy" (change)="design.confirmParts(o.type,!c.confirmed)"> I checked that these parts form this whole</label></div>}
+@if(choosesMeasures(o)){<fieldset class="choices"><legend>{{measureLegend(o)}}</legend>
+@for(m of o.measures;track m.key){<label class="actor">@if(o.maxMeasures===1){<input type="radio" [name]="'measure-'+o.type" [checked]="design.measuresOf(o).includes(m.key)" (change)="design.toggleMeasure(o,m.key)">}@else{<input type="checkbox" [checked]="design.measuresOf(o).includes(m.key)" [disabled]="!design.canToggleMeasure(o,m.key)" (change)="design.toggleMeasure(o,m.key)">} {{m.label}}</label>}</fieldset>}
+@if(o.participants.length>o.minParticipants || (o.participants.length && problem)){<fieldset class="choices"><legend>Participants in this chart · at least {{o.minParticipants}}</legend>
+@for(p of o.participants;track p.id){<label class="actor"><input type="checkbox" [checked]="design.participantsOf(o).includes(p.id)" [disabled]="!design.canToggleChartParticipant(o,p.id)" (change)="design.toggleChartParticipant(o,p.id)"> {{p.name}}</label>}</fieldset>}
+@if(problem){<p class="field-error" role="alert">{{problem}}</p>}
+</div>}}

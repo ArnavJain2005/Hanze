@@ -75,6 +75,34 @@ sealed interface CashChart {
       return cells.stream().filter(c -> c != curve).toList();
     }
 
+    /** How the supplied break-even rate relates to the supplied points of the curve. */
+    enum BreakEven {
+      NONE,
+      /** Neighbouring points lie on both sides of zero around this rate. */
+      CROSSES,
+      /** The rate is inside the range, but the points around it do not show a crossing. */
+      NOT_SHOWN,
+      OUTSIDE
+    }
+
+    BreakEven breakEven() {
+      return breakEven(points, irr);
+    }
+
+    static BreakEven breakEven(List<Point> points, BigDecimal irr) {
+      if (irr == null) return BreakEven.NONE;
+      if (irr.compareTo(points.getFirst().rate()) < 0 || irr.compareTo(points.getLast().rate()) > 0)
+        return BreakEven.OUTSIDE;
+      Point before = null, after = null;
+      for (var p : points) {
+        if (p.rate().compareTo(irr) <= 0) before = p;
+        if (after == null && p.rate().compareTo(irr) >= 0) after = p;
+      }
+      return before.npv().signum() * after.npv().signum() <= 0
+          ? BreakEven.CROSSES
+          : BreakEven.NOT_SHOWN;
+    }
+
     record Point(BigDecimal rate, BigDecimal npv) {}
   }
 

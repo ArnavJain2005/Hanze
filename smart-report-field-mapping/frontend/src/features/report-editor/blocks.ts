@@ -10,33 +10,10 @@ import {
   inject,
 } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
-import { blocksThatTravel, nearestGap } from "./layout";
-import { SrgIcon } from "./icons";
+import { blocksThatTravel, nearestGap } from "../../layout";
+import { SrgIcon } from "../../shared/icons";
+import type { BlockCategory, PaletteBlock, StackBlock } from "./block-views";
 
-export type BlockCategory = "table" | "chart" | "text";
-/** A block in the report stack. */
-export interface StackBlock {
-  key: string;
-  category: BlockCategory;
-  /** The words before the name, such as "show table". */
-  verb: string;
-  name: string;
-  /** Author text, for text blocks only. */
-  text?: string;
-  maxLength?: number;
-  invalid?: boolean;
-  /** "split" when the section holds several tables, "join" on one table of a split section. */
-  tables?: "split" | "join";
-}
-/** A block the user can still add. */
-export interface PaletteBlock {
-  key: string;
-  category: BlockCategory;
-  verb: string;
-  name: string;
-  note: string;
-  disabled: boolean;
-}
 interface Drag {
   /** Index in the stack, or -1 for a block from the palette. */
   from: number;
@@ -101,7 +78,6 @@ export class BlockWorkspace implements OnDestroy {
   ];
   open = new Set<string>();
   paletteOpen = false;
-  showUsed = false;
   drag?: Drag;
   gap = -1;
   overPalette = false;
@@ -120,14 +96,14 @@ export class BlockWorkspace implements OnDestroy {
     return this.palette.filter((b) => !b.disabled).length;
   }
   get usedBlocks(): PaletteBlock[] {
-    return this.palette.filter((b) => b.disabled && b.note === "Already in your report");
+    return this.palette.filter((b) => b.used);
   }
   togglePalette() {
     this.paletteOpen = !this.paletteOpen;
   }
   inCategory(id: BlockCategory) {
     return this.palette.filter(
-      (b) => b.category === id && !(b.disabled && b.note === "Already in your report"),
+      (b) => b.category === id && !b.used,
     );
   }
   jump(id: string, list: HTMLElement) {

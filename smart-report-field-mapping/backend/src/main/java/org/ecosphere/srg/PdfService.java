@@ -11,6 +11,9 @@ import java.util.concurrent.TimeUnit;
 
 @Component
 final class PdfService {
+    /** The most memory the separate PDF process may use. */
+    private static final String WORKER_HEAP = "-Xmx192m";
+
     private final int seconds;
 
     PdfService(@Value("${srg.pdf-timeout-seconds:45}") int seconds) {
@@ -31,7 +34,7 @@ final class PdfService {
                                     "bin",
                                     os.startsWith("windows") ? "java.exe" : "java")
                             .toString();
-            var cmd = new ArrayList<>(List.of(java, "-Xmx192m", "-Djava.awt.headless=true"));
+            var cmd = new ArrayList<>(List.of(java, WORKER_HEAP, "-Djava.awt.headless=true"));
             var source = new ApplicationHome(Application.class).getSource();
             if (source != null && source.isFile() && source.getName().endsWith(".jar")) {
                 cmd.addAll(

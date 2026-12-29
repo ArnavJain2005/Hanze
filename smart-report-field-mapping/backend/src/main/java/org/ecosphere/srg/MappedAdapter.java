@@ -14,9 +14,14 @@ final class MappedAdapter implements ModelAdapter {
     /** Readable and stable: the value field, the measure name and the unit when several occur. */
     String measureKey() {
       String key = field;
-      if (!dimension.isEmpty()) key += " · " + dimension;
-      if (variableUnit && !unit.isEmpty()) key += " · " + unit;
+      if (!dimension.isEmpty()) key += " · " + part(dimension);
+      if (variableUnit && !unit.isEmpty()) key += " · " + part(unit);
       return key;
+    }
+
+    /** Doubles the separator inside a name, so two different series never share one key. */
+    private static String part(String text) {
+      return text.replace("·", "··");
     }
   }
 
@@ -30,10 +35,13 @@ final class MappedAdapter implements ModelAdapter {
     }
   }
 
+  static final int MAX_MEASURES = 24, MAX_PEOPLE = ReportLimits.PARTICIPANTS, MAX_PERIODS = 24, MAX_OBSERVATIONS = 2500;
+
   private final Map<String, Person> people = new LinkedHashMap<>();
   private final String title;
   private final List<Measure> measures;
-  private int count;
+  private final Set<String> ignoredColumns = new LinkedHashSet<>();
+  private int count, repeated;
 
   MappedAdapter(JsonNode root, JsonNode spec) {
     require(
@@ -54,7 +62,7 @@ final class MappedAdapter implements ModelAdapter {
         "Choose either column names as periods or column names as participants, not both.");
     var parsed = new ArrayList<Measure>();
     Set<String> keys = new HashSet<>();
-    for (var m : array(spec, "measures", 24)) {
+    for (var m : array(spec, "measures", MAX_MEASURES)) {
       String key = str(m, "field"),
           label = str(m, "label"),
           unit = optional(m, "unit"),
@@ -74,6 +82,10 @@ final class MappedAdapter implements ModelAdapter {
     require(
         !parsed.isEmpty() || columnsPeriod || columnsOwner, "Choose at least one measure.");
     measures = List.copyOf(parsed);
+    var columns =
+        columnsPeriod || columnsOwner
+            ? columns(rows, columnsPeriod, new HashSet<>(List.of(owner, name, period, dimension, unitField())))
+            : Map.<String, Column>of();
     int rowNumber = 0;
     for (var row : rows) {
       rowNumber++;
@@ -81,7 +93,7 @@ final class MappedAdapter implements ModelAdapter {
       require(
           !whole || name.isEmpty(), "For a whole-dataset report, leave participant name empty.");
       if (columnsOwner) {
-        readColumns(row);
+        readParticipants(row, columns);
         continue;
       }
       String id =
@@ -96,10 +108,10 @@ final class MappedAdapter implements ModelAdapter {
                       : name.isEmpty() ? id : scalar(required(row, name).value());
       var person = people.computeIfAbsent(id, k -> new Person(id, n));
       require(
-          people.size() <= 32 && person.actor.name().equals(n),
+          people.size() <= MAX_PEOPLE && person.actor.name().equals(n),
           "Each participant ID needs one consistent name (up to 32 participants).");
       if (columnsPeriod) {
-        readAcross(row, person);
+        readPeriods(row, person, columns);
       } else {
         String dim = dimension.isEmpty() ? "" : scalar(required(row, dimension).value());
         for (var m : measures) read(row, person, dim, period, m);
@@ -107,86 +119,160 @@ final class MappedAdapter implements ModelAdapter {
     }
   }
 
+  /** One column of a matrix: the name it stands for and the series its figures belong to. */
+  private record Column(String name, String series) {}
+
+  /**
+   * Picks the columns that belong to the matrix. When some names look like periods, only those are
+   * periods. IDs, counts and fields with a role of their own are never figures. The rest is listed
+   * in the notes, so nothing disappears without a word.
+   */
+  private Map<String, Column> columns(
+      List<RecordDiscovery.Item> rows, boolean periods, Set<String> roles) {
+    var numeric = new LinkedHashSet<String>();
+    for (var row : rows)
+      row.local()
+          .forEach(
+              (key, leaf) -> {
+                if (key.startsWith("/") && !roles.contains(key) && decimalNode(leaf.value()))
+                  numeric.add(key);
+              });
+    boolean shaped = periods && numeric.stream().anyMatch(AutoPlanner::periodShaped);
+    var kept = new ArrayList<String>();
+    for (String key : numeric)
+      if (shaped ? AutoPlanner.periodShaped(key) : !AutoPlanner.describesFile(key)) kept.add(key);
+      else ignoredColumns.add(AutoPlanner.leaf(key));
+    require(!kept.isEmpty(), "The chosen records have no number columns to read.");
+    var out = new LinkedHashMap<String, Column>();
+    var parents = new HashSet<String>();
+    var leaves = new HashMap<String, Integer>();
+    for (String key : kept) {
+      parents.add(parent(key));
+      leaves.merge(AutoPlanner.leaf(key), 1, Integer::sum);
+    }
+    for (String key : kept) {
+      String leaf = AutoPlanner.leaf(key);
+      // Periods below different parents, such as budget and actual, are different measures.
+      if (periods) out.put(key, new Column(leaf, parents.size() > 1 ? parent(key) : ""));
+      else out.put(key, new Column(leaves.get(leaf) > 1 ? path(key) : leaf, ""));
+    }
+    return out;
+  }
+
+  private static String parent(String key) {
+    return key.substring(0, key.lastIndexOf('/'));
+  }
+
+  private static String path(String key) {
+    return String.join(
+        " / ",
+        Arrays.stream(key.substring(1).split("/"))
+            .map(p -> p.replace("~1", "/").replace("~0", "~"))
+            .toList());
+  }
+
   /** Column names are the periods: one row is one participant. */
-  private void readAcross(RecordDiscovery.Item row, Person person) {
-    addColumns(row, person, "Reported value");
+  private void readPeriods(RecordDiscovery.Item row, Person person, Map<String, Column> columns) {
+    columns.forEach(
+        (key, column) -> {
+          var leaf = row.local().get(key);
+          if (leaf != null) addColumn(row, person, column.series(), column.name(), leaf);
+        });
   }
 
   /** Column names are the participants: the key of each row is the period. */
-  private void readColumns(RecordDiscovery.Item row) {
+  private void readParticipants(RecordDiscovery.Item row, Map<String, Column> columns) {
     String time = scalar(required(row, "@key").value());
-    for (var entry : row.local().entrySet()) {
-      if (!entry.getKey().startsWith("/")) continue;
-      var leaf = entry.getValue();
-      if (!decimalNode(leaf.value())) continue;
-      String name = leafName(entry.getKey());
-      var person = people.computeIfAbsent(name, k -> new Person(k, k));
-      require(people.size() <= 32, "Too many participants (up to 32).");
-      person.labels.putIfAbsent(columnSeries(), "Reported value");
-      addCell(person, time, leaf);
-    }
+    columns.forEach(
+        (key, column) -> {
+          var leaf = row.local().get(key);
+          if (leaf == null) return;
+          var person = people.computeIfAbsent(column.name(), k -> new Person(k, k));
+          require(people.size() <= MAX_PEOPLE, "Too many participants (up to 32).");
+          addColumn(row, person, "", time, leaf);
+        });
   }
 
-  private void addColumns(RecordDiscovery.Item row, Person person, String label) {
-    var key = columnSeries();
-    person.labels.put(key, label);
-    for (var entry : row.local().entrySet()) {
-      if (!entry.getKey().startsWith("/")) continue;
-      var leaf = entry.getValue();
-      if (!decimalNode(leaf.value())) continue;
-      addCell(person, leafName(entry.getKey()), leaf);
-    }
+  private void addColumn(
+      RecordDiscovery.Item row,
+      Person person,
+      String parent,
+      String time,
+      RecordDiscovery.Leaf leaf) {
+    var m = measures.isEmpty() ? null : measures.getFirst();
+    String unit = m == null ? "" : unit(row, m);
+    var series = new Series("value" + parent, "", unit, m != null && !m.unitField.isEmpty());
+    String label =
+        parent.isEmpty()
+            ? m == null ? "Reported value" : m.label
+            : AutoPlanner.label(parent);
+    person.labels.putIfAbsent(series, label);
+    add(person, series, "value" + parent, time, leaf.value(), leaf.pointer(), m);
   }
 
-  private void addCell(Person person, String time, RecordDiscovery.Leaf leaf) {
-    var key = columnSeries();
-    var values = person.series.computeIfAbsent(key, k -> new LinkedHashMap<>());
+  private String unitField() {
+    return measures.isEmpty() ? "" : measures.getFirst().unitField();
+  }
+
+  private String unit(RecordDiscovery.Item row, Measure m) {
+    String unit = m.unitField.isEmpty() ? m.unit : scalar(required(row, m.unitField).value());
     require(
-        !columnFraction() || key.unit().equals("%"), "Fraction formatting needs the % unit.");
-    require(
-        ++count <= 2500 && values.size() < 24,
-        "Mapped reports support up to 2,500 observations and 24 periods per series.");
-    var node = leaf.value();
+        !m.scale.equals("fraction") || unit.equals("%"), "Fraction formatting needs the % unit.");
+    return unit;
+  }
+
+  /**
+   * Keeps one figure. The same participant, measure, unit and period may come back with the same
+   * value, which is counted and read once. Two different values are never resolved by guessing.
+   */
+  private void add(
+      Person person,
+      Series series,
+      String property,
+      String time,
+      JsonNode node,
+      String pointer,
+      Measure m) {
+    var values = person.series.computeIfAbsent(series, k -> new LinkedHashMap<>());
     var value = number(node, node.isTextual());
-    var cell =
-        new Cell(
-            person.actor.id(),
-            "value",
-            time,
-            "",
-            "",
-            false,
-            key.unit(),
-            value,
-            leaf.pointer(),
-            columnFraction(),
-            node.asText());
-    var old = values.putIfAbsent(time, cell);
+    var old = values.get(time);
+    if (old != null) {
+      require(
+          old.value().compareTo(value) == 0,
+          "Duplicate participant, measure and period with different values. Choose a grouping"
+              + " field or a more specific participant ID.");
+      repeated++;
+      return;
+    }
     require(
-        old == null || old.value().compareTo(value) == 0,
-        "Duplicate participant, measure and period with different values.");
+        ++count <= MAX_OBSERVATIONS && values.size() < MAX_PERIODS,
+        "Mapped reports support up to 2,500 observations and 24 periods per series.");
+    values.put(
+        time,
+        new Cell(
+            person.actor.id(), property, time, "", "", false, series.unit(), value, pointer,
+            m != null && m.scale.equals("fraction"), node.asText()));
   }
 
-  private Series columnSeries() {
-    return new Series("value", "", columnUnit(), false);
-  }
-
-  private String columnUnit() {
-    return measures.isEmpty() ? "" : measures.getFirst().unit();
-  }
-
-  private boolean columnFraction() {
-    return !measures.isEmpty() && measures.getFirst().scale().equals("fraction");
+  @Override
+  public List<String> notes() {
+    var out = new ArrayList<String>();
+    if (!ignoredColumns.isEmpty())
+      out.add(
+          "Not read as figures, because they look like IDs or other details: "
+              + String.join(", ", ignoredColumns)
+              + ".");
+    if (repeated > 0)
+      out.add(
+          repeated == 1
+              ? "One record repeats a figure with the same value. It is shown once."
+              : repeated + " records repeat a figure with the same value. Each is shown once.");
+    return out;
   }
 
   private static boolean decimalNode(JsonNode v) {
     return v.isNumber()
         || v.isTextual() && v.textValue().matches("-?(0|[1-9][0-9]{0,14})(\\.[0-9]{1,12})?");
-  }
-
-  private static String leafName(String field) {
-    int slash = field.lastIndexOf('/');
-    return (slash < 0 ? field : field.substring(slash + 1)).replace("~1", "/").replace("~0", "~");
   }
 
   private static String optional(JsonNode n, String key) {
@@ -224,39 +310,18 @@ final class MappedAdapter implements ModelAdapter {
             ? !v.isArray()
             : v.isArray() == when.isArray() && (!when.isArray() || when.size() == len),
         "Pair a series with equally long period labels, or pair a scalar with one period.");
-    String unit = m.unitField.isEmpty() ? m.unit : scalar(required(row, m.unitField).value());
-    require(
-        !m.scale.equals("fraction") || unit.equals("%"), "Fraction formatting needs the % unit.");
-    var key = new Series(m.key, dim, unit, !m.unitField.isEmpty());
-    var values = person.series.computeIfAbsent(key, k -> new LinkedHashMap<>());
-    String label = dim.isEmpty() ? m.label : dim + " · " + m.label;
-    person.labels.put(key, label);
+    var key = new Series(m.key, dim, unit(row, m), !m.unitField.isEmpty());
+    person.labels.put(key, dim.isEmpty() ? m.label : dim + " · " + m.label);
     for (int i = 0; i < len; i++) {
-      var n = v.isArray() ? v.get(i) : v;
       String time = when == null ? "Reported value" : scalar(when.isArray() ? when.get(i) : when);
-      require(
-          ++count <= 2500 && values.size() < 24,
-          "Mapped reports support up to 2,500 observations and 24 periods per series.");
-      var value = number(n, n.isTextual());
-      String pointer = src.pointer() + (v.isArray() ? "/" + i : "");
-      var cell =
-          new Cell(
-              person.actor.id(),
-              m.key + (dim.isEmpty() ? "" : " · " + dim),
-              time,
-              "",
-              "",
-              false,
-              unit,
-              value,
-              pointer,
-              m.scale.equals("fraction"),
-              n.asText());
-      var old = values.putIfAbsent(time, cell);
-      require(
-          old == null || old.value().compareTo(value) == 0,
-          "Duplicate participant, measure and period with different values. Choose a grouping"
-              + " field or a more specific participant ID.");
+      add(
+          person,
+          key,
+          m.key + (dim.isEmpty() ? "" : " · " + dim),
+          time,
+          v.isArray() ? v.get(i) : v,
+          src.pointer() + (v.isArray() ? "/" + i : ""),
+          m);
     }
   }
 

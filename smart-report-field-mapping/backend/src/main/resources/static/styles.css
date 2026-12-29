@@ -514,13 +514,6 @@ main.page.page-studio {
   color: var(--ink);
 }
 
-.error-card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--sp-3);
-}
-
 .error-actions {
   display: flex;
   align-items: center;
@@ -629,15 +622,13 @@ button:disabled,
   transform: none;
 }
 
-.primary,
-.btn-primary {
+.primary {
   background: var(--green-800);
   color: var(--ink-on-dark);
   border-color: var(--green-800);
 }
 
 .primary:hover:not(:disabled),
-.btn-primary:hover:not(:disabled),
 .picker.primary:hover:not(.is-disabled) {
   background: var(--green-900);
   border-color: var(--green-900);
@@ -744,17 +735,14 @@ details.panel > summary span {
 }
 
 .row,
-.reporthead,
 .actions,
-.arrows,
-.foot {
+.arrows {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
 }
 
-.row,
-.reporthead {
+.row {
   justify-content: space-between;
 }
 
@@ -1482,11 +1470,6 @@ textarea {
   border-top: 1px solid var(--border-subtle);
 }
 
-.foot {
-  justify-content: flex-end;
-  margin-top: var(--sp-5);
-}
-
 .chart-option {
   padding: var(--sp-3) 0;
   border-bottom: 1px solid var(--border-subtle);
@@ -1912,7 +1895,8 @@ srg-blocks {
 
 .block.hat label {
   display: grid;
-  grid-template-columns: 88px minmax(0, 1fr);
+  grid-template-columns: minmax(88px, max-content) minmax(0, 1fr);
+  column-gap: var(--sp-2);
   align-items: center;
   margin-top: 6px;
   font-size: var(--text-sm);
@@ -2416,10 +2400,36 @@ main.page.page-studio {
     display: none;
   }
 
-  .studio-body {
+  /* The report fills what the bars above it leave, however high the fonts make those. */
+  srg-app:has(main.page-studio) {
+    display: flex;
+    flex-direction: column;
+    height: max(100vh, 700px);
+  }
+
+  srg-app:has(main.page-studio) > *,
+  .studio-shell > * {
+    flex-shrink: 0;
+  }
+
+  srg-app > main.page.page-studio {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .studio-shell {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .studio-shell > .studio-body {
     grid-template-columns: minmax(380px, 460px) minmax(0, 1fr);
-    height: calc(100vh - 210px);
-    min-height: 480px;
+    grid-template-rows: minmax(0, 1fr);
+    flex: 1 1 0;
+    min-height: 0;
   }
 
   .studio-pane-edit {

@@ -28,6 +28,7 @@ final class HvacAdapter implements ModelAdapter {
     private final Map<String, List<Row>> balances = new LinkedHashMap<>(),
             assumptions = new LinkedHashMap<>();
     private final Map<String, List<Table>> activities = new LinkedHashMap<>();
+    private final List<String> notes = new ArrayList<>();
     private final String name, currency, periodLabel, span;
 
     HvacAdapter(JsonNode root) {
@@ -49,7 +50,7 @@ final class HvacAdapter implements ModelAdapter {
             var id = token(e, "id");
             var actor = new Actor(id, str(e, "name"), segment ? "Market segment" : "Actor", "");
             actors.add(actor);
-            require(actors.size() <= 32, "Too many report actors.");
+            require(actors.size() <= ReportLimits.PARTICIPANTS, "Too many report actors.");
             var f = formulas(e);
             balances.put(id, results(e, f, segment, actor.name()));
             var inputs = new ArrayList<Row>();
@@ -93,21 +94,49 @@ final class HvacAdapter implements ModelAdapter {
         return unit + "s";
     }
 
-    /** The first value object that states its unit tells the report which money it prints. */
+    /**
+     * The first value object that states a currency tells the report which money it prints. A file
+     * can also exchange energy or hours, and those units never label an amount of money. Without
+     * any currency the first unit is used as it is written, unless it is a physical one.
+     */
     private String monetaryUnit() {
+        var stated = new LinkedHashSet<String>();
         for (var e : index.values()) {
             if (!(BASE + "e3value.ValueObject").equals(e.path("@type").asText())) continue;
             var unit = e.path("unitOfMeasurement");
             if (!unit.isTextual() || unit.textValue().isBlank()) continue;
             String text = unit.textValue().strip();
             var m = CURRENCY_CODE.matcher(text);
-            if (m.find()) return m.group(1).toUpperCase(Locale.ROOT);
-            if (text.matches("[A-Za-z]{3}")) return text.toUpperCase(Locale.ROOT);
-            String word = text.replaceAll("[^A-Za-z].*$", "");
-            return word.isBlank() ? "Unit" : word.toUpperCase(Locale.ROOT);
+            if (m.find()) stated.add(m.group(1).toUpperCase(Locale.ROOT));
+            else if (text.matches("[A-Za-z]{3}")) stated.add(text.toUpperCase(Locale.ROOT));
+            else {
+                String word = text.replaceAll("[^A-Za-z].*$", "");
+                stated.add(word.isBlank() ? "Unit" : word.toUpperCase(Locale.ROOT));
+            }
         }
-        throw new Problem(
-                422, "INVALID_INPUT", "This export has no value object with a unit of measurement.");
+        require(!stated.isEmpty(), "This export has no value object with a unit of measurement.");
+        var money = stated.stream().filter(HvacAdapter::currency).toList();
+        if (money.size() > 1)
+            notes.add(
+                    "This export mentions several currencies ("
+                            + String.join(", ", money)
+                            + "). Amounts are labelled "
+                            + money.getFirst()
+                            + ", the first one it states.");
+        if (!money.isEmpty()) return money.getFirst();
+        var other = stated.stream().filter(u -> !AutoPlanner.physicalUnit(u)).findFirst();
+        if (other.isEmpty())
+            notes.add("This export states no currency, so its amounts are shown without one.");
+        return other.orElse("Unit");
+    }
+
+    private static boolean currency(String code) {
+        if (Set.of("EURO", "EUROS", "DOLLAR", "DOLLARS", "POUND", "POUNDS").contains(code)) return true;
+        try {
+            return Currency.getInstance(code).getDefaultFractionDigits() >= 0;
+        } catch (IllegalArgumentException unknown) {
+            return false;
+        }
     }
 
     private void index(JsonNode n) {
@@ -167,7 +196,9 @@ final class HvacAdapter implements ModelAdapter {
                                     List.of(read(e, entry.getValue(), false, currency))));
         if (segment) {
             var n = formulas.get("1/NET_VALUE_PER_MEMBER");
-            if (n != null) rows.add(new Row("NET VALUE PER MEMBER", List.of(read(e, n, false, currency))));
+            // The list of every derived formula above can already hold it.
+            boolean listed = rows.stream().anyMatch(r -> r.measureKey().equals("NET_VALUE_PER_MEMBER"));
+            if (n != null && !listed) rows.add(new Row("NET VALUE PER MEMBER", List.of(read(e, n, false, currency))));
         }
         require(
                 !rows.isEmpty(),
@@ -195,6 +226,11 @@ final class HvacAdapter implements ModelAdapter {
 
     public String profile() {
         return "hvac";
+    }
+
+    @Override
+    public List<String> notes() {
+        return List.copyOf(notes);
     }
 
     public List<Actor> actors() {

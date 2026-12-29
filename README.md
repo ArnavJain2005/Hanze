@@ -8,11 +8,11 @@
 
 <p align="center">
   <a href="https://adoptium.net/"><img src="smart-report-field-mapping/docs/images/badges/java-21.svg" alt="Java 21" /></a>
-  <a href="https://spring.io/projects/spring-boot"><img src="smart-report-field-mapping/docs/images/badges/spring-boot.svg" alt="Spring Boot 3.5.8" /></a>
+  <a href="https://spring.io/projects/spring-boot"><img src="smart-report-field-mapping/docs/images/badges/spring-boot.svg" alt="Spring Boot 3.5.16" /></a>
   <a href="https://angular.dev/"><img src="smart-report-field-mapping/docs/images/badges/angular-20.svg" alt="Angular 20.3 Zoneless" /></a>
   <a href="#ui--ux-walkthrough"><img src="smart-report-field-mapping/docs/images/badges/wcag-aa.svg" alt="Accessibility WCAG 2.2 AA" /></a>
   <a href="#core-principles"><img src="smart-report-field-mapping/docs/images/badges/offline-first.svg" alt="Runtime 100% Offline" /></a>
-  <a href="#verification--test-results"><img src="smart-report-field-mapping/docs/images/badges/tests-passing.svg" alt="Tests: 157 Java, 42 Frontend, 6 E2E" /></a>
+  <a href="#verification--test-results"><img src="smart-report-field-mapping/docs/images/badges/tests-passing.svg" alt="Tests: 265 Java, 76 Frontend, 7 E2E" /></a>
 </p>
 
 [Overview](#overview) · [UI & UX Walkthrough](#ui--ux-walkthrough) · [Cash Flow Charts](#cash-flow-charts) · [e3value Mode](#e3value-mode) · [Pie Charts](#pie-charts) · [Quick Start](#quick-start) · [Updates & Progress](#updates) · [Verification](#verification--test-results) · [Team](#team) · [Documentation](#documentation)
@@ -224,6 +224,8 @@ mvn clean package
 java -jar target/smart-report-1.0.0.jar
 ```
 
+`mvn clean package` also runs all Java tests. To replace the ready-made app, copy `target/smart-report-1.0.0.jar` to `smart-report-field-mapping/smart-report.jar`. The build is reproducible: the same source gives the same JAR contents.
+
 With the server running on `http://127.0.0.1:8080`, run the Playwright end-to-end suites from a second terminal:
 
 ```sh
@@ -249,6 +251,9 @@ npm run e2e
 | Pie charts, offered only when two to six non-negative parts add up to a total in the file | Included |
 | e3value diagram in e3value notation, with the flows between participants | Included |
 | e3value mode: change actors, activities, exchanges, needs and boundary elements on screen and use the result in the report | Included |
+| Large comparisons keep every participant; charts state what they cannot compare | Included |
+| Protection against lost work: independent save states, questions before replacing, Cancel, recovery after errors | Included |
+| Automatic checks on every pull request (GitHub Actions) | Included |
 | What-if section: adjust an input and inspect the effect | Reported working on 19 December; awaiting client decision before integration here |
 
 ## Updates
@@ -257,6 +262,7 @@ Newest first. Each major update to this repository is logged here.
 
 | Date | Update |
 |---|---|
+| **29 December 2026** | Reviewed and corrected the whole codebase. **Figures:** charts no longer leave out participants, only compare the same measure, unit and periods, and never show a small figure as 0. Unclear percentages are no longer guessed, and results of different business models are no longer compared. **Your work:** a failed or cancelled report keeps your design, late server answers are ignored, and the app asks before it replaces unsaved changes. **Safety:** time and size limits for all processing steps, a stricter privacy check, and updated libraries. The large source files are split by job, and GitHub now runs all tests for each pull request. See [the architecture](smart-report-field-mapping/docs/ARCHITECTURE.md). |
 | **27 December 2026** | Fixed the e3value diagrams, which showed blocks without arrows. The diagram now uses the notation of The Value Engineers' manual, reads the direction of each flow from the model, and finds the models inside cash flow ZIP files. Added **e3value mode**, where the diagram can be changed on screen and used in the report, PDF and saved design. |
 | **27 December 2026** | Added pie charts for parts of a whole, such as a cost breakdown. The app lists one only when the file has a total, the parts add up to it and none is negative. |
 | **25 December 2026** | Completed the full UI/UX finish across all three steps: sectioned CSS design system and inline SVG icon set, interactive stepper, plain-English error cards with expandable technical details, real file drag-and-drop and three bundled examples, grouped/filterable ZIP picker, side-by-side field mapper with missing-field focus links, safe *Make my report now* with inline confirmation and single-step Undo/Redo, split desktop & Preview-first mobile report workspace with in-place settings, unified cross-view Undo/Redo (`Ctrl+Z`/`Ctrl+Y`), Windows-safe title-based PDF filenames, new `browser-ui-ux.mjs` Playwright suite, and updated `smart-report.jar`. |
@@ -268,16 +274,17 @@ Newest first. Each major update to this repository is logged here.
 
 ## Verification & Test Results
 
-Recorded on **27 December 2026** against the packaged `smart-report.jar` with zero browser console errors and zero external network requests:
+Recorded on **29 December 2026** (India time) against the packaged `smart-report.jar` with zero browser console errors and zero external network requests:
 
 | Test Suite | Coverage | Result |
 |---|---|---|
-| **Backend (JUnit / Spring Boot)** | Model readers, field mapping, actor privacy filtering, templates, cash flow & pie charts, e3value diagrams, PDF generation, API contracts | **157 passed** |
-| **Frontend Unit Tests** | Layout ordering & `.srg` serialization (`layout.ts`), unified Undo/Redo history (`history.ts`), e3value diagram edits (`e3doc.ts`), friendly error formatting (`errors.ts`), safe PDF filenames (`filename.ts`) | **42 passed** |
+| **Backend (JUnit / Spring Boot)** | Model readers, field mapping, actor privacy filtering, templates, cash flow & pie charts, e3value diagrams, PDF generation, API contracts | **265 passed** |
+| **Frontend Unit Tests** | Layout ordering & `.srg` serialization (`layout.ts`), unified Undo/Redo history (`history.ts`), e3value diagram edits (`e3doc.ts`), friendly error formatting (`errors.ts`), safe PDF filenames (`filename.ts`), design state and saving (`workspace-state.ts`), late answers (`latest.ts`), saved mappings (`mapping.ts`) | **76 passed** |
 | **Browser E2E (`browser.mjs`)** | Upload, HTML/PDF generation, figure-to-source tracing, `.srg` round-trip | **Passed** |
 | **Browser E2E (`tables.mjs`)** | Splitting, dragging/moving, removing, and rejoining individual tables | **Passed** |
 | **Browser E2E (`browser-cash-flow.mjs`)** | Cash flow ZIP results, participant/interest rate switching, all five charts | **Passed** |
 | **Browser E2E (`browser-ui-ux.mjs`)** | File drop, bundled examples, ZIP filtering, mapper guidance, safe *Make my report now*, cross-view Undo/Redo & shortcuts, in-place Step 3 settings, privacy & `localStorage` check, mobile Preview/Edit tabs, error handling, keyboard-only flow, responsive widths (`360–1920 px` & 200% zoom) | **Passed** |
+| **Browser E2E (`browser-state.mjs`)** | Failed, cancelled and expired reports; unsaved designs; late chart answers; switching diagram versions; saved mappings for rows and columns | **Passed** |
 | **Browser E2E (`browser-pie.mjs`)** | A pie chart is offered for a file with a matching total, not for one without; picking another total; PDF | **Passed** |
 | **Browser E2E (`browser-e3value.mjs`)** | Flows are drawn; renaming, adding, connecting, moving and undoing in e3value mode; the edited diagram in the report, PDF and saved design; files without exchanges; phone width | **Passed** |
 
@@ -287,8 +294,8 @@ Recorded on **27 December 2026** against the packaged `smart-report.jar` with ze
 
 | Layer | Technology |
 |---|---|
-| **Backend** | Java 21, Spring Boot 3.5.8, FreeMarker 2.3.34, OpenHTMLtoPDF 1.1.31 |
-| **Frontend** | Angular 20.3.16 (standalone, zoneless), TypeScript 5.9.3, esbuild 0.25.12, plain CSS with design tokens & inline SVGs |
+| **Backend** | Java 21, Spring Boot 3.5.16, FreeMarker 2.3.35, OpenHTMLtoPDF 1.2.12 |
+| **Frontend** | Angular 20.3.36 (standalone, zoneless), TypeScript 5.9.3, esbuild 0.25.12, plain CSS with design tokens & inline SVGs |
 | **Testing** | JUnit 5, Spring MockMvc, Node test runner, Playwright 1.56.1 (Chromium) |
 
 ---
@@ -318,5 +325,6 @@ This is the Shared team repository
 | [docs/VISUALIZATIONS.md](smart-report-field-mapping/docs/VISUALIZATIONS.md) | Chart rules, report canvas ordering, and `.srg` layout format |
 | [docs/FIELD-MAPPING.md](smart-report-field-mapping/docs/FIELD-MAPPING.md) | Walkthrough for mapping unfamiliar JSON files |
 | [docs/INPUT-CONTRACT.md](smart-report-field-mapping/docs/INPUT-CONTRACT.md) | Input validation limits and disclosure/privacy contract |
+| [docs/ARCHITECTURE.md](smart-report-field-mapping/docs/ARCHITECTURE.md) | Modules, life of a report, percentages, limits, privacy, known limits and compatibility |
 | [docs/CODE-WALKTHROUGH.md](smart-report-field-mapping/docs/CODE-WALKTHROUGH.md) | Trace a single figure from uploaded JSON to printed PDF |
 | [docs/VERIFICATION.md](smart-report-field-mapping/docs/VERIFICATION.md) | Verification scope, evidence, and known limits |

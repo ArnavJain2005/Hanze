@@ -1,12 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { RequestError } from "../out/api.js";
+import { LIMITS } from "../out/limits.js";
 import {
   formatError,
   validateModelFile,
   validateTemplateFile,
-  MAX_MODEL_BYTES,
-  MAX_TEMPLATE_BYTES,
 } from "../out/errors.js";
 
 test("client-side model validation checks file extension, empty files and 2 MB limit", () => {
@@ -20,7 +19,7 @@ test("client-side model validation checks file extension, empty files and 2 MB l
   const empty = validateModelFile({ name: "empty.json", size: 0 });
   assert.equal(empty?.code, "EMPTY_FILE");
 
-  const tooBig = validateModelFile({ name: "huge.json", size: MAX_MODEL_BYTES + 1 });
+  const tooBig = validateModelFile({ name: "huge.json", size: LIMITS.modelBytes + 1 });
   assert.equal(tooBig?.code, "UPLOAD_LIMIT");
 });
 
@@ -29,7 +28,7 @@ test("client-side template validation checks extension and 64 KB limit", () => {
   assert.equal(validateTemplateFile({ name: "notes.txt", size: 200 }), null);
   assert.equal(validateTemplateFile({ name: "photo.png", size: 200 })?.code, "UNSUPPORTED_TYPE");
   assert.equal(
-    validateTemplateFile({ name: "big.srg", size: MAX_TEMPLATE_BYTES + 1 })?.code,
+    validateTemplateFile({ name: "big.srg", size: LIMITS.layoutBytes + 1 })?.code,
     "UPLOAD_LIMIT",
   );
 });
@@ -50,6 +49,10 @@ test("server error codes map to plain English while preserving technical details
   const timeout = formatError(new RequestError(503, "PDF rendering timed out.", "PDF_TIMEOUT"), "generate");
   assert.equal(timeout.code, "PDF_TIMEOUT");
   assert.equal(timeout.retryable, true);
+
+  const work = formatError(new RequestError(503, "Preparing this report took too long.", "WORK_TIMEOUT"), "generate");
+  assert.equal(work.code, "WORK_TIMEOUT");
+  assert.match(work.nextStep, /fewer participants/);
 
   const gone = formatError(new RequestError(410, "This report has expired.", "REPORT_GONE"), "generate");
   assert.equal(gone.code, "REPORT_GONE");

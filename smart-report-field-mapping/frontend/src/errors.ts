@@ -2,6 +2,8 @@
 // Keeps plain-English messages separate from raw server details so users see what
 // happened and what to do next while technical details remain inspectable.
 
+import { LIMITS } from "./limits.js";
+
 interface ApiErrorLike {
   status: number;
   message: string;
@@ -17,8 +19,6 @@ function isApiError(err: unknown): err is ApiErrorLike {
   );
 }
 
-export const MAX_MODEL_BYTES = 2 * 1024 * 1024;
-export const MAX_TEMPLATE_BYTES = 64 * 1024;
 
 export interface FriendlyError {
   summary: string;
@@ -53,12 +53,12 @@ export function validateModelFile(file: {
       retryable: false,
     };
   }
-  if (file.size > MAX_MODEL_BYTES) {
+  if (file.size > LIMITS.modelBytes) {
     const mb = (file.size / (1024 * 1024)).toFixed(1);
     return {
       summary: "This file is larger than the 2 MB limit.",
       nextStep: "Choose a smaller file, or export a single result instead of a large archive.",
-      technical: `File size is ${mb} MB (limit is 2 MB / ${MAX_MODEL_BYTES} bytes).`,
+      technical: `File size is ${mb} MB (limit is 2 MB / ${LIMITS.modelBytes} bytes).`,
       code: "UPLOAD_LIMIT",
       retryable: false,
     };
@@ -89,11 +89,11 @@ export function validateTemplateFile(file: {
       retryable: false,
     };
   }
-  if (file.size > MAX_TEMPLATE_BYTES) {
+  if (file.size > LIMITS.layoutBytes) {
     return {
       summary: "This design file is too large.",
       nextStep: "Choose a .srg file under 64 KB, or build the design on screen.",
-      technical: `Template size is ${file.size} bytes (limit is ${MAX_TEMPLATE_BYTES} bytes).`,
+      technical: `Template size is ${file.size} bytes (limit is ${LIMITS.layoutBytes} bytes).`,
       code: "UPLOAD_LIMIT",
       retryable: false,
     };
@@ -229,6 +229,14 @@ export function formatError(
         return {
           summary: "This preview has expired.",
           nextStep: "Generate the report again to get a fresh preview and PDF.",
+          technical,
+          code,
+          retryable: true,
+        };
+      case "WORK_TIMEOUT":
+        return {
+          summary: "Preparing this report took too long.",
+          nextStep: "Choose fewer participants, sections or charts, then try again.",
           technical,
           code,
           retryable: true,

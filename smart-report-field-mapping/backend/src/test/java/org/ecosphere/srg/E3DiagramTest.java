@@ -218,7 +218,15 @@ class E3DiagramTest {
   @Test
   void theReportPrintsTheEditedDiagramAndSaysSo() throws Exception {
     var a = open("community-solar.json", null);
-    var card = card(a, sample().toString(), "{\"type\":\"diagram\",\"caption\":\"Mine\"}");
+    // The drawing keeps the participants of the file: one from another file is now refused.
+    var own = sample();
+    String shop = a.actors().get(0).id(), buyers = a.actors().get(1).id();
+    ((ObjectNode) own.at("/nodes/0")).put("id", shop);
+    ((ObjectNode) own.at("/nodes/1")).put("id", buyers);
+    ((ObjectNode) own.at("/nodes/2")).put("parent", shop);
+    ((ObjectNode) own.at("/exchanges/0")).put("from", buyers);
+    ((ObjectNode) own.at("/elements/0")).put("parent", buyers);
+    var card = card(a, own.toString(), "{\"type\":\"diagram\",\"caption\":\"Mine\"}");
     assertEquals("Value model diagram (e3value)", card.selectFirst("h3").text());
     assertEquals("Mine. " + Visuals.EDITED, card.selectFirst(".note").text());
     assertTrue(card.selectFirst("img").attr("alt").contains("Buyers to Shop: Money"));

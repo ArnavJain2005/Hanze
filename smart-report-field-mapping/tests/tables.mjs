@@ -94,6 +94,8 @@ try {
   // Reopen the saved design; a deselected participant's table leaves with a note.
   await page.getByRole("button", { name: "Change the design" }).click();
   await page.getByLabel("Upload report template").setInputFiles(file);
+  // The design has edits that are not saved, so the app asks before it replaces them.
+  await page.getByRole("button", { name: "Replace my design" }).click();
   await page.getByRole("button", { name: "Change the design on screen" }).click();
   await page.getByRole("button", { name: "Blocks", exact: true }).click();
   await settle((w) => w.join() === arranged.join(), "reopened design");

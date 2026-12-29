@@ -1,16 +1,3 @@
-<ng-template #chartSettings let-key>@if(optionFor(key); as o){@if(chart(o.type); as c){<div class="chart-settings">
-<label>Chart title<input maxlength="120" [placeholder]="o.kind==='pie' && o.measures.length>1 ? 'Written from the total you pick below' : o.title" [value]="c.title" (input)="setChartText(o.type,'title',$any($event.target).value)"></label>
-<label>Caption<input maxlength="240" [placeholder]="o.kind==='pie' && o.measures.length>1 ? 'Written from the total you pick below' : o.caption" [value]="c.caption" (input)="setChartText(o.type,'caption',$any($event.target).value)"></label>
-@if(o.type==='diagram'){<div class="e3-setting">
-<button type="button" class="btn-secondary btn-sm" [disabled]="!!busy" (click)="openDrawing()"><srg-icon name="edit" [size]="14"></srg-icon>Edit in e3value mode</button>
-@if(diagram){<p class="hint" style="margin:0">You changed this diagram. The report says so below its title.</p><button type="button" class="btn-quiet btn-sm" [disabled]="!!busy" (click)="resetDiagram()">Use the one from my file</button>}
-</div>}
-@if(o.measures.length>1 && !(o.type==='diagram' && diagram)){<fieldset class="choices"><legend>{{o.type==='diagram' ? 'Model version to show' : o.maxMeasures===1 ? 'Measure to show' : 'Measures to show, up to '+o.maxMeasures}}</legend>
-@for(m of o.measures;track m.key){<label class="actor">@if(o.maxMeasures===1){<input type="radio" [name]="'measure-'+o.type" [checked]="measureChecked(o,m.key)" (change)="toggleMeasure(o,m.key)">}@else{<input type="checkbox" [checked]="measureChecked(o,m.key)" (change)="toggleMeasure(o,m.key)">} {{m.label}}</label>}</fieldset>}
-@if(o.participants.length>o.minParticipants){<fieldset class="choices"><legend>Participants in this chart · at least {{o.minParticipants}}</legend>
-@for(p of o.participants;track p.id){<label class="actor"><input type="checkbox" [checked]="participantChecked(o,p.id)" [disabled]="!canUncheckParticipant(o,p.id)" (change)="toggleParticipant(o,p.id)"> {{p.name}}</label>}</fieldset>}
-</div>}}</ng-template>
-
 <header class="shell-header">
   <div class="shell-inner mast">
     <div class="brand">
@@ -74,12 +61,13 @@
     <div class="status-banner is-busy" role="status" aria-live="polite">
       <span class="spinner" aria-hidden="true"></span>
       <span>{{busy}}</span>
+      @if(cancellable){<button type="button" class="btn-quiet btn-sm" (click)="cancel()">Cancel</button>}
     </div>
   }@else if(removedNotice){
     <div class="undo-toast" role="status" aria-live="polite">
       <span>{{removedNotice}}</span>
       <div class="undo-toast-actions">
-        <button type="button" class="btn-secondary btn-sm" (click)="undoBlock()"><srg-icon name="undo" [size]="14"></srg-icon>Undo removal</button>
+        <button type="button" class="btn-secondary btn-sm" (click)="design.undo()"><srg-icon name="undo" [size]="14"></srg-icon>Undo removal</button>
         <button type="button" class="btn-quiet btn-sm" (click)="dismissRemovedNotice()" aria-label="Dismiss removal notice"><srg-icon name="close" [size]="14"></srg-icon></button>
       </div>
     </div>
@@ -87,6 +75,18 @@
     <div class="status-banner is-ok" role="status" aria-live="polite">
       <srg-icon name="check" [size]="16"></srg-icon>
       <span>{{statusMessage}}</span>
+    </div>
+  }
+  @if(asking){
+    <div class="confirm-banner" role="alertdialog" [attr.aria-label]="asking.name || asking.title" aria-describedby="ask-detail">
+      <div class="confirm-text">
+        <strong>{{asking.title}}</strong>
+        <span id="ask-detail">{{asking.detail}}</span>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary btn-sm" (click)="answer(true)">{{asking.yes}}</button>
+        <button type="button" class="btn-secondary btn-sm" (click)="answer(false)">{{asking.no}}</button>
+      </div>
     </div>
   }
   @if(error){
@@ -110,7 +110,7 @@
   }
 </div>
 
-@if(step===1 && !groups.length && !listings.length){
+@if(step===1 && !pending){
 <div class="step1-header">
   <h1 tabindex="-1">Start with your data file</h1>
   <p class="lede">Upload a JSON file or a ZIP of Ecosphere results whose numbers are already calculated.</p>
@@ -126,7 +126,7 @@
   >
     <span class="file-symbol" aria-hidden="true"><srg-icon name="upload" [size]="24"></srg-icon></span>
     <h2>{{isDraggingFile ? 'Drop your file here' : 'Drop a data file here'}}</h2>
-    <p class="hint">JSON file or Ecosphere results ZIP, up to 2 MB. Everything stays on this computer.</p>
+    <p class="hint">JSON file or Ecosphere results ZIP, up to {{modelMegabytes}} MB. Everything stays on this computer.</p>
     <label class="picker primary" [class.is-disabled]="!!busy">
       @if(busy){<span class="spinner" aria-hidden="true"></span>}
       Choose a file
@@ -154,15 +154,15 @@
     </div>
   </section>
 </div>
-@if(info){<div style="margin-top:16px"><button type="button" class="textbtn" (click)="goToStep(2)">Back to report setup</button></div>}
+@if(design.info){<div style="margin-top:16px"><button type="button" class="textbtn" (click)="goToStep(2)">Back to report setup</button></div>}
 }
 
-@if(step===1 && listings.length){
+@if(step===1 && pending && pending.listings.length){
 <div class="narrow">
   <h1 tabindex="-1">Choose a result</h1>
-  <p class="lede">This ZIP holds {{listings.length}} results. Each report shows one, and compares it with the others where that is possible.</p>
+  <p class="lede">This ZIP holds {{pending.listings.length}} results. Each report shows one, and compares it with the others where that is possible.</p>
   <div class="model">
-    <div><small>Archive file</small><strong>{{model?.name}}</strong></div>
+    <div><small>Archive file</small><strong>{{pending.file.name}}</strong></div>
     <label class="picker secondary" [class.is-disabled]="!!busy">Choose another file<input [disabled]="!!busy" type="file" aria-label="Change model JSON" accept=".json,.zip" (change)="uploadModel($event)"></label>
   </div>
   @if(showListingFilter){
@@ -177,14 +177,14 @@
         [value]="listingFilter"
         (input)="listingFilter=$any($event.target).value"
       >
-      <span class="zip-filter-count" aria-live="polite">{{filteredListings.length}} of {{listings.length}}</span>
+      <span class="zip-filter-count" aria-live="polite">{{listingCount}} of {{pending.listings.length}}</span>
       @if(listingFilter){
         <button type="button" class="btn-quiet btn-sm" (click)="listingFilter=''">Clear</button>
       }
     </div>
   }
-  @if(groupedListings.length){
-    @for(group of groupedListings;track group.kind){
+  @if(listingGroups.length){
+    @for(group of listingGroups;track group.kind){
       <section class="card zip-group">
         <div class="zip-group-head">
           <h2>{{group.title}}</h2>
@@ -201,22 +201,23 @@
   }@else{
     <section class="card zip-empty">
       <p class="hint" style="margin-bottom:10px">No results match "{{listingFilter}}".</p>
-      <button type="button" class="btn-secondary btn-sm" (click)="listingFilter=''">Show all {{listings.length}} results</button>
+      <button type="button" class="btn-secondary btn-sm" (click)="listingFilter=''">Show all {{pending.listings.length}} results</button>
     </section>
   }
+@if(design.info){<button type="button" class="textbtn" [disabled]="!!busy" (click)="goToStep(2)">Back to the report</button>}
 </div>
 }
 
-@if(step===1 && groups.length){
+@if(step===1 && pending && pending.groups.length){
 <div class="narrow">
 <h1 tabindex="-1">Check how the file is read</h1><p class="lede">The app has already filled this in from your file. Change it only if a name below does not match your data.</p>
-<div class="model"><div><small>Your file</small><strong>{{model?.name}}</strong></div><label class="picker secondary" [class.is-disabled]="!!busy">Choose another file<input [disabled]="!!busy" type="file" aria-label="Change model JSON" accept=".json" (change)="uploadModel($event)"></label></div>
-<srg-mapper [groups]="groups" [filename]="model?.name || ''" [initial]="mapping" [busy]="!!busy" (confirm)="confirmFields($event)"></srg-mapper>
-@if(mapping && info){<button type="button" class="textbtn" [disabled]="!!busy" (click)="goToStep(2)">Back to the report</button>}
+<div class="model"><div><small>Your file</small><strong>{{pending.file.name}}</strong></div><label class="picker secondary" [class.is-disabled]="!!busy">Choose another file<input [disabled]="!!busy" type="file" aria-label="Change model JSON" accept=".json,.zip" (change)="uploadModel($event)"></label></div>
+<srg-mapper [groups]="pending.groups" [filename]="pending.file.name" [initial]="currentMapping" [busy]="!!busy" (confirm)="confirmFields($event)" (saved)="mappingSaved($event)"></srg-mapper>
+@if(design.info){<button type="button" class="textbtn" [disabled]="!!busy" (click)="goToStep(2)">Back to the report</button>}
 </div>
 }
 
-@if(step===2 && info){
+@if(step===2 && design.info){
 <h1 tabindex="-1">Set up your report</h1>
 <p class="lede">Make a complete report right away, or choose the sections and charts you want.</p>
 <fieldset [disabled]="!!busy"><legend class="sr">Report settings</legend>
@@ -225,23 +226,23 @@
     <div class="settings-top">
       <div class="settings-file">
         <small>Your file</small>
-        <strong>{{info.name}}</strong>
+        <strong>{{design.info.name}}</strong>
         @if(planNotes.length){<p class="hint readline" style="margin:4px 0 0">{{planNotes.join(' ')}}</p>}
       </div>
       <div class="actions">
-        @if(listings.length){<button type="button" class="btn-secondary btn-sm" (click)="otherResult()">Choose another result</button>}
+        @if(listings.length){<button type="button" class="btn-secondary btn-sm" (click)="goToStep(1)">Choose another result</button>}
         <label class="picker secondary btn-sm" [class.is-disabled]="!!busy">Change file<input type="file" accept=".json,.zip" aria-label="Change model JSON" (change)="uploadModel($event)"></label>
       </div>
     </div>
 
-    @if(info.profile==='mapped'){
+    @if(design.info.profile==='mapped'){
       <details class="settings-sub"><summary>How we read this file</summary>
         <p class="hint" style="margin:8px 0">The app chose these columns for you. Change them only if a label in the report does not match your data.</p>
         <button type="button" class="textbtn" [disabled]="!!busy" (click)="changeReading()">Change how this file is read</button>
       </details>
     }
 
-    @if(cashViews.length){
+    @if(design.cashViews.length){
       <div class="settings-cash">
         <div class="settings-cash-head">
           <strong>Cash flow view</strong>
@@ -249,13 +250,13 @@
         </div>
         <div class="mapper-grid">
           <label>Participant
-            <select aria-label="Cash flow participant" (change)="setFocus($any($event.target).value)">
-              @for(v of cashViews;track v.actorId){<option [value]="v.actorId" [selected]="v.actorId===focus">{{actorName(v.actorId)}}</option>}
+            <select aria-label="Cash flow participant" (change)="design.setFocus($any($event.target).value)">
+              @for(v of design.cashViews;track v.actorId){<option [value]="v.actorId" [selected]="v.actorId===design.focus">{{design.actorName(v.actorId)}}</option>}
             </select>
           </label>
           <label>Interest rate per year
-            <select aria-label="Interest rate" (change)="setRate($any($event.target).value)">
-              @for(r of cashRates;track r.key){<option [value]="r.key" [selected]="r.key===rate">{{r.label}}</option>}
+            <select aria-label="Interest rate" (change)="design.setRate($any($event.target).value)">
+              @for(r of design.cashRates;track r.key){<option [value]="r.key" [selected]="r.key===design.rate">{{r.label}}</option>}
             </select>
           </label>
         </div>
@@ -264,35 +265,35 @@
 
     <div class="settings-disclosures">
       <details class="settings-sub">
-        <summary>Who is included, and number style <span>{{selected.size}} of {{info.actors.length}} participants · {{localeLabel}}</span></summary>
+        <summary>Who is included, and number style <span>{{design.selected.size}} of {{design.info.actors.length}} participants · {{design.localeLabel}}</span></summary>
         <div class="settings-body">
           <div class="actor-grid">
-            @for(a of info.actors;track a.id){<label class="actor"><input type="checkbox" [checked]="selected.has(a.id)" (change)="toggle(a.id)"> {{a.name}}</label>}
+            @for(a of design.info.actors;track a.id){<label class="actor"><input type="checkbox" [checked]="design.selected.has(a.id)" (change)="design.toggleParticipant(a.id)"> {{a.name}}</label>}
           </div>
-          @if(!selected.size){<p class="field-error">Select at least one participant.</p>}
+          @if(!design.selected.size){<p class="field-error">Select at least one participant.</p>}
           <label for="fmt">Number style</label>
-          <select id="fmt" [value]="locale" (change)="setLocale($any($event.target).value)">
+          <select id="fmt" [value]="design.locale" (change)="design.setLocale($any($event.target).value)">
             <option value="en-GB">1,234.56</option>
             <option value="de-DE">1.234,56</option>
           </select>
         </div>
       </details>
 
-      @if(editing && hasSection('metrics') && info.measures.length){
+      @if(design.editing && design.hasSection('metrics') && design.info.measures.length){
         <details class="settings-sub">
-          <summary>Figures to show <span>{{chosenMetrics.size}} of {{info.measures.length}} from your file</span></summary>
+          <summary>Figures to show <span>{{design.chosenMetrics.size}} of {{design.info.measures.length}} from your file</span></summary>
           <div class="settings-body">
             <div class="actor-grid">
-              @for(m of info.measures;track m.key){<label class="actor"><input type="checkbox" [checked]="chosenMetrics.has(m.key)" (change)="chooseMetric(m.key)"> {{m.label}}</label>}
+              @for(m of design.info.measures;track m.key){<label class="actor"><input type="checkbox" [checked]="design.chosenMetrics.has(m.key)" (change)="design.chooseMetric(m.key)"> {{m.label}}</label>}
             </div>
-            @if(!chosenMetrics.size){<p class="field-error">Select at least one figure to show.</p>}
+            @if(!design.chosenMetrics.size){<p class="field-error">Select at least one figure to show.</p>}
           </div>
         </details>
       }
     </div>
   </section>
 
-  @if(!editing && !template){
+  @if(!design.editing && !template){
     <section class="setup-choices" aria-label="Choose how to build your report">
       <div class="choice-card is-recommended">
         <div class="choice-head">
@@ -319,7 +320,7 @@
           <h2>Draw the value model</h2>
         </div>
         <p class="hint">Opens your file as an e3value diagram. Move, rename, add and connect parts, then use it in the report.</p>
-        <button type="button" class="secondary" [disabled]="!!busy || !selected.size" (click)="openDrawing()">Open e3value mode</button>
+        <button type="button" class="secondary" [disabled]="!!busy || !design.selected.size" (click)="openDrawing()">Open e3value mode</button>
       </div>
     </section>
 
@@ -332,14 +333,14 @@
     </div>
   }
 
-  @if(editing || template){
+  @if(design.editing || template){
     <div class="sticky-bar">
       <div class="sticky-bar-left">
-        @if(editing){
-          <button type="button" class="btn-secondary" [disabled]="!layoutValid" (click)="saveLayout()">Save this design</button>
+        @if(design.editing){
+          <button type="button" class="btn-secondary" [disabled]="!!design.problem" (click)="saveLayout()">Save this design</button>
         }
-        @if(!ready && disabledReason){
-          <span class="sticky-reason" role="status">{{disabledReason}}</span>
+        @if(problem){
+          <span class="sticky-reason" role="status">{{problem}}</span>
         }
       </div>
       <button type="button" class="primary" [disabled]="!ready || !!busy" (click)="make()">
@@ -349,7 +350,7 @@
     </div>
   }
 
-  @if(template && !editing){
+  @if(template && !design.editing){
     <section class="card">
       <div class="design-head">
         <div>
@@ -362,19 +363,23 @@
           <button type="button" class="btn-quiet btn-sm" [disabled]="!!busy" (click)="requestAutoMake()">Make my report now</button>
         </div>
       </div>
+      @if(layoutNote){<p class="hint" role="status" style="margin-top:12px">{{layoutNote}}</p>}
       @if(!sourceMode){
         <div class="actions" style="margin-top:12px">
           @if(uploadedLayout){<button type="button" class="secondary" (click)="editVisual()">Change the design on screen</button>}
-          <button type="button" class="secondary" (click)="editSource()">Edit the design text</button>
+          <button type="button" class="secondary" (click)="sourceMode=true">Edit the design text</button>
         </div>
       }@else{
-        <label class="field-label">Design text<textarea [value]="sourceText" (input)="sourceText=$any($event.target).value" rows="9"></textarea></label>
-        <button type="button" class="secondary" (click)="saveSource()">Save the edited design</button>
+        <label class="field-label">Design text<textarea [value]="sourceText" (input)="setSource($any($event.target).value)" rows="9"></textarea></label>
+        <div class="actions">
+          <button type="button" class="secondary" (click)="saveSource()">Save the edited design</button>
+          @if(uploadedLayout){<button type="button" class="secondary" (click)="editVisual()">Change the design on screen</button>}
+        </div>
       }
     </section>
   }
 
-  @if(editing){
+  @if(design.editing){
     <section class="card builder-card">
       <div class="design-head">
         <div>
@@ -383,86 +388,31 @@
         </div>
         <div class="actions">
           <label class="picker quiet btn-sm" [class.is-disabled]="!!busy">Open a saved design<input type="file" accept=".srg,.txt,text/plain" aria-label="Upload report template" (change)="uploadTemplate($event)"></label>
-          <button type="button" class="btn-secondary btn-sm" [disabled]="!!busy || !selected.size" (click)="openDrawing()">e3value mode</button>
+          <button type="button" class="btn-secondary btn-sm" [disabled]="!!busy || !design.selected.size" (click)="openDrawing()">e3value mode</button>
           <button type="button" class="btn-secondary btn-sm" [disabled]="!!busy" (click)="requestAutoMake()">Make my report now</button>
         </div>
       </div>
 
-      @if(confirmingAutoMake){
-        <div class="confirm-banner" role="alertdialog" aria-label="Confirm replacing your design">
-          <div class="confirm-text">
-            <strong>Replace your current design with the full default report?</strong>
-            <span>Your current sections, text blocks and chart settings will be saved to Undo so you can bring them back in one click.</span>
-          </div>
-          <div class="actions">
-            <button type="button" class="primary btn-sm" (click)="confirmAutoMake()">Replace and make report</button>
-            <button type="button" class="btn-secondary btn-sm" (click)="cancelAutoMake()">Keep my edits</button>
-          </div>
-        </div>
-      }
-
-      @if(goals.length>1){
+      @if(design.goals.length>1){
         <div class="goal-row">
           <label for="goal-select">What should the report do?</label>
-          <select id="goal-select" aria-label="What should the report help readers do?" [value]="goal" (change)="setGoal($any($event.target).value)">
-            @if(goal==='custom'){<option value="custom">Keep the sections I saved</option>}
-            @for(g of goals;track g.id){<option [selected]="goal===g.id" [value]="g.id">{{g.text}}</option>}
+          <select id="goal-select" aria-label="What should the report help readers do?" [value]="design.goal" (change)="design.setGoal($any($event.target).value)">
+            @if(design.goal==='custom'){<option value="custom">Keep the sections I saved</option>}
+            @for(g of design.goals;track g.id){<option [selected]="design.goal===g.id" [value]="g.id">{{g.text}}</option>}
           </select>
         </div>
       }
 
       <srg-report-editor
         mode="setup"
+        [design]="design"
         [view]="view"
-        [stackBlocks]="stackBlocks"
-        [paletteBlocks]="paletteBlocks"
-        [order]="order"
-        [title]="title"
-        [intro]="intro"
         [busy]="!!busy"
         [canRun]="ready"
-        [canUndo]="canUndo"
-        [canRedo]="canRedo"
-        [showBlockUndo]="true"
-        [showHatTitle]="true"
-        [sectionCount]="sectionCount"
-        [textsValid]="textsValid"
-        [titleValid]="titleValid"
-        [chartsValid]="chartsValid"
-        [layoutValid]="layoutValid"
-        [catalogNote]="catalogNote"
-        [canvasNote]="canvasNote"
-        [catalog]="catalog"
-        [maxVisuals]="maxVisuals"
-        [chartLimitReached]="chartLimitReached"
-        [available]="available"
-        [missingTables]="missingTables"
-        [addable]="addable"
-        [names]="names"
-        [kinds]="kinds"
-        [chartSettings]="chartSettings"
-        [hasSettings]="blockHasSettings"
-        [itemNameFn]="itemNameBound"
-        [itemKindFn]="itemKindBound"
-        [tableNameFn]="tableNameBound"
-        [tableActionFn]="tableActionBound"
-        [canMoveSectionFn]="canMoveSectionBound"
-        [chartFn]="chartBound"
+        [checking]="catalog.pending"
         (viewChange)="setView($event)"
-        (titleChange)="setTitle($event)"
-        (introChange)="setIntro($event)"
-        (addBlock)="addBlock($event)"
-        (moveBlock)="moveBlock($event)"
-        (removeBlocks)="removeBlocks($event)"
-        (textChange)="setBlockText($event)"
-        (toggleTables)="toggleTables($event)"
-        (undo)="undoBlock()"
-        (redo)="redoBlock()"
         (run)="make()"
-        (moveSection)="move($event.index,$event.delta)"
-        (addSection)="addSection($event)"
-        (removeSection)="removeSection($event)"
-        (toggleChart)="toggleChart($event)"
+        (draw)="openDrawing()"
       ></srg-report-editor>
     </section>
   }
@@ -475,30 +425,30 @@
 
   <div class="studio-toolbar">
     <div class="studio-toolbar-left">
-      @if(editing){
+      @if(design.editing){
         <label class="studio-title-field">
           <span class="sr">Report title</span>
           <input
             aria-label="Report title"
             maxlength="160"
             placeholder="Report title"
-            [value]="title"
+            [value]="design.title"
             [disabled]="!!busy"
-            [attr.aria-invalid]="(!title.trim() || !titleValid) ? 'true' : null"
-            (input)="setTitle($any($event.target).value)"
+            [attr.aria-invalid]="!design.titleOk ? 'true' : null"
+            (input)="design.setTitle($any($event.target).value)"
           >
         </label>
         <div class="studio-history">
-          <button type="button" class="btn-secondary btn-sm" (click)="undoBlock()" [disabled]="!canUndo || !!busy" title="Undo (Ctrl+Z)">
+          <button type="button" class="btn-secondary btn-sm" (click)="design.undo()" [disabled]="!design.canUndo || !!busy" title="Undo (Ctrl+Z)">
             <srg-icon name="undo" [size]="14"></srg-icon>Undo
           </button>
-          <button type="button" class="btn-secondary btn-sm" (click)="redoBlock()" [disabled]="!canRedo || !!busy" title="Redo (Ctrl+Y)">
+          <button type="button" class="btn-secondary btn-sm" (click)="design.redo()" [disabled]="!design.canRedo || !!busy" title="Redo (Ctrl+Y)">
             <srg-icon name="redo" [size]="14"></srg-icon>Redo
           </button>
         </div>
       }@else{
         <div class="studio-static-title">
-          <strong>{{info?.name}}</strong>
+          <strong>{{design.info?.name}}</strong>
           @if(template){<small>{{template.name}}</small>}
         </div>
       }
@@ -508,8 +458,8 @@
       <span
         class="preview-pill"
         [class.is-busy]="!!busy"
-        [class.is-stale]="!busy && stale"
-        [class.is-fresh]="!busy && !stale"
+        [class.is-stale]="!busy && (stale || report.expired)"
+        [class.is-fresh]="!busy && !stale && !report.expired"
         role="status"
         aria-live="polite"
       >
@@ -517,18 +467,20 @@
           <span class="spinner" aria-hidden="true"></span>Updating…
         }@else if(stale){
           <srg-icon name="alert" [size]="14"></srg-icon>Changes not shown yet
+        }@else if(report.expired){
+          <srg-icon name="alert" [size]="14"></srg-icon>Preview expired
         }@else{
           <srg-icon name="check" [size]="14"></srg-icon>Up to date
         }
       </span>
-      @if(editing){<button type="button" class="btn-quiet btn-sm" (click)="openDrawing()" [disabled]="!!busy || !selected.size">e3value mode</button>}
-      <button type="button" class="btn-quiet btn-sm" (click)="edit()" [disabled]="!!busy">Change the design</button>
+      @if(design.editing){<button type="button" class="btn-quiet btn-sm" (click)="openDrawing()" [disabled]="!!busy || !design.selected.size">e3value mode</button>}
+      <button type="button" class="btn-quiet btn-sm" (click)="goToStep(2)" [disabled]="!!busy">Change the design</button>
       <div class="studio-primary-actions">
         <button
           type="button"
           [class]="stale ? 'primary' : 'btn-secondary'"
-          [disabled]="!stale || !ready || !!busy"
-          (click)="refreshPreview()"
+          [disabled]="!(stale || report.expired) || !ready || !!busy"
+          (click)="make()"
         >
           @if(busy){<span class="spinner" aria-hidden="true"></span>}@else{<srg-icon name="refresh" [size]="15"></srg-icon>}
           Update preview
@@ -549,18 +501,18 @@
     <button
       type="button"
       role="tab"
-      [attr.aria-selected]="studioMobileTab==='preview'"
-      [class.is-active]="studioMobileTab==='preview'"
-      (click)="setStudioMobileTab('preview')"
+      [attr.aria-selected]="studioTab==='preview'"
+      [class.is-active]="studioTab==='preview'"
+      (click)="setStudioTab('preview')"
     >
       <srg-icon name="eye" [size]="15"></srg-icon>Preview
     </button>
     <button
       type="button"
       role="tab"
-      [attr.aria-selected]="studioMobileTab==='edit'"
-      [class.is-active]="studioMobileTab==='edit'"
-      (click)="setStudioMobileTab('edit')"
+      [attr.aria-selected]="studioTab==='edit'"
+      [class.is-active]="studioTab==='edit'"
+      (click)="setStudioTab('edit')"
     >
       <srg-icon name="edit" [size]="15"></srg-icon>Edit
       @if(stale){<span class="tab-dot" aria-hidden="true"></span>}
@@ -568,60 +520,18 @@
   </div>
 
   <div class="studio-body">
-    <div class="studio-pane-edit" [class.mobile-hidden]="studioMobileTab!=='edit'">
-      @if(editing){
+    <div class="studio-pane-edit" [class.mobile-hidden]="studioTab!=='edit'">
+      @if(design.editing){
         <srg-report-editor
           mode="studio"
+          [design]="design"
           [view]="view"
-          [stackBlocks]="stackBlocks"
-          [paletteBlocks]="paletteBlocks"
-          [order]="order"
-          [title]="title"
-          [intro]="intro"
           [busy]="!!busy"
           [canRun]="ready && stale"
-          [canUndo]="canUndo"
-          [canRedo]="canRedo"
-          [showBlockUndo]="false"
-          [showHatTitle]="false"
-          [collapsiblePalette]="true"
-          [sectionCount]="sectionCount"
-          [textsValid]="textsValid"
-          [titleValid]="titleValid"
-          [chartsValid]="chartsValid"
-          [layoutValid]="layoutValid"
-          [catalogNote]="catalogNote"
-          [canvasNote]="canvasNote"
-          [catalog]="catalog"
-          [maxVisuals]="maxVisuals"
-          [chartLimitReached]="chartLimitReached"
-          [available]="available"
-          [missingTables]="missingTables"
-          [addable]="addable"
-          [names]="names"
-          [kinds]="kinds"
-          [chartSettings]="chartSettings"
-          [hasSettings]="blockHasSettings"
-          [itemNameFn]="itemNameBound"
-          [itemKindFn]="itemKindBound"
-          [tableNameFn]="tableNameBound"
-          [tableActionFn]="tableActionBound"
-          [canMoveSectionFn]="canMoveSectionBound"
-          [chartFn]="chartBound"
+          [checking]="catalog.pending"
           (viewChange)="setView($event)"
-          (titleChange)="setTitle($event)"
-          (introChange)="setIntro($event)"
-          (addBlock)="addBlock($event)"
-          (moveBlock)="moveBlock($event)"
-          (removeBlocks)="removeBlocks($event)"
-          (textChange)="setBlockText($event)"
-          (toggleTables)="toggleTables($event)"
-          (undo)="undoBlock()"
-          (redo)="redoBlock()"
           (run)="make()"
-          (moveCanvasItem)="moveItem($event.from,$event.to)"
-          (removeCanvasItem)="removeItem($event)"
-          (addCanvasItem)="addItem($event)"
+          (draw)="openDrawing()"
         ></srg-report-editor>
       }@else{
         <div class="card">
@@ -629,24 +539,24 @@
         </div>
       }
 
-      @if(info){
+      @if(design.info){
         <details class="settings-sub studio-settings">
           <summary>
             <srg-icon name="sliders" [size]="14"></srg-icon>
             Report settings
-            <span>{{selected.size}}/{{info.actors.length}} participants · @if(cashViews.length){{{actorName(focus)}} · {{activeRateLabel}} · }{{localeLabel}}</span>
+            <span>{{design.selected.size}}/{{design.info.actors.length}} participants · @if(design.cashViews.length){{{design.actorName(design.focus)}} · {{design.rateLabel}} · }{{design.localeLabel}}</span>
           </summary>
           <div class="settings-body">
-            @if(cashViews.length){
+            @if(design.cashViews.length){
               <div class="studio-settings-group">
                 <label>Cash flow participant
-                  <select aria-label="Cash flow participant" [disabled]="!!busy" (change)="setFocus($any($event.target).value)">
-                    @for(v of cashViews;track v.actorId){<option [value]="v.actorId" [selected]="v.actorId===focus">{{actorName(v.actorId)}}</option>}
+                  <select aria-label="Cash flow participant" [disabled]="!!busy" (change)="design.setFocus($any($event.target).value)">
+                    @for(v of design.cashViews;track v.actorId){<option [value]="v.actorId" [selected]="v.actorId===design.focus">{{design.actorName(v.actorId)}}</option>}
                   </select>
                 </label>
                 <label>Interest rate per year
-                  <select aria-label="Interest rate" [disabled]="!!busy" (change)="setRate($any($event.target).value)">
-                    @for(r of cashRates;track r.key){<option [value]="r.key" [selected]="r.key===rate">{{r.label}}</option>}
+                  <select aria-label="Interest rate" [disabled]="!!busy" (change)="design.setRate($any($event.target).value)">
+                    @for(r of design.cashRates;track r.key){<option [value]="r.key" [selected]="r.key===design.rate">{{r.label}}</option>}
                   </select>
                 </label>
               </div>
@@ -655,29 +565,29 @@
             <div class="studio-settings-group">
               <div class="studio-settings-label">
                 <strong>Participants</strong>
-                @if(selected.size < info.actors.length){
-                  <button type="button" class="btn-quiet btn-sm" [disabled]="!!busy" (click)="selectAll()">Select all</button>
+                @if(design.selected.size < design.info.actors.length){
+                  <button type="button" class="btn-quiet btn-sm" [disabled]="!!busy" (click)="design.selectAll()">Select all</button>
                 }
               </div>
-              @for(a of info.actors;track a.id){
-                <label class="actor"><input type="checkbox" [disabled]="!!busy" [checked]="selected.has(a.id)" (change)="toggle(a.id)"> {{a.name}}</label>
+              @for(a of design.info.actors;track a.id){
+                <label class="actor"><input type="checkbox" [disabled]="!!busy" [checked]="design.selected.has(a.id)" (change)="design.toggleParticipant(a.id)"> {{a.name}}</label>
               }
-              @if(!selected.size){<p class="field-error">Select at least one participant.</p>}
+              @if(!design.selected.size){<p class="field-error">Select at least one participant.</p>}
             </div>
 
-            @if(editing && hasSection('metrics') && info.measures.length){
+            @if(design.editing && design.hasSection('metrics') && design.info.measures.length){
               <div class="studio-settings-group">
                 <strong>Figures to show</strong>
-                @for(m of info.measures;track m.key){
-                  <label class="actor"><input type="checkbox" [disabled]="!!busy" [checked]="chosenMetrics.has(m.key)" (change)="chooseMetric(m.key)"> {{m.label}}</label>
+                @for(m of design.info.measures;track m.key){
+                  <label class="actor"><input type="checkbox" [disabled]="!!busy" [checked]="design.chosenMetrics.has(m.key)" (change)="design.chooseMetric(m.key)"> {{m.label}}</label>
                 }
-                @if(!chosenMetrics.size){<p class="field-error">Select at least one figure to show.</p>}
+                @if(!design.chosenMetrics.size){<p class="field-error">Select at least one figure to show.</p>}
               </div>
             }
 
             <div class="studio-settings-group">
               <label for="studio-fmt">Number style</label>
-              <select id="studio-fmt" aria-label="Number style" [disabled]="!!busy" [value]="locale" (change)="setLocale($any($event.target).value)">
+              <select id="studio-fmt" aria-label="Number style" [disabled]="!!busy" [value]="design.locale" (change)="design.setLocale($any($event.target).value)">
                 <option value="en-GB">1,234.56</option>
                 <option value="de-DE">1.234,56</option>
               </select>
@@ -687,12 +597,17 @@
       }
     </div>
 
-    <div class="studio-pane-preview" [class.mobile-hidden]="studioMobileTab!=='preview'">
+    <div class="studio-pane-preview" [class.mobile-hidden]="studioTab!=='preview'">
       <div class="preview-meta" [class.is-stale]="stale">
         @if(stale){
           <span class="preview-stale-msg">
             <srg-icon name="alert" [size]="15"></srg-icon>
-            The preview and PDF still show the previous version. Update the preview to apply your changes.
+            {{problem || 'The preview and PDF still show the previous version. Update the preview to apply your changes.'}}
+          </span>
+        }@else if(report.expired){
+          <span class="preview-stale-msg">
+            <srg-icon name="alert" [size]="15"></srg-icon>
+            The app keeps a preview for a short time only, and this one has expired. You can still save its PDF, or update the preview.
           </span>
         }@else{
           <span class="hint" style="margin:0">Click any number in the report to see its source.</span>
@@ -714,6 +629,6 @@
 </main>
 
 @if(drawing && model){
-  <srg-e3-mode [model]="model" [actors]="selectedIds" [mapping]="mapping" [entry]="entry" [versions]="diagramVersions"
-    [version]="diagramVersion" [initial]="diagram" (use)="closeDrawing($event)" (cancel)="closeDrawing()"></srg-e3-mode>
+  <srg-e3-mode [model]="model" [actors]="design.selectedIds" [mapping]="mapping" [entry]="entry" [versions]="design.diagramVersions"
+    [version]="design.diagramVersion" [initial]="design.diagram" (use)="closeDrawing($event)" (cancel)="closeDrawing()"></srg-e3-mode>
 }

@@ -1,6 +1,7 @@
 package org.ecosphere.srg;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -25,7 +26,8 @@ final class ReportApi {
       JsonNode mapping,
       List<CashView> cashViews) {}
 
-  record MeasureOption(String key, String label) {}
+  /** {@code alias} is the name that a design saved by an earlier version may use. */
+  record MeasureOption(String key, String label, String alias) {}
 
   /** One visualization the server allows for the current model, selection and draft layout. */
   record VisualOption(
@@ -38,9 +40,12 @@ final class ReportApi {
       boolean recommended,
       List<MeasureOption> measures,
       List<String> defaultMeasures,
+      int minMeasures,
       int maxMeasures,
       List<Participant> participants,
-      int minParticipants) {}
+      int minParticipants,
+      String note,
+      boolean inferred) {}
 
   /** {@code tables} lists every table of the draft's sections, so each can be placed alone. */
   record VisualCatalog(
@@ -54,8 +59,14 @@ final class ReportApi {
   private final Renderer renderer;
   private final PdfService pdf;
   private final ReportStore store;
-  private final Semaphore capacity = new Semaphore(2);
-  private final int modelLimit, templateLimit;
+  /** Reports made at the same time. Each one may start a PDF process with its own memory. */
+  private static final int REPORTS_AT_ONCE = 2;
+
+  /** Room for a JSON list of the most participants with long IDs. */
+  private static final int ACTOR_LIST_CHARACTERS = 16_000;
+
+  private final Semaphore capacity = new Semaphore(REPORTS_AT_ONCE);
+  private final int modelLimit, templateLimit, workSeconds;
 
   ReportApi(
       Inputs inputs,
@@ -63,19 +74,27 @@ final class ReportApi {
       PdfService pdf,
       ReportStore store,
       @Value("${srg.max-model-bytes}") int ml,
-      @Value("${srg.max-template-bytes}") int tl) {
+      @Value("${srg.max-template-bytes}") int tl,
+      @Value("${srg.work-timeout-seconds:30}") int workSeconds) {
     this.inputs = inputs;
     this.renderer = renderer;
     this.pdf = pdf;
     this.store = store;
     modelLimit = ml;
     templateLimit = tl;
+    this.workSeconds = workSeconds;
   }
 
   private byte[] bytes(MultipartFile file, int limit) throws IOException {
     if (file.getSize() > limit)
       throw new Problem(413, "UPLOAD_LIMIT", "Upload exceeds the " + limit + " byte limit.");
     return file.getBytes();
+  }
+
+  /** The limits a design must keep to, so that the user interface can check them first. */
+  @GetMapping("/limits")
+  ReportLimits.View limits() {
+    return ReportLimits.view(modelLimit, templateLimit);
   }
 
   @PostMapping(path = "/fields", consumes = "multipart/form-data")
@@ -101,7 +120,7 @@ final class ReportApi {
     for (var table : view.blocks().getOrDefault("metrics", List.of()))
       for (var row : table.rows()) {
         var key = row.measureKey();
-        options.putIfAbsent(key, new MeasureOption(key, row.label()));
+        options.putIfAbsent(key, new MeasureOption(key, row.label(), ""));
       }
     var plan = loaded.plan();
     return new Inspection(
@@ -110,9 +129,15 @@ final class ReportApi {
         view.blocks().keySet().stream().sorted().toList(),
         List.copyOf(options.values()),
         m.actors().stream().map(a -> new Participant(a.id(), a.name(), a.role())).toList(),
-        plan == null ? m.notes() : plan.notes(),
+        notes(plan, m),
         plan == null ? null : plan.mapping(inputs.mapper),
         m.cashViews());
+  }
+
+  private static List<String> notes(AutoPlan plan, ModelAdapter m) {
+    var out = new ArrayList<String>(plan == null ? List.of() : plan.notes());
+    out.addAll(m.notes());
+    return List.copyOf(out);
   }
 
   /**
@@ -150,9 +175,10 @@ final class ReportApi {
                         c.description(),
                         c.recommended(),
                         c.measureOptions().stream()
-                            .map(o -> new MeasureOption(o.key(), o.label()))
+                            .map(o -> new MeasureOption(o.key(), o.label(), o.alias()))
                             .toList(),
                         c.defaultMeasures(),
+                        c.minMeasures(),
                         c.maxMeasures(),
                         c.participantChoice()
                             ? people.stream()
@@ -160,7 +186,9 @@ final class ReportApi {
                                     a -> catalog.participants().get(c.source()).contains(a.id()))
                                 .toList()
                             : List.of(),
-                        c.minParticipants()))
+                        c.minParticipants(),
+                        c.note(),
+                        c.inferred()))
             .toList();
     return new VisualCatalog(
         2, ReportTemplate.MAX_VISUALS, options, ReportTemplate.MAX_TABLES, catalog.tables());
@@ -171,10 +199,11 @@ final class ReportApi {
       E3Diagram diagram,
       List<E3Scene.Item> items,
       E3Scene.Bounds bounds,
-      Map<String, E3Scene.Bounds> parts) {
-    static DiagramView of(E3Diagram d) {
+      Map<String, E3Scene.Bounds> parts,
+      String note) {
+    static DiagramView of(E3Diagram d, String note) {
       var scene = E3Scene.of(d);
-      return new DiagramView(scene.placed(), scene.items(), scene.bounds(), scene.parts());
+      return new DiagramView(scene.placed(), scene.items(), scene.bounds(), scene.parts(), note);
     }
   }
 
@@ -192,15 +221,18 @@ final class ReportApi {
     boolean first = version == null || version.isBlank();
     var chosen = versions.stream().filter(v -> first || v.key().equals(version)).findFirst();
     Problem.require(chosen.isPresent(), "That version of the value model is not in this file.");
-    return DiagramView.of(chosen.get().diagram());
+    return DiagramView.of(chosen.get().diagram(), chosen.get().note());
   }
 
   /** Checks an edited diagram and draws it again. Nothing is stored. */
   @PostMapping(path = "/e3value/scene", consumes = "application/json")
-  DiagramView scene(@RequestBody byte[] body) {
-    if (body.length > 2 * E3Diagram.MAX_JSON)
+  DiagramView scene(HttpServletRequest request) throws IOException {
+    // Read no more than the limit, whatever length the request claims to have.
+    int limit = 2 * E3Diagram.MAX_JSON;
+    byte[] body = request.getInputStream().readNBytes(limit + 1);
+    if (body.length > limit)
       throw new Problem(413, "UPLOAD_LIMIT", "This e3value diagram is too large.");
-    return DiagramView.of(E3Diagram.parse(inputs.json(body)));
+    return DiagramView.of(E3Diagram.parse(inputs.json(body)), "");
   }
 
   @PostMapping(path = "/reports", consumes = "multipart/form-data")
@@ -213,22 +245,14 @@ final class ReportApi {
       @RequestParam(required = false) String focus,
       @RequestParam(required = false) String rate,
       @RequestParam(defaultValue = "en-GB") String locale)
-      throws IOException {
+      throws Exception {
     if (!capacity.tryAcquire())
       throw new Problem(429, "BUSY", "Two reports are already generating. Try again shortly.");
     try {
-      var m =
-          inputs.loaded(bytes(model, modelLimit), mapping, entry).adapter().choose(focus, rate);
-      String source = entry == null || entry.isBlank() ? model.getOriginalFilename() : entry;
-      var selected = m.selection(actorIds(actors));
       var html =
-          renderer.render(
-              m.project(selected),
-              Inputs.utf8(bytes(template, templateLimit)),
-              locale,
-              selected.size() == m.actors().size() ? source : "Uploaded JSON",
-              m::project);
-      m.checkDisclosure(selected, html);
+          WorkBudget.run(
+              workSeconds,
+              () -> page(model, template, actors, mapping, entry, focus, rate, locale));
       var data = pdf.convert(html);
       return store.save(html.getBytes(StandardCharsets.UTF_8), data);
     } finally {
@@ -236,11 +260,41 @@ final class ReportApi {
     }
   }
 
+  /** The checked HTML page of a report, before it becomes a PDF. */
+  private String page(
+      MultipartFile model,
+      MultipartFile template,
+      String actors,
+      String mapping,
+      String entry,
+      String focus,
+      String rate,
+      String locale)
+      throws IOException {
+    var m = inputs.loaded(bytes(model, modelLimit), mapping, entry).adapter().choose(focus, rate);
+    String name = Objects.requireNonNullElse(model.getOriginalFilename(), "");
+    // Results of one ZIP can share a file name, so their folder is part of the source.
+    String source =
+        entry == null || entry.isBlank()
+            ? name.replace('\\', '/').replaceFirst("^.*/", "")
+            : entry;
+    var selected = m.selection(actorIds(actors));
+    var html =
+        renderer.render(
+            m.project(selected),
+            Inputs.utf8(bytes(template, templateLimit)),
+            locale,
+            selected.size() == m.actors().size() ? source : "Uploaded JSON",
+            m::project);
+    m.checkDisclosure(selected, html);
+    return html;
+  }
+
   private List<String> actorIds(String raw) {
     if (raw == null) return null;
-    Problem.require(raw.length() <= 4000, "Actor selection is too long.");
+    Problem.require(raw.length() <= ACTOR_LIST_CHARACTERS, "Actor selection is too long.");
     var n = inputs.json(raw.getBytes(StandardCharsets.UTF_8));
-    Problem.require(n.isArray() && n.size() <= 32, "Pass actor IDs as a JSON array.");
+    Problem.require(n.isArray() && n.size() <= ReportLimits.PARTICIPANTS, "Pass actor IDs as a JSON array.");
     var ids = new ArrayList<String>();
     for (JsonNode v : n) {
       Problem.require(v.isTextual(), "Each actor ID must be text.");

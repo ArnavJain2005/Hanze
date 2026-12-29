@@ -8,7 +8,8 @@ import org.ecosphere.srg.findings.FindingInput;
 
 /**
  * Bridge from the filtered report view to the findings engine. It reads only the "metrics" block
- * of an already-filtered view, so it can never see a participant the user did not select.
+ * of an already-filtered view, so it can never see a participant the user did not select. Values are taken as the
+ * report shows them: a stored fraction of 0.08 is 8 %.
  */
 public final class FindingsSource {
 
@@ -24,12 +25,15 @@ public final class FindingsSource {
             for (var row : table.rows()) {
                 String measureKey = row.measureKey();
                 for (var cell : row.cells()) {
+                    // A missing figure is left out, so the completeness rule can report it.
+                    var value = ChartData.shown(cell);
+                    if (value == null) continue;
                     String unit = cell.unit();
                     String key = cell.element() + "\u0000" + measureKey + "\u0000" + unit;
                     groups.computeIfAbsent(key, k -> new ArrayList<>())
                             .add(
                                     new FindingInput.PointInput(
-                                            cell.period(), cell.value().toPlainString(), cell.element(), measureKey,
+                                            cell.period(), value.toPlainString(), cell.element(), measureKey,
                                             cell.pointer()));
                     meta.putIfAbsent(
                             key,

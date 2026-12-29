@@ -17,6 +17,9 @@ final class ReportStore {
         }
     }
 
+    /** Reports kept at once, whatever their size. */
+    static final int MAX_REPORTS = 48;
+
     private final Map<UUID, Report> entries = new LinkedHashMap<>();
     private final long max, ttl;
     private long used;
@@ -34,7 +37,7 @@ final class ReportStore {
         if (doc.bytes() > max)
             throw new Problem(413, "REPORT_LIMIT", "Report exceeds the local storage limit.");
         var it = entries.values().iterator();
-        while (it.hasNext() && (used + doc.bytes() > max || entries.size() >= 48)) {
+        while (it.hasNext() && (used + doc.bytes() > max || entries.size() >= MAX_REPORTS)) {
             used -= it.next().bytes();
             it.remove();
         }

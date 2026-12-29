@@ -70,7 +70,7 @@ final class VppAdapter implements ModelAdapter {
         }
         require(!axis.isEmpty(), "At least one calendar year is required.");
         years = List.copyOf(axis);
-        for (var a : array(root, "actors", 32)) {
+        for (var a : array(root, "actors", ReportLimits.PARTICIPANTS)) {
             var type = token(a, "type");
             require(
                     Set.of("ElementaryActor", "MarketSegment").contains(type),
@@ -157,7 +157,7 @@ final class VppAdapter implements ModelAdapter {
                                             first.get(pair).get(1),
                                             flows)));
         }
-        diagram = new E3Diagram(nodes, exchanges, List.of(), List.of()).limited();
+        diagram = new E3Diagram(nodes, exchanges, List.of(), List.of());
         var parameters = new HashMap<String, Series>();
         for (var p : array(root, "parameters", 256)) {
             var id = register(p, "Parameter");
@@ -177,7 +177,7 @@ final class VppAdapter implements ModelAdapter {
                         "A non-global parameter requires explicit visibleTo actor IDs.");
                 readers.addAll(actors.keySet());
             } else
-                for (var a : array(p, "visibleTo", 32)) {
+                for (var a : array(p, "visibleTo", ReportLimits.PARTICIPANTS)) {
                     require(
                             a.isTextual()
                                     && actors.containsKey(a.textValue())
@@ -289,7 +289,7 @@ final class VppAdapter implements ModelAdapter {
                         cells.get(i).value().compareTo(s.cells.get(i).value()) == 0
                                 && cells.get(i).formula().equals(s.cells.get(i).formula()),
                         "Financial line differs from its source property.");
-            lines.add(new Row(str(l, "label") + " · " + kind, cells));
+            lines.add(Row.line(str(l, "label"), kind, cells));
         }
         Map<String, Row> totals = new LinkedHashMap<>();
         for (int i = 0; i < TOTALS.size(); i++) {
@@ -391,11 +391,14 @@ final class VppAdapter implements ModelAdapter {
                             visible(result.totals.get("cumulativeNpv").cells(), allowed)));
             var rows = new ArrayList<Row>();
             for (var row : result.lines) {
-                String label = row.label();
+                var cells = visible(row.cells(), allowed);
                 var t = transfers.get(row.cells().getFirst().element());
-                if (t != null && !(selected.contains(t.from) && selected.contains(t.to)))
-                    label = "Exchange with other party";
-                rows.add(new Row(label, visible(row.cells(), allowed)));
+                // Without its kind, this line takes no part in a breakdown of the total.
+                boolean hidden = t != null && !(selected.contains(t.from) && selected.contains(t.to));
+                rows.add(
+                        hidden
+                                ? new Row("Exchange with other party", cells)
+                                : Row.line(row.item(), row.kind(), cells));
             }
             result.totals
                     .values()

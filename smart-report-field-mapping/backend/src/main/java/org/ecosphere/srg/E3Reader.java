@@ -112,7 +112,7 @@ final class E3Reader {
     var elements = new ArrayList<E3Diagram.Element>();
     marks(PATH + "CustomerNeed", E3Diagram.NEED, "n", names, short_, elements, ends);
     marks(PATH + "BoundaryElement", E3Diagram.BOUNDARY, "b", names, short_, elements, ends);
-    return new E3Diagram(nodes, exchanges, elements, links(ends)).limited();
+    return new E3Diagram(nodes, exchanges, elements, links(ends));
   }
 
   /** The place an interface stands for: its activity when it passes transfers on to just one. */

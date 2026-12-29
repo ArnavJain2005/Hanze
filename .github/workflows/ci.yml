@@ -1,0 +1,95 @@
+# Builds the app from source, runs every test and checks that the files kept in the repository
+# (the browser bundle and smart-report.jar) belong to that source. It only uses the bundled
+# examples, publishes nothing and needs no secrets.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, claude/project-thread-gotit8]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: smart-report-field-mapping
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: smart-report-field-mapping/backend/pom.xml
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: smart-report-field-mapping/frontend/package-lock.json
+
+      - name: Install the locked frontend packages
+        working-directory: smart-report-field-mapping/frontend
+        run: npm ci
+      - name: Build the frontend
+        working-directory: smart-report-field-mapping/frontend
+        run: npm run build
+      - name: Test the frontend
+        working-directory: smart-report-field-mapping/frontend
+        run: npm test
+      - name: Check that the committed browser files match the source
+        run: |
+          if [ -n "$(git status --porcelain -- backend/src/main/resources/static)" ]; then
+            git status --short -- backend/src/main/resources/static
+            echo "::error::Run 'npm run build' in frontend and commit backend/src/main/resources/static."
+            exit 1
+          fi
+
+      - name: Compile, test and package the backend
+        working-directory: smart-report-field-mapping/backend
+        run: mvn -B -ntp clean package
+      - name: Check that smart-report.jar matches the source
+        run: |
+          mkdir -p "$RUNNER_TEMP/built" "$RUNNER_TEMP/kept"
+          unzip -q backend/target/smart-report-1.0.0.jar 'BOOT-INF/*' -d "$RUNNER_TEMP/built"
+          unzip -q smart-report.jar 'BOOT-INF/*' -d "$RUNNER_TEMP/kept"
+          if ! diff -rq "$RUNNER_TEMP/built" "$RUNNER_TEMP/kept"; then
+            echo "::error::Copy backend/target/smart-report-1.0.0.jar over smart-report.jar and commit it."
+            exit 1
+          fi
+
+      - name: Install the test browser
+        working-directory: smart-report-field-mapping/frontend
+        run: npx playwright install --with-deps chromium
+      - name: Test the packaged app in a browser
+        run: |
+          mkdir -p "$RUNNER_TEMP/logs"
+          java -jar smart-report.jar > "$RUNNER_TEMP/logs/server.log" 2>&1 &
+          server=$!
+          trap 'kill $server' EXIT
+          curl --silent --fail --output /dev/null --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:8080/
+          cd frontend
+          set -o pipefail
+          npm run e2e 2>&1 | tee "$RUNNER_TEMP/logs/browser.log"
+
+      - name: Keep the test reports of a failed run
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: test-reports
+          path: |
+            smart-report-field-mapping/backend/target/surefire-reports
+            ${{ runner.temp }}/logs
+          if-no-files-found: ignore
+          retention-days: 7
