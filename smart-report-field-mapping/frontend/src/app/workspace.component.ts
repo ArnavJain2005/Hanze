@@ -603,6 +603,8 @@ export class Workspace implements OnInit, OnDestroy {
     } catch {
       // Ignore storage errors in restricted contexts.
     }
+    // The other view is there before anyone can type, so no text goes into a field that is leaving.
+    this.cd.detectChanges();
   }
 
   // ---- e3value mode -----------------------------------------------------------------------------

@@ -37,7 +37,8 @@ try {
   page.on("pageerror", (e) => pageErrors.push(e.message));
   page.on("console", (msg) => {
     if (msg.type() === "error" && !expectingNetworkAbort)
-      consoleErrors.push(msg.text());
+      // The address tells a fault of the app from a script that other software put into the page.
+      consoleErrors.push(msg.text() + " (from " + (msg.location().url || "the page") + ")");
   });
   page.on("request", (req) => {
     const url = req.url();
